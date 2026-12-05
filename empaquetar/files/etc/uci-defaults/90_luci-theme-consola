@@ -1,0 +1,21 @@
+#!/bin/sh
+# luci-theme-consola — se ejecuta una vez: en el primer arranque de un firmware que ya trae
+# el tema, o justo al instalar el paquete en un router en marcha. OpenWrt lo borra al terminar.
+
+uci -q get luci.themes.Consola >/dev/null || uci set luci.themes.Consola=/luci-static/consola
+
+# Tema por defecto (en una actualización del paquete no se toca la elección del usuario)
+[ "$PKG_UPGRADE" = 1 ] || uci set luci.main.mediaurlbase=/luci-static/consola
+
+# Español si está instalada la traducción y el idioma sigue en «automático»
+if [ -f /usr/lib/lua/luci/i18n/base.es.lmo ] && [ "$(uci -q get luci.main.lang)" = auto ]; then
+	uci set luci.main.lang=es
+fi
+uci commit luci
+
+# Archivo de ajustes del tema (nombres de clientes, notas, bloqueos)
+[ -f /etc/config/consola ] || touch /etc/config/consola
+
+rm -f /tmp/luci-indexcache* 2>/dev/null
+rm -rf /tmp/luci-modulecache 2>/dev/null
+exit 0

@@ -1,0 +1,60 @@
+{# luci-theme-consola — página de inicio de sesión #}
+{%
+  import { readfile } from 'fs';
+  import { cursor } from 'uci';
+
+  const c_cfg = cursor();
+  let c_mode = c_cfg.get('luci', 'consola', 'mode') ?? 'dark';
+  if (!(c_mode in [ 'dark', 'light', 'auto' ])) c_mode = 'dark';
+  let c_accent = lc(c_cfg.get('luci', 'consola', 'accent') ?? '');
+  if (!match(c_accent, /^#[0-9a-f]{6}$/) || c_accent == '#4797ff') c_accent = null;
+
+  const c_version = trim(readfile('/usr/share/ucode/luci/template/themes/consola/version')) ?? '0';
+  const boardinfo = ubus.call('system', 'board');
+  const hostname = striptags(boardinfo?.hostname ?? 'OpenWrt');
+  const model = striptags(boardinfo?.model ?? '');
+
+  http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-theme="{{ c_mode == 'light' ? 'light' : 'dark' }}" data-mode="{{ c_mode }}"{{ c_accent ? ' data-accent' : '' }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% if (c_mode == 'auto'): %}<script>(function(){var q=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');document.documentElement.setAttribute('data-theme',q&&q.matches?'light':'dark')})()</script>{% endif %}
+  <meta name="color-scheme" content="{{ c_mode == 'auto' ? 'dark light' : c_mode }}">
+  <title>{{ _('Login') }} - {{ hostname }}</title>
+  <link rel="icon" href="{{ media }}/img/consola.svg?v={{ c_version }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ c_version }}">
+  {% if (c_accent): %}<style>:root{--c-accent-base:{{ c_accent }}}html[data-accent]:not([data-theme="light"]){--c-primary:color-mix(in srgb,{{ c_accent }} 84%,#000);--c-primary-down:color-mix(in srgb,{{ c_accent }} 68%,#000)}</style>{% endif %}
+</head>
+<body class="lang_{{ dispatcher.lang }} c-login-body">
+
+<div class="c-login-wrap">
+  <div class="c-login-card">
+    <img class="c-login-logo" src="{{ media }}/img/consola.svg?v={{ c_version }}" alt="">
+    <h1 class="c-login-title">{{ hostname }}</h1>
+    <p class="c-login-sub">{{ model }}</p>
+
+    {% if (fuser): %}
+    <div class="c-login-error">{{ _('Invalid username and/or password! Please try again.') }}</div>
+    {% endif %}
+
+    {# Sin atributo action: el formulario se envía a la misma URL, como el tema Bootstrap. #}
+    <form class="c-login-form" method="post">
+      <label class="c-field">
+        <span class="c-field-label">{{ _('Username') }}</span>
+        <input type="text" name="luci_username" value="{{ entityencode(duser, true) }}" autocomplete="username">
+      </label>
+      <label class="c-field">
+        <span class="c-field-label">{{ _('Password') }}</span>
+        <input type="password" id="c-pw" name="luci_password" autocomplete="current-password">
+      </label>
+      <input type="submit" class="c-login-btn" value="{{ _('Log in') }}">
+    </form>
+  </div>
+</div>
+
+<script>var pw = document.getElementById('c-pw'); if (pw) pw.focus();</script>
+</body>
+</html>

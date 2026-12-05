@@ -1,0 +1,372 @@
+/* ============================================================================
+   luci-theme-consola — cascade.css
+   Consola de red oscura para LuCI. Estructura: barra superior de 50 px, riel de
+   iconos de 50 px, menú secundario de Ajustes de 220 px, contenido denso.
+   Derivado de luci-theme-uniwrt (c) ox1d3x3, Apache-2.0: se reutiliza su capa
+   de widgets de LuCI y los estilos de sus vistas (panel, mapa de red).
+   Este archivo se genera con build.js: no editar a mano, editar src/.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------- tokens */
+:root {
+  color-scheme: dark;
+
+  /* paleta de la consola (DISENO-TEMA.md §2) */
+  --c-bg:           #0d0d0d;
+  --c-header:       #282b2f;
+  --c-header-tab:   #131416;
+  --c-rail:         #131416;
+  --c-surface:      #141415;
+  --c-surface-2:    #282b2f;
+  --c-surface-3:    #34383d;
+  --c-pop:          #1c1d20;
+  --c-field:        rgba(249,250,250,.04);
+  --c-field-hover:  rgba(249,250,250,.08);
+  --c-line:         rgba(249,250,250,.07);
+  --c-line-soft:    rgba(249,250,250,.045);
+  --c-line-strong:  #34383d;
+  --c-text-1:       #f9fafa;
+  --c-text-2:       #dee0e3;
+  --c-text-3:       #b7bcc2;
+  --c-text-4:       #868b92;
+  --c-text-off:     #7d7d7d;
+  --c-accent-base:  #4797ff;            /* el que elige el usuario (Apariencia) */
+  --c-accent:       var(--c-accent-base);
+  --c-accent-soft:  color-mix(in srgb, var(--c-accent) 16%, transparent);
+  --c-primary:      #2782f1;
+  --c-primary-down: #0e69d8;
+  --c-ok:           #39b54a;
+  --c-warn:         #f5a623;
+  --c-err:          #e5484d;
+  --c-violet:       #a374ff;
+  --c-cyan:         #22b8cf;
+
+  /* tonos derivados: texto de estado, controles, superficies especiales */
+  --c-link-hover:   color-mix(in srgb, var(--c-accent) 70%, #fff);
+  --c-primary-hover: color-mix(in srgb, var(--c-primary) 86%, #fff);
+  --c-ok-text:      #7fdc8b;
+  --c-warn-text:    #f5c76a;
+  --c-err-text:     #ff7b80;
+  --c-good-text:    #b6d94c;
+  --c-off:          #4a4f56;           /* bordes de puertos/controles apagados */
+  --c-off-text:     #5b6168;
+  --c-check-border: #6b7077;
+  --c-scroll:       #3a3e44;
+  --c-scroll-hover: #4a4f56;
+  --c-code-bg:      #0a0a0b;
+  --c-code-text:    #cfd3d8;
+  --c-glass:        rgba(13,13,13,.94);
+  --c-tip-err:      #5a1e21;
+  --c-grid:         rgba(249,250,250,.14);
+  --c-sh:           1;                 /* intensidad de las sombras */
+  --c-text-shadow:  0 0 3px rgba(0,0,0,.8);
+
+  --c-top-h:   50px;
+  --c-rail-w:  50px;
+  --c-side-w:  220px;
+  --c-r:       4px;
+  --c-r-md:    8px;
+  --c-r-lg:    16px;
+
+  --c-font: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --c-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  /* nombres heredados de UniWRT: la capa de widgets y sus vistas los usan */
+  --u-accent:      var(--c-accent);
+  --u-accent-soft: var(--c-accent-soft);
+  --u-bg:          var(--c-bg);
+  --u-surface:     var(--c-surface);
+  --u-surface-2:   var(--c-pop);
+  --u-text:        var(--c-text-1);
+  --u-text-2:      var(--c-text-2);
+  --u-text-3:      var(--c-text-3);
+  --u-line:        var(--c-line);
+  --u-line-2:      var(--c-line-soft);
+  --u-ok:          var(--c-ok);
+  --u-warn:        var(--c-warn);
+  --u-crit:        var(--c-err);
+  --u-radius:      var(--c-r-md);
+  --u-radius-sm:   var(--c-r);
+  --u-radius-xs:   var(--c-r);
+  --u-font:        var(--c-font);
+  --u-mono:        var(--c-mono);
+  --u-font-size:   14px;
+  --u-shadow-1:    none;
+  --u-shadow-2:    0 6px 20px rgba(0,0,0,.35);
+  --u-shadow-pop:  0 14px 44px rgba(0,0,0,.6);
+  --u-ease:        cubic-bezier(.4,0,.2,1);
+}
+
+
+/* ----------------------------------------------------------- modo claro */
+html[data-theme="light"] {
+  color-scheme: light;
+  --c-bg:           #f4f5f6;
+  --c-header:       #ffffff;
+  --c-header-tab:   #f4f5f6;
+  --c-rail:         #ffffff;
+  --c-surface:      #ffffff;
+  --c-surface-2:    #eef0f2;
+  --c-surface-3:    #e2e5e9;
+  --c-pop:          #ffffff;
+  --c-field:        rgba(20,22,26,.045);
+  --c-field-hover:  rgba(20,22,26,.08);
+  --c-line:         rgba(20,22,26,.1);
+  --c-line-soft:    rgba(20,22,26,.065);
+  --c-line-strong:  #d5d9de;
+  --c-text-1:       #17191c;
+  --c-text-2:       #33383e;
+  --c-text-3:       #565c64;
+  --c-text-4:       #737a83;
+  --c-text-off:     #9aa0a6;
+  --c-accent:       color-mix(in srgb, var(--c-accent-base) 80%, #000);
+  --c-primary:      color-mix(in srgb, var(--c-accent-base) 80%, #000);
+  --c-primary-down: color-mix(in srgb, var(--c-accent-base) 64%, #000);
+  --c-ok:           #2fa043;
+  --c-warn:         #e0950f;
+  --c-err:          #d93c42;
+  --c-violet:       #7c4ddb;
+  --c-cyan:         #0e8a9e;
+  --c-link-hover:   color-mix(in srgb, var(--c-accent) 80%, #000);
+  --c-primary-hover: color-mix(in srgb, var(--c-primary) 88%, #000);
+  --c-ok-text:      #1d7f33;
+  --c-warn-text:    #8f5a00;
+  --c-err-text:     #c22f36;
+  --c-good-text:    #5d7f00;
+  --c-off:          #c4c9cf;
+  --c-off-text:     #9aa0a6;
+  --c-check-border: #9aa0a6;
+  --c-scroll:       #c4c9cf;
+  --c-scroll-hover: #a9afb6;
+  --c-code-bg:      #f4f5f6;
+  --c-code-text:    #2a2d31;
+  --c-glass:        rgba(255,255,255,.94);
+  --c-tip-err:      #fde4e5;
+  --c-grid:         rgba(20,22,26,.12);
+  --c-sh:           .3;
+  --c-text-shadow:  none;
+}
+/* el azul de serie, en claro, es el azul intenso de la consola */
+html[data-theme="light"]:not([data-accent]) { --c-accent: #006fff; --c-primary: #006fff; --c-primary-down: #0058cc; }
+
+/* --------------------------------------------------------------- base */
+* { box-sizing: border-box; }
+html { font-size: 14px; background: var(--c-bg); }
+body {
+  margin: 0;
+  font-family: var(--c-font);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--c-text-2);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "tnum" 0, "cv11" 1;
+}
+a { color: var(--c-accent); text-decoration: none; }
+a:hover { text-decoration: none; color: var(--c-link-hover); }
+h1, h2, h3, h4, h5 { color: var(--c-text-1); line-height: 1.3; font-weight: 600; }
+img { max-width: 100%; }
+::selection { background: color-mix(in srgb, var(--c-accent) 35%, transparent); color: #fff; }
+[hidden], .hidden { display: none !important; }  /* LuCI marca con .hidden las filas cuya dependencia no se cumple */
+
+* { scrollbar-width: thin; scrollbar-color: var(--c-scroll) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--c-scroll); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--c-scroll-hover); background-clip: content-box; }
+
+@keyframes u-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.c-skip {
+  position: absolute; left: -9999px; top: 8px; z-index: 1200;
+  padding: 8px 14px; border-radius: var(--c-r); background: var(--c-primary); color: #fff;
+}
+.c-skip:focus { left: 8px; }
+
+/* ===================================================== SHELL: barra superior */
+.c-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  height: var(--c-top-h); display: flex; align-items: stretch;
+  background: var(--c-header); color: var(--c-text-1);
+}
+.c-burger {
+  display: none; width: var(--c-rail-w); flex: 0 0 auto; padding: 0;
+  border: 0; border-radius: 0; background: none; color: var(--c-text-3); cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.c-burger svg { width: 22px; height: 22px; }
+.c-site {
+  display: flex; align-items: center; gap: 10px; flex: 0 0 auto;
+  width: 160px; padding: 0 12px 0 18px;
+  color: var(--c-text-1); font-size: 13px; font-weight: 600;
+  border-right: 1px solid var(--c-line-strong);
+}
+.c-site:hover { color: var(--c-text-1); background: var(--c-field); }
+.c-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-ok); flex: 0 0 auto; }
+.c-site-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-site-caret { width: 14px; height: 14px; color: var(--c-text-3); flex: 0 0 auto; }
+.c-app {
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  min-width: 108px; padding: 0 16px;
+  background: var(--c-header-tab); color: var(--c-accent);
+  font-size: 13px; font-weight: 600;
+}
+.c-app:hover { color: var(--c-accent); }
+.c-app svg { width: 18px; height: 18px; }
+.c-title {
+  position: absolute; left: 50%; top: 0; height: var(--c-top-h); transform: translateX(-50%);
+  display: flex; align-items: center; max-width: 40vw;
+  font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--c-text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.c-indicators {
+  margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 8px;
+}
+.c-indicators [data-indicator] {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: var(--c-r); font-size: 12px; font-weight: 600; line-height: 1;
+  background: var(--c-surface-3); color: var(--c-text-2); cursor: default; white-space: nowrap;
+}
+.c-indicators [data-indicator][data-clickable] { cursor: pointer; }
+.c-indicators [data-indicator][data-style="active"] { background: var(--c-accent-soft); color: var(--c-accent); }
+.c-indicators [data-indicator="uci-changes"] { background: rgba(245,166,35,.16); color: var(--c-warn-text); }
+.c-indicators [data-indicator="uci-changes"]:hover { background: rgba(245,166,35,.26); }
+.c-iconbtn {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 50px; color: var(--c-text-3);
+}
+.c-iconbtn:hover { color: var(--c-text-1); background: var(--c-field); }
+.c-iconbtn svg { width: 19px; height: 19px; }
+
+/* ================================================== SHELL: riel de iconos */
+.c-rail {
+  position: fixed; top: var(--c-top-h); left: 0; bottom: 0; z-index: 50;
+  width: var(--c-rail-w); display: flex; flex-direction: column; align-items: center;
+  padding: 14px 0 12px; background: var(--c-rail); border-right: 1px solid var(--c-line);
+}
+.c-rail-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.c-rail-spacer { flex: 1 1 auto; }
+.c-rail-item {
+  position: relative; display: grid; place-items: center;
+  width: 36px; height: 34px; border-radius: 6px; color: var(--c-text-3);
+  transition: color .12s, background .12s;
+}
+.c-rail-item:hover { color: var(--c-text-1); background: var(--c-field); }
+.c-rail-item.active { color: var(--c-accent); }
+.c-rail-item .c-ico { width: 20px; height: 20px; }
+.c-rail-item::after {
+  content: attr(data-tip); position: absolute; left: 44px; top: 50%; transform: translate(-4px, -50%);
+  padding: 5px 9px; border-radius: var(--c-r); white-space: nowrap;
+  background: var(--c-surface-3); color: var(--c-text-1); font-size: 12px; font-weight: 600; line-height: 16px;
+  box-shadow: 0 4px 14px rgba(0,0,0,calc(.4 * var(--c-sh)));
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s, transform .12s, visibility .12s;
+  z-index: 80;
+}
+.c-rail-item:hover::after, .c-rail-item:focus-visible::after { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+
+/* ============================================ SHELL: menú secundario (Ajustes) */
+.c-side {
+  position: fixed; top: var(--c-top-h); left: var(--c-rail-w); bottom: 0; z-index: 45;
+  width: var(--c-side-w); display: none; flex-direction: column;
+  padding: 12px 10px 10px; background: var(--c-rail); border-right: 1px solid var(--c-line);
+  overflow-y: auto;
+}
+body.c-has-side .c-side { display: flex; }
+.c-side-search {
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  height: 32px; padding: 0 10px; margin-bottom: 10px;
+  background: var(--c-field); border: 1px solid transparent; border-radius: var(--c-r); color: var(--c-text-4);
+}
+.c-side-search:focus-within { border-color: var(--c-accent); }
+.c-side-search svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.c-side-search input[type="search"] {
+  flex: 1 1 auto; min-width: 0; width: auto; height: 30px; max-width: none;
+  padding: 0; border: 0; background: none; box-shadow: none; color: var(--c-text-1); font-size: 13px;
+}
+.c-side-search input[type="search"]:focus { border: 0; box-shadow: none; background: none; }
+.c-side-search input::-webkit-search-cancel-button { filter: invert(.7); }
+.c-side-nav { flex: 1 1 auto; }
+.c-side-group { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.c-side-group + .c-side-group { border-top: 1px solid var(--c-line); }
+.c-side-group:first-child { padding-top: 0; }
+.c-side-item {
+  display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px;
+  border-radius: var(--c-r); color: var(--c-text-3); font-size: 13px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.c-side-item:hover { color: var(--c-text-1); background: var(--c-field); }
+.c-side-item.active { color: var(--c-text-1); background: var(--c-field-hover); }
+.c-side-item.active .c-ico { color: var(--c-accent); }
+.c-ico-sm { width: 16px; height: 16px; flex: 0 0 auto; }
+.c-side-foot { flex: 0 0 auto; padding: 10px 10px 2px; font-size: 11px; color: var(--c-text-4); }
+
+/* ============================================================ SHELL: contenido */
+.c-main {
+  margin-left: var(--c-rail-w); padding: calc(var(--c-top-h) + 20px) 24px 48px;
+  min-height: 100vh; min-width: 0;
+}
+body.c-has-side .c-main { margin-left: calc(var(--c-rail-w) + var(--c-side-w)); }
+.c-content { min-width: 0; }
+#maincontent { min-width: 0; animation: u-fade .18s var(--u-ease); }
+
+/* control segmentado de subpáginas */
+.c-tabs:empty { display: none; }
+.c-tabs { margin: 0 0 16px; overflow-x: auto; }
+.c-seg {
+  display: inline-flex; gap: 2px; padding: 2px;
+  background: var(--c-surface-2); border-radius: var(--c-r-md);
+}
+.c-seg-opt {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 14px;
+  border-radius: 6px; color: var(--c-text-3); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.c-seg-opt:hover { color: var(--c-text-1); }
+.c-seg-opt.active { background: var(--c-header-tab); color: var(--c-accent); }
+
+.c-scrim {
+  position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.55);
+  opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s;
+}
+
+/* ================================================================ móvil */
+@media (max-width: 860px) {
+  .c-burger { display: flex; }
+  .c-site { width: auto; max-width: 46vw; padding-left: 4px; border-right: 0; }
+  .c-app, .c-title { display: none; }
+  .c-rail { transform: translateX(-100%); transition: transform .2s var(--u-ease); }
+  .c-side { display: flex; transform: translateX(calc(-100% - var(--c-rail-w))); transition: transform .2s var(--u-ease); }
+  body.c-nav-open .c-rail, body.c-nav-open .c-side { transform: none; }
+  body.c-nav-open .c-scrim { opacity: 1; visibility: visible; }
+  body.c-has-side .c-main, .c-main { margin-left: 0; padding: calc(var(--c-top-h) + 14px) 14px 40px; }
+  .c-rail-item::after { display: none; }
+}
+
+/* ======================================================== inicio de sesión */
+.c-login-body { min-height: 100vh; background: var(--c-bg); }
+.c-login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.c-login-card {
+  width: 100%; max-width: 360px; padding: 32px 28px 28px;
+  background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--c-r-md);
+  box-shadow: 0 20px 60px rgba(0,0,0,calc(.5 * var(--c-sh))); text-align: center;
+}
+.c-login-logo { width: 44px; height: 44px; margin-bottom: 12px; }
+.c-login-title { margin: 0; font-size: 19px; font-weight: 700; }
+.c-login-sub { margin: 4px 0 22px; color: var(--c-text-4); font-size: 13px; }
+.c-login-form { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.c-field { display: flex; flex-direction: column; gap: 6px; }
+.c-field-label { font-size: 13px; color: var(--c-text-2); }
+.c-login-form input[type="text"], .c-login-form input[type="password"] {
+  width: 100%; max-width: none; height: 36px; padding: 0 12px; font: inherit; font-size: 14px;
+  color: var(--c-text-1); background: var(--c-field); border: 1px solid transparent; border-radius: var(--c-r);
+}
+.c-login-form input:focus { outline: 0; border-color: var(--c-accent); }
+.c-login-form .c-login-btn {
+  margin-top: 8px; height: 36px; border: 0; border-radius: var(--c-r);
+  background: var(--c-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.c-login-form .c-login-btn:hover { background: var(--c-primary-hover); }
+.c-login-form .c-login-btn:active { background: var(--c-primary-down); }
+.c-login-error {
+  margin-bottom: 16px; padding: 9px 12px; border-radius: var(--c-r);
+  background: rgba(229,72,77,.12); color: var(--c-err-text); font-size: 13px;
+}

@@ -1,0 +1,65 @@
+# Al subir una etiqueta vX.Y.Z (por ejemplo v1.0.22) crea la versión en «Releases»
+# con el paquete .apk y el .tar.gz del tema, listos para descargar.
+name: Publicar versión
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  OPENWRT: 25.12.6
+
+jobs:
+  paquetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: La etiqueta coincide con el archivo version
+        run: |
+          VER="$(cat usr/share/ucode/luci/template/themes/consola/version)"
+          [ "v$VER" = "$GITHUB_REF_NAME" ] || { echo "::error::La etiqueta es $GITHUB_REF_NAME pero el archivo version dice $VER"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar el tema
+        run: node herramientas/comprobar.js
+
+      - name: Image Builder de OpenWrt (se guarda en caché)
+        uses: actions/cache@v4
+        with:
+          path: ~/openwrt-build/*.tar.zst
+          key: ib-${{ env.OPENWRT }}-ramips-mt7621
+
+      - name: Construir los paquetes
+        run: |
+          APK="$(bash empaquetar/herramienta-apk.sh "$OPENWRT" ramips/mt7621)"
+          sh empaquetar/empaquetar.sh "$APK" salida
+          VER="${GITHUB_REF_NAME#v}"
+          # copia con nombre fijo: .../releases/latest/download/luci-theme-consola.apk
+          cp "salida/luci-theme-consola-$VER-r1.apk" salida/luci-theme-consola.apk
+          cd salida && sha256sum * > sha256sums.txt && cat sha256sums.txt
+
+      - name: Crear la versión en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          cat > notas.md <<EOF
+          ## Instalar sobre OpenWrt 25.12 o posterior (cualquier router)
+
+          \`\`\`sh
+          wget -O /tmp/consola.apk https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/luci-theme-consola-${VER}-r1.apk
+          apk add --allow-untrusted /tmp/consola.apk
+          \`\`\`
+
+          También desde LuCI: **Sistema → Software → Subir paquete…** con el archivo \`.apk\`.
+
+          Para versiones de OpenWrt sin \`apk\`: descarga \`luci-theme-consola-${VER}.tar.gz\`, cópialo al router y ejecuta \`sh instalar.sh\` (ver el README).
+          EOF
+          gh release create "$GITHUB_REF_NAME" salida/* --title "Consola $VER" --notes-file notas.md --verify-tag

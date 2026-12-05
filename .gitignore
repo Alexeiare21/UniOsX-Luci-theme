@@ -1,0 +1,22 @@
+# copia de trabajo del mapa original de UniWRT (código de terceros, no se publica)
+netmap-orig.js
+
+# paquetes y firmware generados: se publican en Releases, no en el código
+salida/
+*.apk
+*.ipk
+*.tar.gz
+*.bin
+*.img.gz
+
+# nunca subir copias de configuración de un router (llevan contraseñas)
+backup-*.tar.gz
+*.key
+.env
+
+# sistema / editores
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

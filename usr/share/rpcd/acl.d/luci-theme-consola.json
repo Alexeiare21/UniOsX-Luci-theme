@@ -1,0 +1,92 @@
+{
+	"luci-theme-consola": {
+		"description": "Grant access to the consola theme views (dashboard, topology, clients, devices, ports, internet)",
+		"read": {
+			"uci": [
+				"network",
+				"wireless",
+				"uniwrt",
+				"consola"
+			],
+			"ubus": {
+				"luci-rpc": [
+					"getHostHints",
+					"getWirelessDevices",
+					"getNetworkDevices",
+					"getBoardJSON",
+					"getDHCPLeases"
+				],
+				"network.interface": [
+					"dump"
+				],
+				"network.device": [
+					"status"
+				],
+				"iwinfo": [
+					"assoclist",
+					"info",
+					"survey"
+				],
+				"system": [
+					"board",
+					"info"
+				],
+				"file": [
+					"read",
+					"exec"
+				],
+				"consola.fw": [
+					"counters"
+				]
+			},
+			"file": {
+				"/sys/class/net/*/brforward": [
+					"read"
+				],
+				"/sys/class/net/*/brport/port_no": [
+					"read"
+				],
+				"/proc/stat": [
+					"read"
+				],
+				"/sys/class/hwmon/*/name": [
+					"read"
+				],
+				"/sys/class/hwmon/*/temp1_input": [
+					"read"
+				],
+				"/bin/ping": [
+					"exec"
+				],
+				"/usr/bin/nslookup": [
+					"exec"
+				],
+				"/sys/devices/*/hwmon*/name": [
+					"read"
+				],
+				"/sys/devices/*/hwmon*/temp1_input": [
+					"read"
+				],
+				"/tmp/consola/clients.json": [
+					"read"
+				]
+			}
+		},
+		"write": {
+			"uci": [
+				"consola"
+			],
+			"ubus": {
+				"uci": [
+					"add",
+					"set",
+					"delete",
+					"commit"
+				],
+				"hostapd.*": [
+					"del_client"
+				]
+			}
+		}
+	}
+}

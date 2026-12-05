@@ -1,0 +1,45 @@
+// Comprobaciones rápidas antes de publicar (las ejecuta GitHub Actions en cada subida):
+//   node herramientas/comprobar.js
+// 1. sintaxis de todos los .js de LuCI (se cargan como cuerpo de función, por eso admiten «return»)
+// 2. que todos los .json se puedan leer
+// 3. que www/.../cascade.css esté generado con la versión actual de src/*.css (node build.js)
+const fs = require('fs'), path = require('path');
+const raiz = path.join(__dirname, '..');
+let fallos = 0;
+
+function recorrer(dir, fn) {
+	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+		if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+		const p = path.join(dir, e.name);
+		e.isDirectory() ? recorrer(p, fn) : fn(p);
+	}
+}
+
+recorrer(path.join(raiz, 'www'), p => {
+	if (p.endsWith('.js')) {
+		try { new Function(fs.readFileSync(p, 'utf8')); }
+		catch (e) { fallos++; console.error('JS  ✗', path.relative(raiz, p), '→', e.message); }
+	}
+});
+recorrer(path.join(raiz, 'usr'), p => {
+	if (p.endsWith('.json')) {
+		try { JSON.parse(fs.readFileSync(p, 'utf8')); }
+		catch (e) { fallos++; console.error('JSON ✗', path.relative(raiz, p), '→', e.message); }
+	}
+});
+try { JSON.parse(fs.readFileSync(path.join(raiz, 'www/luci-static/consola/oui.json'), 'utf8')); }
+catch (e) { fallos++; console.error('JSON ✗ oui.json →', e.message); }
+
+const css = path.join(raiz, 'www/luci-static/consola/css/cascade.css');
+const antes = fs.readFileSync(css, 'utf8');
+require('child_process').execFileSync(process.execPath, [path.join(raiz, 'build.js')], { stdio: 'ignore' });
+if (fs.readFileSync(css, 'utf8') !== antes) {
+	fallos++;
+	console.error('CSS ✗ cascade.css no estaba al día: ejecuta «node build.js» y vuelve a subir');
+}
+
+const ver = fs.readFileSync(path.join(raiz, 'usr/share/ucode/luci/template/themes/consola/version'), 'utf8').trim();
+if (!/^\d+\.\d+\.\d+$/.test(ver)) { fallos++; console.error('Versión ✗', JSON.stringify(ver)); }
+
+console.log(fallos ? `${fallos} problema(s)` : `todo correcto (versión ${ver})`);
+process.exit(fallos ? 1 : 0);

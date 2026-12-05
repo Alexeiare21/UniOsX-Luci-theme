@@ -1,0 +1,43 @@
+# Paquetes que se añaden a los de serie del Image Builder (las dependencias entran solas).
+# Es lo mismo que se instaló a mano en el EA7300, sin ninguna configuración.
+
+# Interfaz web (LuCI) con HTTPS y el tema
+luci
+luci-ssl
+luci-theme-consola
+
+# Cortafuegos, paquetes y actualizaciones
+luci-app-firewall
+luci-app-package-manager
+luci-app-attendedsysupgrade
+owut
+
+# VPN y rutas por directiva
+luci-proto-wireguard
+luci-app-openvpn
+openvpn-mbedtls
+luci-app-pbr
+
+# Repetidor (relé) y protocolos
+relayd
+luci-proto-relay
+luci-proto-ipv6
+luci-proto-ppp
+
+# Lo que usa el tema (contadores del cortafuegos, servicio de clientes)
+nftables-json
+rpcd-mod-ucode
+rpcd-mod-file
+ucode-mod-fs
+
+# Español
+luci-i18n-base-es
+luci-i18n-firewall-es
+luci-i18n-package-manager-es
+luci-i18n-attendedsysupgrade-es
+luci-i18n-openvpn-es
+luci-i18n-pbr-es
+
+# Utilidades
+openssh-sftp-server
+qrencode

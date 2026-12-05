@@ -1,0 +1,46 @@
+{# luci-theme-consola — pie de página #}
+{%
+  import { readfile } from 'fs';
+  const c_version = trim(readfile('/usr/share/ucode/luci/template/themes/consola/version')) ?? '0';
+%}
+{% if (!blank_page): %}
+    </div>
+  </div>
+</main>
+
+<script>
+  /* L.require() añade ?v=<resource_version> a cada JS; se le suma la versión
+     del tema para que el navegador no sirva un menú viejo tras actualizarlo. */
+  if (L.env) L.env.resource_version = (L.env.resource_version || '') + {{ sprintf('%J', '-c' + c_version) }};
+  L.require('menu-consola');
+{% if (join('/', ctx.request_path) == 'admin/network/network'): %}
+  L.require('consola.ifaces').catch(function(){});
+  L.require('consola.ifhelp').catch(function(){});
+{% endif %}
+{% if (join('/', ctx.request_path) == 'admin/network/wireless'): %}
+  L.require('consola.wireless').catch(function(){});
+  L.require('consola.ifhelp').catch(function(){});
+{% endif %}
+{% if (match(join('/', ctx.request_path), /^admin\/(services\/pbr|vpn\/openvpn)/)): %}
+  L.require('consola.vpnhelp').catch(function(){});
+{% endif %}
+{% if (match(join('/', ctx.request_path), /^admin\/network\/firewall\/(rules|forwards|snats|ipsets|zones)/)): %}
+  L.require('consola.fwhelp').catch(function(){});
+{% endif %}
+{% if (join('/', ctx.request_path) == 'admin/system/package-manager'): %}
+  L.require('pkgall-uniwrt').catch(function(){});
+{% endif %}
+
+  /* móvil: el riel y el menú de ajustes se abren como panel lateral */
+  (function(){
+    var b = document.body, burger = document.getElementById('c-burger'), scrim = document.getElementById('c-scrim');
+    function close(){ b.classList.remove('c-nav-open'); }
+    if (burger) burger.addEventListener('click', function(){ b.classList.toggle('c-nav-open'); });
+    if (scrim) scrim.addEventListener('click', close);
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') close(); });
+  })();
+</script>
+{% endif %}
+{% if (js): %}<script>{{ js }}</script>{% endif %}
+</body>
+</html>

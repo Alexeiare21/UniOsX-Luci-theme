@@ -1,0 +1,365 @@
+'use strict';
+'require view';
+'require rpc';
+'require poll';
+'require uci';
+'require consola.ui as cui';
+
+/*
+ * luci-theme-consola — vista Puertos
+ *
+ * Los puertos físicos del router (WAN y LAN), como en la página de puertos de una consola de red:
+ *   - frontal con cada puerto coloreado según la velocidad negociada;
+ *   - tabla con estado, velocidad, perfil (acceso / troncal), VLAN, tasa actual y contadores;
+ *   - panel lateral con el detalle de un puerto.
+ * Las VLAN salen de las secciones bridge-vlan de /etc/config/network.
+ */
+
+var callNetDevs = rpc.declare({ object: 'luci-rpc', method: 'getNetworkDevices', expect: { '': {} } });
+var callIfDump  = rpc.declare({ object: 'network.interface', method: 'dump', expect: { 'interface': [] } });
+var callHints   = rpc.declare({ object: 'luci-rpc', method: 'getHostHints', expect: { '': {} } });
+
+var COLS = [ 'Puerto', 'Estado', 'Velocidad', 'Equipos', 'Perfil', 'Red nativa', 'VLAN etiquetadas', '↓ Ahora', '↑ Ahora', 'Recibido', 'Enviado', 'Errores', 'Caídas' ];
+
+function label(name) {
+	if (name === 'wan') return 'WAN';
+	var m = /^lan(\d+)$/.exec(name);
+	return m ? 'LAN ' + m[1] : name;
+}
+
+function short(name) {
+	return name === 'wan' ? 'W' : name.replace(/^lan/, '');
+}
+
+function speedTxt(p) {
+	if (!p.up) return 'Sin enlace';
+	if (!(p.speed > 0)) return 'Conectado';
+	return p.speed >= 1000 ? (p.speed / 1000) + ' Gbps' : p.speed + ' Mbps';
+}
+
+function speedCls(p) {
+	if (!p.up) return '';
+	if (!(p.speed > 0) || p.speed >= 1000) return ' g1';
+	return ' slow';
+}
+
+/* 'lan1:u*' -> { port: 'lan1', tagged: false, pvid: true } */
+function parseMember(m) {
+	var x = /^([^:]+)(?::([ut]?)(\*?))?$/.exec(m) || [];
+	return { port: x[1] || m, tagged: x[2] === 't', pvid: x[3] === '*' };
+}
+
+return view.extend({
+	handleSaveApply: null,
+	handleSave: null,
+	handleReset: null,
+
+	prev: {},
+	ports: [],
+	filter: 'all',
+	selected: null,
+
+	load: function() {
+		return uci.load('network').catch(function() {});
+	},
+
+	rate: function(key, bytes, t) {
+		var p = this.prev[key], v = null;
+		if (bytes == null) return null;
+		if (p && t > p.t && bytes >= p.b) v = (bytes - p.b) * 8 / (t - p.t);
+		this.prev[key] = { b: bytes, t: t };
+		return v;
+	},
+
+	/* redes (interfaces lógicas) por dispositivo de red: { 'br-lan.20': ['casa'], wan: ['wan','wan6'] } */
+	netsByDevice: function(ifaces) {
+		var map = {};
+		(uci.sections('network', 'interface') || []).forEach(function(s) {
+			if (!s.device || s['.name'] === 'loopback') return;
+			(map[s.device] = map[s.device] || []).push(s['.name']);
+		});
+		var addr = {};
+		ifaces.forEach(function(i) {
+			var a = (i['ipv4-address'] || [])[0];
+			if (a) addr[i.interface] = a.address + '/' + a.mask;
+		});
+		return { map: map, addr: addr };
+	},
+
+	/* VLAN de cada puerto según las secciones bridge-vlan */
+	vlans: function(portName, bridge) {
+		var res = { native: null, tagged: [] };
+		if (!bridge) return res;
+		(uci.sections('network', 'bridge-vlan') || []).forEach(function(s) {
+			if (s.device !== bridge) return;
+			L.toArray(s.ports).map(parseMember).forEach(function(m) {
+				if (m.port !== portName) return;
+				var v = { vid: +s.vlan, dev: bridge + '.' + s.vlan };
+				if (m.tagged) res.tagged.push(v);
+				else if (!res.native || m.pvid) res.native = v;
+			});
+		});
+		res.tagged.sort(function(a, b) { return a.vid - b.vid; });
+		return res;
+	},
+
+	refresh: function() {
+		return Promise.all([
+			L.resolveDefault(callNetDevs(), {}),
+			L.resolveDefault(callIfDump(), []),
+			cui.hostHints()
+		]).then(function(r) {
+			return cui.learned(r[0] || {}).then(function(where) { r.push(where); return r; });
+		}).then(L.bind(function(r) {
+			var self = this, devs = r[0] || {}, t = Date.now() / 1000;
+			var hints = {}, where = r[3] || {}, gwIp = null, own = {};
+			Object.keys(r[2] || {}).forEach(function(m) { hints[m.toUpperCase()] = r[2][m]; });
+			Object.keys(devs).forEach(function(k) { if (devs[k].mac) own[devs[k].mac.toUpperCase()] = true; });
+			(r[1] || []).forEach(function(i) { (i.route || []).forEach(function(rt) { if (!gwIp && rt.target === '0.0.0.0' && rt.mask === 0) gwIp = rt.nexthop; }); });
+			var hostsOf = function(port) {
+				return Object.keys(where).filter(function(m) { return where[m] === port && !own[m]; }).map(function(m) {
+					var h = hints[m] || {}, ips = h.ipaddrs || [];
+					return { mac: m, name: h.name || null, ip: ips[0] || null, gw: !!(gwIp && ips.indexOf(gwIp) >= 0) };
+				}).sort(function(a, b) { return (b.gw - a.gw) || ((a.name || a.ip || 'zz').localeCompare(b.name || b.ip || 'zz')); });
+			};
+			var nets = this.netsByDevice(r[1] || []);
+			var netName = function(dev) { return (nets.map[dev] || []).join(', '); };
+
+			this.ports = Object.keys(devs).filter(function(n) { return /^(wan|lan\d+)$/.test(n); }).sort(function(a, b) {
+				if (a === 'wan') return -1;
+				if (b === 'wan') return 1;
+				return (+a.slice(3)) - (+b.slice(3));
+			}).map(function(n) {
+				var d = devs[n], l = d.link || {}, st = d.stats || {};
+				var bridge = d.master || null;
+				var vl = self.vlans(n, bridge);
+				var native = null;
+				if (vl.native) native = { vid: vl.native.vid, net: netName(vl.native.dev) };
+				else if (bridge) native = { vid: null, net: netName(bridge) };
+				else native = { vid: null, net: netName(n) };
+				var tagged = vl.tagged.map(function(v) { return { vid: v.vid, net: netName(v.dev) }; });
+				var firstNet = native && native.net.split(', ')[0];
+				return {
+					name: n, label: label(n),
+					up: !!l.carrier, speed: l.speed, duplex: l.duplex,
+					downs: l.down_count, ups: l.up_count,
+					mac: d.mac, bridge: bridge, parent: d.parent,
+					native: native, tagged: tagged, addr: firstNet ? nets.addr[firstNet] : null,
+					profile: n === 'wan' ? 'Internet' : (tagged.length ? 'Troncal' : 'Acceso'),
+					st: st,
+					rx: st.rx_bytes, tx: st.tx_bytes,
+					rxNow: self.rate(n + ':rx', st.rx_bytes, t),
+					txNow: self.rate(n + ':tx', st.tx_bytes, t),
+					errors: (st.rx_errors || 0) + (st.tx_errors || 0),
+					hosts: hostsOf(n)
+				};
+			});
+			this.paint();
+		}, this));
+	},
+
+	/* resumen de la columna «Equipos» */
+	hostsTxt: function(p) {
+		var h = p.hosts || [];
+		if (!h.length) return E('span', { 'class': 'c-muted' }, [ '–' ]);
+		var who = function(x) { return x.name || x.ip || x.mac; };
+		if (h[0].gw) return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ E('span', { 'class': 'c-tag c-tag-up' }, [ 'Red superior' ]), ' ' + h.length + ' equipo' + (h.length === 1 ? '' : 's') ]);
+		if (h.length === 1) return E('span', { 'class': 'c-hosts', 'title': h[0].mac }, [ who(h[0]) ]);
+		return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ h.length + ' equipos' ]);
+	},
+
+	vlanTxt: function(v) {
+		if (!v) return '–';
+		return (v.vid != null ? 'VLAN ' + v.vid : 'Sin VLAN') + (v.net ? ' · ' + v.net : '');
+	},
+
+	tags: function(list) {
+		if (!list.length) return E('span', { 'class': 'c-muted' }, [ '–' ]);
+		return E('span', { 'class': 'c-tags' }, list.map(function(v) {
+			return E('span', { 'class': 'c-tag', 'title': v.net ? 'Red ' + v.net : '' }, [ String(v.vid) + (v.net ? ' · ' + v.net : '') ]);
+		}));
+	},
+
+	paint: function() {
+		var self = this, f = this.filter;
+		var ports = this.ports.filter(function(p) { return f === 'all' || (f === 'up' ? p.up : !p.up); });
+
+		/* filtros */
+		var count = { all: this.ports.length, up: 0, down: 0 };
+		this.ports.forEach(function(p) { count[p.up ? 'up' : 'down']++; });
+		this.segEl.querySelectorAll('[data-f]').forEach(function(a) {
+			a.lastChild.textContent = '(' + count[a.dataset.f] + ')';
+			a.classList.toggle('active', a.dataset.f === self.filter);
+		});
+
+		/* frontal */
+		var wan = this.ports.filter(function(p) { return p.name === 'wan'; });
+		var lans = this.ports.filter(function(p) { return p.name !== 'wan'; });
+		var group = function(title, list) {
+			return list.length ? E('div', { 'class': 'c-front-group' }, [
+				E('span', { 'class': 'c-front-label' }, [ title ]),
+				E('div', { 'class': 'c-front-ports' }, list.map(function(p) { return self.frontPort(p); }))
+			]) : null;
+		};
+		var rxAll = 0, txAll = 0, haveRate = false;
+		this.ports.forEach(function(p) {
+			if (p.rxNow != null) { rxAll += p.rxNow; haveRate = true; }
+			if (p.txNow != null) txAll += p.txNow;
+		});
+		this.frontEl.innerHTML = '';
+		[ group('Internet', wan), group('LAN', lans),
+		  E('div', { 'class': 'c-front-stats' }, [
+			E('div', { 'class': 'c-stat' }, [ E('strong', {}, [ count.up + ' / ' + count.all ]), E('span', {}, [ 'Puertos con enlace' ]) ]),
+			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-down' }, [ haveRate ? cui.fmtRate(rxAll) : '–' ]), E('span', {}, [ '↓ Recibido ahora' ]) ]),
+			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-up' }, [ haveRate ? cui.fmtRate(txAll) : '–' ]), E('span', {}, [ '↑ Enviado ahora' ]) ])
+		  ]),
+		  E('div', { 'class': 'c-legend' }, [
+			E('span', {}, [ E('i', { 'class': 'g1' }), '1 GbE' ]),
+			E('span', {}, [ E('i', { 'class': 'slow' }), '10/100 Mbps' ]),
+			E('span', {}, [ E('i'), 'Sin enlace' ])
+		  ])
+		].forEach(function(n) { if (n) self.frontEl.appendChild(n); });
+
+		/* tabla */
+		var body = this.bodyEl;
+		body.innerHTML = '';
+		if (!ports.length)
+			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ this.ports.length ? 'Ningún puerto coincide con el filtro.' : 'No se encontraron puertos físicos.' ]) ]));
+
+		ports.forEach(function(p) {
+			var name = E('div', { 'class': 'c-cname' }, [
+				E('span', { 'class': 'c-dot' + (p.up ? '' : ' idle') }),
+				cui.svg(cui.ICON.port),
+				E('span', { 'class': 'c-cname-txt' }, [ p.label ])
+			]);
+			var cells = [
+				name,
+				E('span', { 'class': p.up ? 'c-state-ok' : 'c-muted' }, [ p.up ? 'Conectado' : 'Desconectado' ]),
+				E('span', { 'class': 'c-speed' + speedCls(p) }, [ p.up ? speedTxt(p) + (p.duplex === 'half' ? ' (semidúplex)' : '') : '–' ]),
+				self.hostsTxt(p),
+				p.profile,
+				self.vlanTxt(p.native),
+				self.tags(p.tagged),
+				E('span', { 'class': 'c-down' }, [ p.up ? cui.fmtRate(p.rxNow) : '–' ]),
+				E('span', { 'class': 'c-up' }, [ p.up ? cui.fmtRate(p.txNow) : '–' ]),
+				cui.fmtBytes(p.rx),
+				cui.fmtBytes(p.tx),
+				E('span', { 'class': p.errors ? 'c-state-off' : '' }, [ String(p.errors) ]),
+				String(p.downs != null ? p.downs : '–')
+			];
+			var tr = E('tr', { 'class': 'c-crow' + (self.selected === p.name ? ' selected' : '') }, cells.map(function(c, i) {
+				return E('td', { 'data-title': COLS[i], 'class': i >= 7 ? 'c-num' : '' }, [ c ]);
+			}));
+			tr.addEventListener('click', function() { self.select(p.name); });
+			body.appendChild(tr);
+		});
+
+		this.paintPanel();
+	},
+
+	frontPort: function(p) {
+		var self = this;
+		var box = E('span', { 'class': 'c-fport-box' });
+		box.appendChild(cui.svg(cui.ICON.port));
+		var el = E('div', {
+			'class': 'c-fport' + speedCls(p) + (this.selected === p.name ? ' selected' : ''),
+			'role': 'button', 'tabindex': '0',
+			'title': p.label + ' · ' + speedTxt(p) + (p.hosts && p.hosts.length ? ' · ' + p.hosts.length + ' equipo' + (p.hosts.length === 1 ? '' : 's') : '')
+		}, [
+			box,
+			E('span', { 'class': 'c-fport-n' }, [ short(p.name) ]),
+			E('span', { 'class': 'c-fport-sp' }, [ p.up ? (p.speed >= 1000 ? (p.speed / 1000) + ' G' : (p.speed > 0 ? p.speed + ' M' : '•')) : '–' ])
+		]);
+		el.addEventListener('click', function() { self.select(p.name); });
+		el.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); self.select(p.name); } });
+		return el;
+	},
+
+	select: function(name) {
+		this.selected = this.selected === name ? null : name;
+		this.paint();
+	},
+
+	paintPanel: function() {
+		var self = this, p = null, k = cui.kv.bind(cui), s = cui.sect.bind(cui);
+		for (var i = 0; i < this.ports.length; i++) if (this.ports[i].name === this.selected) p = this.ports[i];
+		if (!p) return cui.fillPanel(this.panelEl, null);
+		var st = p.st;
+		var sub = p.up ? speedTxt(p) + (p.duplex && p.duplex !== 'unknown' ? ' · ' + (p.duplex === 'full' ? 'dúplex completo' : 'semidúplex') : '') : 'Sin enlace';
+
+		var profileNote = p.profile === 'Troncal'
+			? 'Lleva varias VLAN etiquetadas: úsalo hacia un switch o punto de acceso que las entienda.'
+			: p.profile === 'Internet'
+				? (p.up ? 'Puerto de Internet del router.' : 'Sin cable: este router no usa el puerto WAN para salir a Internet.')
+				: 'Puerto de acceso: el equipo conectado queda en la red nativa sin necesidad de etiquetar.';
+
+		cui.fillPanel(this.panelEl, [
+			cui.panelHead('port', p.label, sub, function() { self.select(null); }),
+			s('Enlace', [
+				k('Estado', p.up ? 'Conectado' : 'Desconectado'),
+				k('Velocidad', p.up && p.speed > 0 ? speedTxt(p) : null),
+				k('Dúplex', p.up && p.duplex && p.duplex !== 'unknown' ? (p.duplex === 'full' ? 'Completo' : 'Semidúplex') : null),
+				k('Conexiones / caídas', p.ups != null ? p.ups + ' / ' + (p.downs || 0) : null),
+				k('Dispositivo', p.name + (p.parent ? ' (vía ' + p.parent + ')' : '')),
+				k('Puente', p.bridge),
+				k('Dirección MAC', p.mac ? String(p.mac).toUpperCase() : null)
+			]),
+			p.hosts.length ? s('Equipos detrás de este puerto (' + p.hosts.length + ')', p.hosts.slice(0, 40).map(function(h) {
+				return k(h.name || h.mac, (h.gw ? 'Puerta de enlace · ' : '') + (h.ip || (h.name ? h.mac : 'Sin IP conocida')));
+			}).concat([ E('p', { 'class': 'c-muted c-note' }, [ p.hosts[0].gw
+				? 'Por este puerto se llega a la puerta de enlace: es la conexión con la red superior, así que aquí aparecen también sus switches y puntos de acceso.'
+				: 'Equipos que el router ha visto enviar tráfico por este puerto. Uno que lleve tiempo callado puede no aparecer.' ]) ])) : null,
+			s('Perfil y VLAN', [
+				k('Perfil', p.profile),
+				k('Red nativa', this.vlanTxt(p.native)),
+				k('Dirección del router', p.addr),
+				k('VLAN etiquetadas', p.tagged.length ? p.tagged.map(function(v) { return v.vid + (v.net ? ' (' + v.net + ')' : ''); }).join(', ') : 'Ninguna'),
+				E('p', { 'class': 'c-muted c-note' }, [ profileNote ])
+			]),
+			s('Tráfico', [
+				k('↓ Recibido ahora', cui.fmtRate(p.rxNow)),
+				k('↑ Enviado ahora', cui.fmtRate(p.txNow)),
+				k('Recibido desde el arranque', cui.fmtBytes(p.rx) + ' · ' + (st.rx_packets || 0).toLocaleString() + ' paq.'),
+				k('Enviado desde el arranque', cui.fmtBytes(p.tx) + ' · ' + (st.tx_packets || 0).toLocaleString() + ' paq.'),
+				k('Errores (rx / tx)', (st.rx_errors || 0) + ' / ' + (st.tx_errors || 0)),
+				k('Descartados (rx / tx)', (st.rx_dropped || 0) + ' / ' + (st.tx_dropped || 0))
+			]),
+			s('', [
+				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ 'Configurar puentes y VLAN en Redes → Interfaces → Dispositivos' ])
+			])
+		]);
+	},
+
+	render: function() {
+		var self = this;
+
+		this.segEl = E('div', { 'class': 'c-seg' });
+		[ [ 'all', 'Todos' ], [ 'up', 'Con enlace' ], [ 'down', 'Sin enlace' ] ].forEach(function(f) {
+			var a = E('a', { 'class': 'c-seg-opt', 'href': '#', 'data-f': f[0] }, [ f[1], E('span', { 'class': 'c-count' }, [ '' ]) ]);
+			a.addEventListener('click', function(ev) { ev.preventDefault(); self.filter = f[0]; self.paint(); });
+			self.segEl.appendChild(a);
+		});
+
+		this.frontEl = E('div', { 'class': 'c-front' }, [ E('span', { 'class': 'spinning' }, [ 'Cargando puertos…' ]) ]);
+		this.bodyEl = E('tbody', {});
+		this.panelEl = E('aside', { 'class': 'c-panel' });
+
+		var root = E('div', { 'class': 'c-ports-view' }, [
+			this.frontEl,
+			E('div', { 'class': 'c-toolbar' }, [ this.segEl, E('span', { 'class': 'c-toolbar-spacer' }), E('span', { 'class': 'c-toolbar-note' }, [ 'Recibido/enviado desde el punto de vista del router' ]) ]),
+			E('div', { 'class': 'c-ctable-wrap' }, [
+				E('table', { 'class': 'c-ctable c-ctable-static' }, [
+					E('thead', {}, [ E('tr', {}, COLS.map(function(c) { return E('th', {}, [ c ]); })) ]),
+					this.bodyEl
+				])
+			]),
+			this.panelEl
+		]);
+
+		document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' && self.selected) self.select(null); });
+
+		this.refresh();
+		poll.add(L.bind(this.refresh, this), cui.interval());
+		return root;
+	}
+});

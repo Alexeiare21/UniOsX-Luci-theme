@@ -1,0 +1,51 @@
+// luci-theme-consola — contadores del cortafuegos para Seguridad
+//
+// ubus call consola.fw counters
+//   { rules: { "<comentario fw4>": { packets, bytes } , … }, uptime }
+//
+// fw4 etiqueta cada regla de nftables con el comentario «!fw4: <nombre>», donde <nombre> es
+// la opción name de la regla o, si no tiene, su id de sección («@rule[3]» si es anónima).
+// Se suman los contadores de todas las reglas con el mismo comentario (una regla puede
+// generar varias, por ejemplo una por familia o por zona). Solo lectura.
+
+'use strict';
+
+import { popen, readfile } from 'fs';
+
+function counters() {
+	let p = popen('nft -j list table inet fw4 2>/dev/null');
+	let raw = p ? p.read('all') : null;
+	if (p) p.close();
+
+	let data = raw ? json(raw) : null;
+	let rules = {};
+
+	for (let item in (data?.nftables ?? [])) {
+		let r = item.rule;
+		if (!r || type(r.comment) != 'string' || substr(r.comment, 0, 6) != '!fw4: ')
+			continue;
+
+		let c = null;
+		for (let e in (r.expr ?? []))
+			if (e.counter) { c = e.counter; break; }
+		if (!c)
+			continue;
+
+		let name = substr(r.comment, 6);
+		let acc = rules[name] ??= { packets: 0, bytes: 0, chains: [] };
+		acc.packets += +c.packets;
+		acc.bytes += +c.bytes;
+		if (index(acc.chains, r.chain) < 0)
+			push(acc.chains, r.chain);
+	}
+
+	let up = split(trim(readfile('/proc/uptime') ?? '0'), ' ')[0];
+
+	return { ok: data != null, rules: rules, uptime: +up };
+}
+
+return {
+	'consola.fw': {
+		counters: { call: counters }
+	}
+};

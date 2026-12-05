@@ -1,0 +1,119 @@
+{
+	"admin/consola-clients": {
+		"title": "Clientes",
+		"order": 7,
+		"action": {
+			"type": "view",
+			"path": "consola/clients"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/consola-devices": {
+		"title": "Dispositivos",
+		"order": 6.5,
+		"action": {
+			"type": "view",
+			"path": "consola/devices"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/consola-ports": {
+		"title": "Puertos",
+		"order": 7.5,
+		"action": {
+			"type": "view",
+			"path": "consola/ports"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/system/consola": {
+		"title": "Apariencia",
+		"order": 91,
+		"action": {
+			"type": "view",
+			"path": "consola/appearance"
+		},
+		"depends": {
+			"acl": [
+				"luci-mod-system-config"
+			]
+		}
+	},
+	"admin/network/internet": {
+		"title": "Internet",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "consola/internet"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/consola-topology": {
+		"title": "Topología",
+		"order": 6,
+		"action": {
+			"type": "view",
+			"path": "consola/topology"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/consola-dashboard": {
+		"title": "Panel",
+		"order": 4,
+		"action": {
+			"type": "view",
+			"path": "consola/dashboard"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/vpn/consola": {
+		"title": "Resumen",
+		"order": -1,
+		"action": {
+			"type": "view",
+			"path": "consola/vpn"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	},
+	"admin/network/firewall/consola": {
+		"title": "Zonas",
+		"order": -1,
+		"action": {
+			"type": "view",
+			"path": "consola/zones"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
+	}
+}

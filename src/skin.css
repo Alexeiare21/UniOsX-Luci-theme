@@ -1,0 +1,365 @@
+/* ============================================================================
+   CONSOLA SKIN — ajusta la capa de widgets heredada al lenguaje de la consola
+   (DISENO-TEMA.md §5). Va al final: con la misma especificidad, gana.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ página */
+.cbi-map > h2, #maincontent > h2, #view > h2, .cbi-map > h2:first-child {
+  margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--c-text-1);
+}
+.cbi-map-descr, #maincontent > p, .cbi-map > .cbi-map-descr {
+  margin: 0 0 16px; font-size: 13px; color: var(--c-text-3); max-width: 900px;
+}
+h3 { font-size: 14px; font-weight: 700; }
+h4 { font-size: 13px; font-weight: 700; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* ------------------------------------------------------------ secciones */
+.cbi-section, fieldset.cbi-section, .cbi-section-node > .cbi-section {
+  background: var(--c-surface); border: 1px solid var(--c-line);
+  border-radius: var(--c-r-md); box-shadow: none; padding: 16px 20px; margin-bottom: 16px;
+}
+.cbi-section > h3, .cbi-section legend, fieldset.cbi-section > legend,
+.cbi-section-node > h3, .panel-title {
+  font-size: 14px; font-weight: 700; color: var(--c-text-1); margin: 0 0 10px;
+}
+.cbi-section > .cbi-section-descr, .cbi-section-descr { color: var(--c-text-3); font-size: 13px; margin: 0 0 12px; }
+.cbi-section .cbi-section, .modal .cbi-section, .cbi-section-node .cbi-section-node .cbi-section {
+  background: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 8px;
+}
+.cbi-section-node { background: none; }
+
+/* ------------------------------------------------------------ filas de formulario */
+.cbi-value {
+  gap: 6px 16px; padding: 7px 0; border-bottom: 0; align-items: center;
+}
+.cbi-value-title {
+  flex: 0 0 240px; max-width: 240px;
+  font-size: 13px; font-weight: 400; line-height: 18px; color: var(--c-text-2); padding-top: 0;
+}
+.cbi-value-field { flex: 1 1 300px; min-width: 0; color: var(--c-text-2); }
+.cbi-value-description {
+  margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--c-text-4);
+}
+.cbi-value-field .cbi-value-description { margin-left: 0; }
+.cbi-value[data-widget="value"] .cbi-value-field, .cbi-value[data-widget="lvalue"] .cbi-value-field { max-width: 560px; }
+
+/* ------------------------------------------------------------ entradas */
+input[type="text"], input[type="password"], input[type="search"],
+input[type="number"], input[type="email"], input[type="url"], input[type="date"],
+input[type="time"], input[type="file"], textarea, select, .cbi-input-text, .cbi-input-password,
+.cbi-input-select {
+  font-size: 13px; color: var(--c-text-1);
+  background-color: var(--c-field);
+  border: 1px solid transparent; border-radius: var(--c-r);
+  padding: 0 10px; height: 32px; line-height: 30px;
+  transition: border-color .12s, background-color .12s;
+}
+input:hover, select:hover, textarea:hover { background-color: var(--c-field-hover); }
+input:focus, textarea:focus, select:focus, .cbi-input-text:focus {
+  border-color: var(--c-accent); background-color: var(--c-field); box-shadow: none;
+}
+input[type="text"], input[type="password"], .cbi-input-text, .cbi-input-password,
+input[type="number"], input[type="email"], input[type="url"] { width: 100%; max-width: 320px; }
+input::placeholder, textarea::placeholder { color: var(--c-text-off); }
+input[readonly], input[disabled], select[disabled], textarea[disabled] { color: var(--c-text-off); background-color: var(--c-field); }
+textarea { height: auto; padding: 8px 10px; line-height: 1.5; font-size: 12px; }
+select, .cbi-input-select {
+  min-width: 200px; max-width: 320px; padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23868b92' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3C/svg%3E");
+  background-size: 14px; background-position: right 9px center;
+}
+select option, select optgroup { background: var(--c-pop); color: var(--c-text-1); }
+input[type="file"] { height: auto; padding: 5px 8px; line-height: 20px; }
+input[type="file"]::file-selector-button {
+  margin-right: 10px; height: 24px; padding: 0 10px; border: 0; border-radius: var(--c-r);
+  background: var(--c-surface-2); color: var(--c-text-1); font: inherit; cursor: pointer;
+}
+
+/* desplegables de LuCI */
+.cbi-dropdown:not(.btn):not(.cbi-button) {
+  min-height: 32px; background: var(--c-field); border: 1px solid transparent;
+  border-radius: var(--c-r); padding: 0 8px 0 10px; color: var(--c-text-1);
+}
+.cbi-dropdown:not(.btn):not(.cbi-button):hover { background: var(--c-field-hover); }
+.cbi-value-field .cbi-dropdown:not(.btn):not(.cbi-button) { min-width: 200px; max-width: 320px; }
+.cbi-dropdown:focus, .cbi-dropdown[open] { border-color: var(--c-accent); box-shadow: none; }
+.cbi-dropdown > ul > li { padding: 5px 2px; }
+.cbi-dropdown > ul > li[display]:not([display="0"]) { border-left-color: var(--c-line); }
+.cbi-dropdown > .open, .cbi-dropdown > .more { color: var(--c-text-3); }
+.cbi-dropdown[open] > ul.dropdown {
+  background: var(--c-pop); border: 1px solid var(--c-line); border-radius: var(--c-r-md);
+  box-shadow: var(--u-shadow-pop); padding: 4px;
+}
+.cbi-dropdown[open] > ul.dropdown > li { padding: 7px 10px; border-radius: var(--c-r); color: var(--c-text-2); }
+.cbi-dropdown[open] > ul.dropdown > li.focus,
+.cbi-dropdown[open] > ul.dropdown > li:hover { background: var(--c-field-hover); color: var(--c-text-1); }
+.cbi-dropdown[open] > ul.dropdown > li[selected] { background: var(--c-accent-soft); color: var(--c-accent); font-weight: 600; }
+.cbi-dropdown .zonebadge, .cbi-dropdown .ifacebadge { margin: 0; }
+
+/* casillas: cuadrado de 16 px, marcado en azul (sustituye al interruptor heredado) */
+input[type="checkbox"] {
+  width: 16px; height: 16px; border-radius: 3px;
+  background: transparent; border: 1.5px solid var(--c-check-border);
+  transition: background .12s, border-color .12s;
+}
+input[type="checkbox"]:hover { border-color: var(--c-text-3); }
+input[type="checkbox"]::before {
+  top: 1px; left: 4.2px; width: 4px; height: 8px; border-radius: 0;
+  background: none; box-shadow: none;
+  border: solid #fff; border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0); transition: transform .12s;
+}
+input[type="checkbox"]:checked { background: var(--c-accent); border-color: var(--c-accent); }
+input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
+input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 40%, transparent); }
+input[type="radio"] { width: 16px; height: 16px; accent-color: var(--c-accent); }
+.cbi-dropdown ul input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; }
+.cbi-dropdown ul input[type="checkbox"]::before { content: ""; }
+.cbi-dropdown ul input[type="checkbox"]:checked { background: var(--c-accent); }
+
+/* listas dinámicas */
+.cbi-dynlist > .item { background: var(--c-field); color: var(--c-text-1); border-radius: var(--c-r); min-height: 30px; font-size: 13px; }
+.cbi-dynlist > .item:hover::after { color: var(--c-err-text); background: rgba(229,72,77,.14); }
+
+/* ------------------------------------------------------------ botones */
+.btn, .cbi-button, button, input[type="submit"], input[type="button"], input[type="reset"] {
+  height: 32px; padding: 0 14px; gap: 6px;
+  font-size: 13px; font-weight: 600; line-height: 1;
+  border: 1px solid transparent; border-radius: var(--c-r);
+  background: var(--c-surface-2); color: var(--c-text-1); box-shadow: none;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.btn:hover, .cbi-button:hover, button:hover, input[type="submit"]:hover {
+  background: var(--c-surface-3); border-color: transparent; transform: none; color: var(--c-text-1);
+}
+.btn:active, .cbi-button:active, button:active { transform: none; }
+.btn::after, .cbi-button::after { display: none; }
+
+.cbi-button-positive, .cbi-button-save, .cbi-button-apply, .cbi-button-add,
+.btn.cbi-button-positive, .btn.primary, .cbi-button.important {
+  background: var(--c-primary); border-color: var(--c-primary); color: #fff; box-shadow: none;
+}
+.cbi-button-positive:hover, .cbi-button-save:hover, .cbi-button-apply:hover, .cbi-button-add:hover,
+.btn.primary:hover, .cbi-button.important:hover {
+  background: var(--c-primary-hover); border-color: var(--c-primary-hover); color: #fff; filter: none;
+}
+.cbi-button-positive:active, .cbi-button-save:active, .cbi-button-apply:active, .cbi-button-add:active {
+  background: var(--c-primary-down); border-color: var(--c-primary-down);
+}
+.cbi-button-negative, .cbi-button-remove, .cbi-button-reset.cbi-button-negative, .btn.danger {
+  background: rgba(229,72,77,.14); border-color: transparent; color: var(--c-err-text);
+}
+.cbi-button-negative:hover, .cbi-button-remove:hover, .btn.danger:hover {
+  background: var(--c-err); border-color: var(--c-err); color: #fff; filter: none;
+}
+.cbi-button-action, .cbi-button-edit {
+  background: transparent; border-color: var(--c-line-strong); color: var(--c-accent);
+}
+.cbi-button-action:hover, .cbi-button-edit:hover { background: var(--c-accent-soft); border-color: transparent; color: var(--c-accent); }
+.cbi-button-neutral, .cbi-button-reset, .cbi-button-link, .cbi-button-find, .cbi-button-up, .cbi-button-down {
+  background: var(--c-surface-2); color: var(--c-text-1);
+}
+button[disabled], .btn[disabled], .cbi-button[disabled] { opacity: .45; }
+
+/* botones en tablas (Editar / Eliminar / Conectar…) */
+.td .btn, .td .cbi-button, td .cbi-button { height: 28px; padding: 0 10px; font-size: 12px; }
+.cbi-section-actions, .td.cbi-section-actions > div { gap: 6px; }
+.td.cbi-section-actions > div { display: flex; justify-content: flex-end; flex-wrap: wrap; }
+
+/* barra de acciones de página: fija abajo, como "Aplicar cambios / Cancelar" */
+.cbi-page-actions, .node-main-login .cbi-page-actions {
+  position: sticky; bottom: 0; z-index: 20;
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin: 16px -24px -48px; padding: 12px 24px;
+  background: var(--c-glass); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 0; border-top: 1px solid var(--c-line); border-radius: 0; box-shadow: none;
+}
+.modal .cbi-page-actions { margin: 16px 0 0; padding: 12px 0 0; background: none; backdrop-filter: none; position: static; }
+
+/* ------------------------------------------------------------ tablas */
+.table, table.cbi-section-table, .cbi-section-table, table { font-size: 13px; }
+.table .tr, table tr { border-bottom: 1px solid var(--c-line-soft); }
+.table .tr.table-titles, .table .tr.cbi-section-table-titles,
+thead .tr, thead tr, .tr.cbi-section-table-titles { border-bottom: 1px solid var(--c-line); }
+.th, .td, table th, table td { padding: 9px 10px; line-height: 20px; }
+.th, table th, .table-titles .th {
+  font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--c-text-1);
+}
+.td, table td { color: var(--c-text-2); }
+.table .tr:hover, table tbody tr:hover { background: var(--c-field); }
+.table .tr.table-titles:hover, .table .tr.cbi-section-table-titles:hover { background: none; }
+.tr.placeholder .td, .td.cbi-section-table-cell[colspan] { color: var(--c-text-4); text-align: center; padding: 18px; }
+.cbi-section-table-descr .th { font-weight: 400; color: var(--c-text-4); }
+.th[data-sort-direction="asc"], .th[data-sort-direction="desc"] { color: var(--c-accent); }
+
+/* ------------------------------------------------------------ pestañas internas → segmentado */
+.cbi-tabmenu, ul.tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; margin: 0 0 16px;
+  background: var(--c-surface-2); border: 0; border-radius: var(--c-r-md); max-width: 100%;
+}
+.cbi-tabmenu li, ul.tabs li { margin: 0; list-style: none; }
+.cbi-tabmenu li a, ul.tabs li a {
+  display: flex; align-items: center; height: 28px; padding: 0 14px; border-radius: 6px;
+  font-size: 13px; font-weight: 600; color: var(--c-text-3); background: none; box-shadow: none;
+}
+.cbi-tabmenu li a:hover, ul.tabs li a:hover { color: var(--c-text-1); background: none; }
+.cbi-tabmenu li.cbi-tab a, ul.tabs li.active a {
+  background: var(--c-header-tab); color: var(--c-accent); box-shadow: none;
+}
+.cbi-tabmenu li.cbi-tab-disabled a { color: var(--c-text-3); }
+.cbi-tabmenu li[data-errors] a { box-shadow: inset 0 0 0 1px var(--c-err); color: var(--c-err-text); }
+.cbi-section > .cbi-tabmenu, .cbi-section-node > .cbi-tabmenu, .modal .cbi-tabmenu { margin-bottom: 12px; }
+
+/* ------------------------------------------------------------ avisos */
+.alert-message {
+  padding: 10px 14px; margin: 0 0 16px; border-radius: var(--c-r-md);
+  border: 1px solid var(--c-line); border-left: 3px solid var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 8%, transparent); color: var(--c-text-2); box-shadow: none; font-size: 13px;
+}
+.alert-message h4 { color: var(--c-text-1); font-size: 13px; }
+.alert-message.warning { border-left-color: var(--c-warn); background: rgba(245,166,35,.08); }
+.alert-message.error, .alert-message.danger { border-left-color: var(--c-err); background: rgba(229,72,77,.09); }
+.alert-message.success, .alert-message.notice { border-left-color: var(--c-ok); background: rgba(57,181,74,.08); }
+.alert-message .btn, .alert-message .cbi-button { margin-top: 6px; }
+
+/* ------------------------------------------------------------ código y registros */
+pre, code, .cbi-section pre, #syslog, textarea#syslog {
+  font-family: var(--c-mono); font-size: 12px; line-height: 1.6;
+  background: var(--c-code-bg); color: var(--c-code-text); border: 1px solid var(--c-line); border-radius: var(--c-r-md);
+}
+code { padding: 1px 5px; border-radius: var(--c-r); background: var(--c-field); border: 0; }
+#syslog, textarea#syslog { min-height: 60vh; }
+
+/* ------------------------------------------------------------ carga */
+.spinning::before { width: 16px; height: 16px; border-color: color-mix(in srgb, var(--c-accent) 20%, transparent); border-top-color: var(--c-accent); }
+#view > .spinning { display: flex; align-items: center; justify-content: center; min-height: 40vh; color: var(--c-text-3); }
+
+/* ------------------------------------------------------------ modales */
+#modal_overlay { background: rgba(0,0,0,.6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#modal_overlay > .modal, .modal, .cbi-modal {
+  background: var(--c-pop); color: var(--c-text-2);
+  border: 1px solid var(--c-line); border-radius: var(--c-r-md); box-shadow: var(--u-shadow-pop);
+  padding: 20px 22px;
+}
+.modal h4 { font-size: 15px; font-weight: 600; color: var(--c-text-1); }
+.modal .button-row, .modal .right, .modal .left { border-top-color: var(--c-line); }
+.uci-change-list { background: var(--c-code-bg); border-color: var(--c-line); }
+
+/* ------------------------------------------------------------ insignias y cajas */
+.label, .ifacebadge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+  border-radius: var(--c-r); background: var(--c-surface-2); border: 0;
+  font-size: 12px; line-height: 18px; color: var(--c-text-2);
+}
+.label.success, .label.notice { background: rgba(57,181,74,.16); color: var(--c-ok-text); }
+.label.warning { background: rgba(245,166,35,.16); color: var(--c-warn-text); }
+.label.important, .label.danger { background: rgba(229,72,77,.16); color: var(--c-err-text); }
+.ifacebadge img { width: 16px; height: 16px; opacity: .85; }
+.zonebadge {
+  border-radius: var(--c-r); border: 0; padding: 2px 8px; font-size: 12px; font-weight: 600;
+  color: #121314; line-height: 18px;
+}
+.zonebadge > em, .zonebadge .ifacebadge { color: rgba(18,19,20,.7); }
+.zonebadge .ifacebadge { background: rgba(255,255,255,.45); }
+.ifacebox { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--c-r-md); box-shadow: none; }
+.ifacebox .ifacebox-head { background: var(--c-surface-2); border-bottom-color: var(--c-line); color: var(--c-text-1); font-size: 13px; }
+.ifacebox .ifacebox-head.active { background: var(--c-accent-soft); color: var(--c-accent); }
+.ifacebox .ifacebox-body { font-size: 12px; color: var(--c-text-3); }
+.network-status-table { gap: 12px; }
+
+.cbi-progressbar {
+  height: 16px; border-radius: var(--c-r); background: var(--c-field); border: 0;
+}
+.cbi-progressbar > div { background: var(--c-primary); }
+.cbi-progressbar::after { font-size: 11px; color: var(--c-text-1); text-shadow: var(--c-text-shadow); }
+
+.cbi-tooltip, body > .cbi-tooltip {
+  background: var(--c-surface-3); color: var(--c-text-1); border: 0; border-radius: var(--c-r);
+  box-shadow: 0 6px 18px rgba(0,0,0,calc(.45 * var(--c-sh))); font-size: 12px;
+}
+body > .cbi-tooltip.error { background: var(--c-tip-err); }
+.cbi-section-error { background: rgba(229,72,77,.1); border-color: rgba(229,72,77,.35); color: var(--c-err-text); }
+.cbi-input-invalid, .cbi-value-error input, input.cbi-input-invalid,
+.cbi-value-error select, .cbi-value-error textarea { border-color: var(--c-err) !important; box-shadow: none !important; }
+
+.cbi-section-create { border-top-color: var(--c-line); }
+hr { border-top-color: var(--c-line); }
+.cbi-filebrowser { background: var(--c-pop); border-color: var(--c-line); }
+.cbi-filebrowser li > a:hover { background: var(--c-field-hover); }
+
+/* foco por teclado */
+.c-rail-item:focus-visible, .c-side-item:focus-visible, .c-seg-opt:focus-visible,
+.c-site:focus-visible, .c-app:focus-visible, .c-iconbtn:focus-visible,
+.btn:focus-visible, .cbi-button:focus-visible, button:focus-visible {
+  outline: 2px solid var(--c-accent); outline-offset: -2px;
+}
+
+/* ------------------------------------------------------------ vistas UniWRT (panel, mapa) */
+.u-card { background: var(--c-surface); border-color: var(--c-line); border-radius: var(--c-r-md); box-shadow: none; }
+.u-card:hover { box-shadow: none; transform: none; }
+.u-card-ico { border-radius: var(--c-r); }
+.u-chip { background: var(--c-surface-2); border-color: transparent; color: var(--c-text-2); }
+.u-meter { background: var(--c-field-hover); }
+.u-action, .u-thru-col { background: var(--c-field); border-color: var(--c-line); }
+.u-action:hover { transform: none; }
+.u-action-ico { background: var(--c-surface); border-color: var(--c-line); border-radius: var(--c-r); }
+
+/* ------------------------------------------------------------ pantallas estrechas */
+@media (max-width: 860px) {
+  .cbi-page-actions { margin: 16px -14px -40px; padding: 10px 14px; }
+}
+@media (max-width: 640px) {
+  .cbi-value-title { flex-basis: 100%; max-width: 100%; }
+  .cbi-section, fieldset.cbi-section { padding: 14px; }
+  input[type="text"], input[type="password"], select, .cbi-input-select,
+  .cbi-value-field .cbi-dropdown:not(.btn):not(.cbi-button) { max-width: 100%; }
+}
+
+/* tablas anchas: en pantallas estrechas se desplazan dentro de su sección en vez
+   de ensanchar toda la página (no se pone overflow en .cbi-section porque
+   recortaría los desplegables abiertos) */
+@media (max-width: 1200px) {
+  #maincontent .table, #maincontent table.cbi-section-table {
+    display: block; overflow-x: auto; max-width: 100%;
+  }
+}
+
+/* el envoltorio sin clase que LuCI pone a cada campo era inline-block y
+   dejaba los textos (Nombre de host, Descripción…) en ~80 px */
+.cbi-value-field > div[id^="cbid."]:not([class]),
+.cbi-value-field > div[id^="cbid."][data-idref]:not([class]) { display: block; }
+
+/* botones de fila (≡ Editar Eliminar) en una sola línea */
+.td.cbi-section-actions > div { flex-wrap: nowrap; }
+.td.cbi-section-actions { white-space: nowrap; width: 1%; }
+
+/* cabecera de las cajas de interfaz: LuCI la pinta con el color pastel de la
+   zona, el texto blanco no se leía */
+.ifacebox .ifacebox-head[style] { color: #121314; }
+
+/* gráficas de LuCI (análisis de canales, tiempo real): llevan fondo blanco y
+   borde negro en línea */
+#view div[style*="background:#fff"], #view div[style*="background: #fff"] {
+  background: var(--c-surface) !important; border: 1px solid var(--c-line) !important;
+  border-radius: var(--c-r-md); overflow: hidden;
+}
+#view svg line[style] { stroke: var(--c-grid) !important; stroke-width: 1 !important; }
+#view svg text[style] { text-shadow: none !important; fill: var(--c-text-4) !important; font-family: var(--c-font) !important; }
+
+/* móvil: cada fila de tabla se apila como una tarjeta con la etiqueta de
+   columna (data-title, que LuCI pone en cada celda) encima del valor */
+@media (max-width: 640px) {
+  #maincontent .table, #maincontent table.cbi-section-table { display: block; overflow: visible; }
+  #maincontent .table .tr.table-titles, #maincontent .table .tr.cbi-section-table-titles,
+  #maincontent .table .tr.cbi-section-table-descr { display: none; }
+  #maincontent .table .tr { display: block; padding: 10px 0; }
+  #maincontent .table .td { display: block; padding: 3px 0; width: auto !important; }
+  #maincontent .table .td[data-title]:not([data-title=""])::before {
+    content: attr(data-title); display: block; font-size: 11px; line-height: 16px; color: var(--c-text-4);
+  }
+  #maincontent .table .td.cbi-section-actions { white-space: normal; padding-top: 8px; }
+  #maincontent .table .td.cbi-section-actions > div { justify-content: flex-start; flex-wrap: wrap; }
+  #maincontent .table .td.cbi-section-actions::before { display: none; }
+  .ifacebox { min-width: 0; }
+}

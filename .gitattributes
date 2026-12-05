@@ -1,0 +1,5 @@
+# Todo el texto con finales de línea Unix (LF): en el router un script con CRLF no arranca.
+* text=auto eol=lf
+*.apk binary
+*.bin binary
+*.svg text eol=lf

@@ -1,0 +1,26 @@
+# En cada subida y en cada pull request: revisa que el tema no tenga errores.
+name: Comprobar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JavaScript, JSON y CSS generado
+        run: node herramientas/comprobar.js
+
+      - name: Sintaxis de los scripts de shell
+        run: |
+          for f in deploy.sh empaquetar/*.sh etc/init.d/consola-stats empaquetar/files/etc/uci-defaults/*; do
+            sh -n "$f" && echo "ok  $f"
+          done

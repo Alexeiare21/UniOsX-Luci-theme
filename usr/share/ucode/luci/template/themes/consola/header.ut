@@ -1,0 +1,133 @@
+{#
+ luci-theme-consola — cabecera de página
+ Consola de red oscura para LuCI (OpenWrt 25.12). Derivado de luci-theme-uniwrt (Apache-2.0).
+-#}
+{%
+  import { readfile } from 'fs';
+  import { getuid, getspnam } from 'luci.core';
+  import { cursor } from 'uci';
+
+  const boardinfo = ubus.call('system', 'board');
+  const hostname = striptags(boardinfo?.hostname ?? 'OpenWrt');
+  const model = striptags(boardinfo?.model ?? '');
+
+  http.prepare_content('text/html; charset=UTF-8');
+
+  /* preferencias del tema (Ajustes → Apariencia), en la sección luci.consola */
+  const c_cfg = cursor();
+  const c_get = (o) => c_cfg.get('luci', 'consola', o);
+  let c_accent = lc(c_get('accent') ?? '');
+  if (!match(c_accent, /^#[0-9a-f]{6}$/)) c_accent = null;
+  if (c_accent == '#4797ff') c_accent = null;          /* el de serie ya está en cascade.css */
+  let c_mode = c_get('mode') ?? 'dark';
+  if (!(c_mode in [ 'dark', 'light', 'auto' ])) c_mode = 'dark';
+  const c_density = (c_get('density') == 'compact') ? 'compact' : 'normal';
+  const c_motion  = (c_get('motion') == 'reduced') ? 'reduced' : 'auto';
+  let c_refresh = c_get('refresh') ?? '5';
+  if (!(c_refresh in [ '3', '5', '10', '30' ])) c_refresh = '5';
+  let c_classes = '';
+  if (c_density == 'compact') c_classes += ' c-compact';
+  if (c_motion == 'reduced') c_classes += ' c-no-motion';
+
+  const c_version = trim(readfile('/usr/share/ucode/luci/template/themes/consola/version')) ?? '0';
+
+  /* Decide en el servidor si la página va dentro de "Ajustes" (con menú
+     secundario de 220 px), para que el diseño no salte al cargar. El JS del
+     menú aplica la misma regla y es quien manda. */
+  const rp = ctx.request_path ?? [];
+  const sub = join('/', slice(rp, 1));
+  let in_settings = (rp[0] == 'admin' && length(rp) > 1);
+  if (in_settings && match(sub, /^(uniwrt-|consola-|logout|translations|ubus|uci|menu)/)) in_settings = false;
+  if (in_settings && rp[1] == 'status' && rp[2] != 'routes') in_settings = false;
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-theme="{{ c_mode == 'light' ? 'light' : 'dark' }}" data-mode="{{ c_mode }}"{{ c_accent ? ' data-accent' : '' }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% if (c_mode == 'auto'): %}<script>(function(){var q=window.matchMedia&&matchMedia('(prefers-color-scheme: light)'),h=document.documentElement;function a(){h.setAttribute('data-theme',q&&q.matches?'light':'dark')}a();q&&q.addEventListener&&q.addEventListener('change',function(){if(h.getAttribute('data-mode')==='auto')a()})})()</script>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#282b2f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark light">{% else %}
+  <meta name="theme-color" content="{{ c_mode == 'light' ? '#ffffff' : '#282b2f' }}">
+  <meta name="color-scheme" content="{{ c_mode }}">{% endif %}
+  <title>{{ hostname }}{{ node?.title ? ` - ${striptags(node.title)}` : '' }}</title>
+  <link rel="icon" href="{{ media }}/img/consola.svg?v={{ c_version }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ c_version }}">
+  {% if (sub == 'uniwrt-netmap'): %}{# view/uniwrt/netmap.js solo dibuja si encuentra este enlace; media="not all" evita que se aplique #}
+  <link rel="stylesheet" href="/luci-static/uniwrt/css/cascade.css" media="not all">{% endif %}
+  {% if (node?.css): %}<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">{% endif %}
+  {% if (c_accent): %}<style id="c-accent">:root{--c-accent-base:{{ c_accent }}}html[data-accent]:not([data-theme="light"]){--c-primary:color-mix(in srgb,{{ c_accent }} 84%,#000);--c-primary-down:color-mix(in srgb,{{ c_accent }} 68%,#000)}</style>{% endif %}
+  {% if (css): %}<style>{{ css }}</style>{% endif %}
+  <script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+  <script src="{{ resource }}/cbi.js?v={{ c_version }}"></script>
+</head>
+<body class="lang_{{ dispatcher.lang }}{{ in_settings ? ' c-has-side' : '' }}{{ c_classes }}" data-refresh="{{ c_refresh }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+
+{% if (!blank_page): %}
+<a class="c-skip" href="#maincontent">{{ _('Skip to main content') }}</a>
+<div class="c-scrim" id="c-scrim"></div>
+
+<header class="c-top" id="c-top">
+  <button class="c-burger" id="c-burger" type="button" aria-label="Mostrar u ocultar el menú">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+
+  <a class="c-site" href="{{ dispatcher.build_url('admin') }}" title="{{ model }}">
+    <span class="c-dot"></span>
+    <span class="c-site-name">{{ hostname }}</span>
+    <svg class="c-site-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 10 12 15 17 10"/></svg>
+  </a>
+
+  <a class="c-app" href="{{ dispatcher.build_url('admin') }}">
+    <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2.4"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>
+    <span>Router</span>
+  </a>
+
+  <div class="c-title" id="c-title">{{ node?.title ? _(node.title) : '' }}</div>
+
+  {# LuCI (ui.showIndicator) inserta aquí "Cambios sin guardar", "Actualizando"…
+     El id DEBE ser "indicators". #}
+  <div class="c-indicators" id="indicators"></div>
+
+  <a class="c-iconbtn" id="c-logout" href="{{ dispatcher.build_url('admin/logout') }}" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  </a>
+</header>
+
+<aside class="c-rail" id="c-rail" aria-label="{{ _('Navigation') }}">
+  <nav class="c-rail-group" id="c-rail-top"></nav>
+  <div class="c-rail-spacer"></div>
+  <nav class="c-rail-group" id="c-rail-bottom"></nav>
+</aside>
+
+<aside class="c-side" id="c-side">
+  <label class="c-side-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input type="search" id="c-side-filter" placeholder="Buscar ajuste" autocomplete="off">
+  </label>
+  <nav class="c-side-nav" id="c-side-nav"></nav>
+  <div class="c-side-foot">OpenWrt · {{ model }}</div>
+</aside>
+
+<main class="c-main" id="c-main">
+  <div class="c-tabs" id="c-tabs"></div>
+  <div class="c-content" id="content">
+    <div id="maincontent">
+      {% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+      <div class="alert-message warning">
+        <h4>{{ _('No password set!') }}</h4>
+        <p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+        {% if (dispatcher.lookup("admin/system/admin")): %}
+        <div class="right"><a class="btn cbi-button-positive" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <noscript>
+        <div class="alert-message warning">
+          <h4>{{ _('JavaScript required!') }}</h4>
+          <p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+        </div>
+      </noscript>
+{% endif %}
