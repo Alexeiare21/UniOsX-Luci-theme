@@ -14,6 +14,8 @@ set -e
 APK="$1"
 OUT="$2"
 [ -x "$APK" ] && [ -n "$OUT" ] || { echo "uso: sh empaquetar.sh <apk> <salida>"; exit 1; }
+# ruta absoluta: más abajo se cambia de carpeta para crear el .tar.gz
+mkdir -p "$OUT" && OUT="$(cd "$OUT" && pwd)"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$(cd "$HERE/.." && pwd)"
