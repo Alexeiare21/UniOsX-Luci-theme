@@ -40,6 +40,8 @@
   --c-err:          #e5484d;
   --c-violet:       #a374ff;
   --c-cyan:         #22b8cf;
+  --c-rate-down:    #63bde3;            /* límites de velocidad: bajada / subida */
+  --c-rate-up:      #b47cde;
 
   /* tonos derivados: texto de estado, controles, superficies especiales */
   --c-link-hover:   color-mix(in srgb, var(--c-accent) 70%, #fff);
@@ -127,6 +129,8 @@ html[data-theme="light"] {
   --c-err:          #d93c42;
   --c-violet:       #7c4ddb;
   --c-cyan:         #0e8a9e;
+  --c-rate-down:    #1a7fae;
+  --c-rate-up:      #8448b8;
   --c-link-hover:   color-mix(in srgb, var(--c-accent) 80%, #000);
   --c-primary-hover: color-mix(in srgb, var(--c-primary) 88%, #000);
   --c-ok-text:      #1d7f33;

@@ -1,4 +1,4 @@
-// luci-theme-consola — contadores del cortafuegos para Seguridad
+// luci-theme-consola — contadores del cortafuegos para Seguridad y límites de velocidad
 //
 // ubus call consola.fw counters
 //   { rules: { "<comentario fw4>": { packets, bytes } , … }, uptime }
@@ -44,8 +44,20 @@ function counters() {
 	return { ok: data != null, rules: rules, uptime: +up };
 }
 
+// Perfiles → Límite de velocidad: genera las reglas desde /etc/config/consola y recarga fw4
+// (velocidad_aplicar) o devuelve contadores y equipos medidos (velocidad_estado).
+function velocidad(cmd) {
+	let p = popen(`ucode /usr/share/consola/velocidad.uc ${cmd} 2>&1`);
+	let raw = p ? p.read('all') : null;
+	if (p) p.close();
+	let r = raw ? json(trim(raw)) : null;
+	return r ?? { ok: false, error: trim(raw ?? 'sin respuesta') };
+}
+
 return {
 	'consola.fw': {
-		counters: { call: counters }
+		counters: { call: counters },
+		velocidad_estado: { call: () => velocidad('estado') },
+		velocidad_aplicar: { call: () => velocidad('aplicar') }
 	}
 };

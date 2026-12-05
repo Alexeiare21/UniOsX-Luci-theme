@@ -115,5 +115,18 @@
 				"luci-theme-consola"
 			]
 		}
+	},
+	"admin/network/consola-velocidad": {
+		"title": "Límite de velocidad",
+		"order": 80,
+		"action": {
+			"type": "view",
+			"path": "consola/speed"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola"
+			]
+		}
 	}
 }

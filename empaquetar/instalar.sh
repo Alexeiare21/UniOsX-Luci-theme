@@ -22,6 +22,7 @@ if [ "$1" = "--desinstalar" ]; then
 	[ "$(uci -q get luci.main.mediaurlbase)" = /luci-static/consola ] && uci set luci.main.mediaurlbase=/luci-static/bootstrap
 	uci -q delete luci.themes.Consola || true
 	uci commit luci
+	if [ -f /etc/nftables.d/30-consola-velocidad.nft ]; then rm -f /etc/nftables.d/30-consola-velocidad.nft; fw4 -q reload || true; fi
 	rm -f /tmp/luci-indexcache*; rm -rf /tmp/luci-modulecache
 	/etc/init.d/rpcd reload
 	echo "Tema Consola desinstalado (se conserva /etc/config/consola)."

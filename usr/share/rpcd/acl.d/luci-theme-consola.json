@@ -1,6 +1,6 @@
 {
 	"luci-theme-consola": {
-		"description": "Grant access to the consola theme views (dashboard, topology, clients, devices, ports, internet)",
+		"description": "Grant access to the consola theme views (dashboard, topology, clients, devices, ports, internet, speed profiles)",
 		"read": {
 			"uci": [
 				"network",
@@ -36,7 +36,8 @@
 					"exec"
 				],
 				"consola.fw": [
-					"counters"
+					"counters",
+					"velocidad_estado"
 				]
 			},
 			"file": {
@@ -85,6 +86,9 @@
 				],
 				"hostapd.*": [
 					"del_client"
+				],
+				"consola.fw": [
+					"velocidad_aplicar"
 				]
 			}
 		}

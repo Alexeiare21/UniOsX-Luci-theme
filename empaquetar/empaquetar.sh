@@ -70,6 +70,8 @@ default_prerm
 	fi
 	uci -q delete luci.themes.Consola
 	uci commit luci
+	# límites de velocidad generados por el tema
+	[ -f /etc/nftables.d/30-consola-velocidad.nft ] && rm -f /etc/nftables.d/30-consola-velocidad.nft && fw4 -q reload
 }
 exit 0
 EOF

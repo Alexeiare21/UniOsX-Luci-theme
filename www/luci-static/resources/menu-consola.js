@@ -33,6 +33,7 @@ var ICONS = {
 	lock:     '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
 	shield:   '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
 	route:    '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 000-7H8a3.5 3.5 0 010-7h7.5"/>',
+	profiles: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><path d="M17.25 3l4 7h-8z"/><circle cx="6.75" cy="17.25" r="3.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="3.75"/>',
 	cpu:      '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
 	pkg:      '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
 	archive:  '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/>',
@@ -69,7 +70,8 @@ var SETTINGS = [
 	{ group: 'Seguridad y rutas', items: [
 		{ id: 'vpn',       title: 'VPN',          icon: 'lock',   node: 'vpn', tabs: [ [ 'Estado WireGuard', 'status/wireguard' ] ] },
 		{ id: 'seguridad', title: 'Seguridad',    icon: 'shield', tabs: [ [ 'Zonas', 'network/firewall/consola' ], [ 'Zonas (avanzado)', 'network/firewall/zones' ], [ 'Reenvío de puertos', 'network/firewall/forwards' ], [ 'Reglas de tráfico', 'network/firewall/rules' ], [ 'NAT', 'network/firewall/snats' ], [ 'Conjuntos IP', 'network/firewall/ipsets' ], [ 'Reglas personalizadas', 'network/firewall/custom' ] ] },
-		{ id: 'rutas',     title: 'Enrutamiento', icon: 'route',  tabs: [ [ 'Rutas estáticas', 'network/routes' ], [ 'Rutas por directiva', 'services/pbr' ], [ 'Tabla de rutas', 'status/routes' ], [ 'Diagnóstico', 'network/diagnostics' ] ] }
+		{ id: 'rutas',     title: 'Enrutamiento', icon: 'route',  tabs: [ [ 'Rutas estáticas', 'network/routes' ], [ 'Rutas por directiva', 'services/pbr' ], [ 'Tabla de rutas', 'status/routes' ], [ 'Diagnóstico', 'network/diagnostics' ] ] },
+		{ id: 'perfiles',  title: 'Perfiles',     icon: 'profiles', tabs: [ [ 'Límite de velocidad', 'network/consola-velocidad' ] ] }
 	] },
 	{ group: 'Servicios', expand: 'services', items: [] },
 	{ group: 'Sistema', items: [

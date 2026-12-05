@@ -7,6 +7,24 @@ Formato: lo más reciente primero. Cada entrada agrupa las versiones de desarrol
 
 ---
 
+## 1.0.23 — 5 dic 2026 · Perfiles de velocidad
+
+**Nuevo: Ajustes → Perfiles → Límite de velocidad**
+- Lista de perfiles con bajada y subida, a quién se aplica y cuántos equipos se están limitando ahora.
+- **Crear nuevo** y **Administrar**: casillas para elegir perfiles, **Eliminar** y **Hecho**.
+- Formulario por perfil:
+  - nombre, bajada y subida en Mbps o Kbps, de 0,002 a 1000 Mbps (vacío = sin límite);
+  - ayudas en cada campo y avisos de error junto al campo.
+- **Aplicar a**: redes enteras o equipos concretos (conectados primero, búsqueda y alta por MAC).
+  - El perfil de un equipo manda sobre el de su red.
+  - Un equipo o una red solo puede estar en un perfil.
+- Perfil fijo **Ilimitado** para excepciones: sus equipos y redes nunca se limitan.
+- Interruptor general para pausar todos los límites sin perder los perfiles.
+- En el móvil cada perfil se ve como una tarjeta de dos líneas, y el selector de «Aplicar a» se abre como hoja inferior con Guardar siempre a la vista.
+- Se aplica al momento: `usr/share/consola/velocidad.uc` genera reglas de nftables en `/etc/nftables.d/30-consola-velocidad.nft` (límite por equipo) y recarga el cortafuegos. Si las reglas no pasan `fw4 check`, se mantienen las anteriores. Al apagar los límites o borrar un perfil se eliminan también su cadena y sus conjuntos de nftables.
+
+---
+
 ## 1.0.22 — 5 dic 2026 · Primera versión publicada
 
 **Publicación**
