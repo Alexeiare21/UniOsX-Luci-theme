@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="UniOsX · tema Consola">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23262d"/>
+      <stop offset="1" stop-color="#0d0e10"/>
+    </linearGradient>
+    <linearGradient id="acento" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ab8ff"/>
+      <stop offset="1" stop-color="#2f7cf6"/>
+    </linearGradient>
+    <radialGradient id="brillo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4797ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4797ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#fondo)"/>
+  <rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="3"/>
+  <circle cx="128" cy="128" r="92" fill="url(#brillo)"/>
+  <!-- órbita discontinua: la red alrededor del router -->
+  <circle cx="128" cy="128" r="86" fill="none" stroke="#4797ff" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>
+  <!-- marca del tema: anillo y punto -->
+  <circle cx="128" cy="128" r="50" fill="none" stroke="url(#acento)" stroke-width="16"/>
+  <circle cx="128" cy="128" r="18" fill="url(#acento)"/>
+  <!-- tres equipos conectados -->
+  <circle cx="128" cy="42" r="10" fill="#4797ff"/>
+  <circle cx="202.5" cy="171" r="10" fill="#22c55e"/>
+  <circle cx="53.5" cy="171" r="10" fill="#a78bfa"/>
+</svg>

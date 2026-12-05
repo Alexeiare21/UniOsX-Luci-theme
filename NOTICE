@@ -3,7 +3,8 @@ Tema de consola de red para LuCI (OpenWrt 25.12).
 
 Licencia: Apache License 2.0 (ver LICENSE).
 
-Partes derivadas de luci-theme-uniwrt (c) ox1d3x3, Apache License 2.0:
+Partes derivadas de UniWRT Portal / luci-theme-uniwrt (c) ox1d3x3, Apache License 2.0
+(https://github.com/ox1d3x3/uniwrt-luci):
   - la capa de widgets de LuCI (src/widgets.css);
   - los estilos de sus vistas de panel y mapa de red (src/views.css);
   - nombres de variables de color heredados en src/base.css.
