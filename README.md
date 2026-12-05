@@ -68,7 +68,7 @@ Un OpenWrt limpio (como recién instalado, sin ninguna configuración) que arran
   [Firmware Selector de OpenWrt](https://firmware-selector.openwrt.org) y genera la imagen:
   - **en GitHub** (sin instalar nada): haz un *fork* de este repositorio, entra en
     **Actions → Construir firmware → Run workflow**, escribe versión, target y perfil, y descarga
-    el resultado al terminar (unos 10 minutos);
+    el resultado al terminar (unos 2–5 minutos) en la sección «Artifacts» de esa ejecución;
   - **en tu PC** (Linux o WSL): `bash empaquetar/construir-firmware.sh 25.12.6 ramips/mt7621 linksys_ea7300-v1 ./salida luci-theme-consola-*.apk`
 
 Tras instalar el firmware: entra en http://192.168.1.1, pon una contraseña de root, activa el WiFi
