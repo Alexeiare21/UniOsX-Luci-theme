@@ -52,7 +52,8 @@ jobs:
         run: |
           VER="${GITHUB_REF_NAME#v}"
           # primero los cambios y mejoras de esta versión, tal como están en CHANGELOG.md
-          node herramientas/notas-version.js "$VER" > notas.md
+          # las capturas (docs/capturas/…) se enlazan a la etiqueta, para que no cambien con el tiempo
+          node herramientas/notas-version.js "$VER" --base "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/" > notas.md
           printf '\n---\n\n' >> notas.md
           cat >> notas.md <<EOF
           ## Instalar sobre OpenWrt 25.12 o posterior (cualquier router)

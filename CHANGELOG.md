@@ -7,11 +7,26 @@ Formato: lo más reciente primero. Cada entrada agrupa las versiones de desarrol
 
 ---
 
+## Próxima versión (sin publicar)
+
+- Perfiles de velocidad en el móvil: sin la doble línea sobre el primer perfil.
+- Cada versión publica en Releases sus cambios y las capturas de lo nuevo, sacados de este registro.
+
+---
+
 ## 1.0.23 — 5 dic 2026 · Perfiles de velocidad
 
 **Nuevo: Ajustes → Perfiles → Límite de velocidad**
 
 Limita la velocidad de bajada y de subida de cada equipo desde el propio router, por redes enteras o por equipos concretos, sin tocar el WiFi ni otros equipos de la red.
+
+<p>
+  <img src="docs/capturas/perfiles.png" width="49%" alt="Lista de perfiles de velocidad">
+  <img src="docs/capturas/perfil-aplicar-a.png" width="49%" alt="Perfil con el selector «Aplicar a» abierto">
+</p>
+<p align="center">
+  <img src="docs/capturas/perfiles-movil.png" width="30%" alt="Perfiles de velocidad en el móvil">
+</p>
 
 *Menú*
 - Nueva sección **Perfiles** en Ajustes (grupo «Seguridad y rutas»), con su propio icono.

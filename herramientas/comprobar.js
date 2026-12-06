@@ -43,9 +43,14 @@ if (!/^\d+\.\d+\.\d+$/.test(ver)) { fallos++; console.error('Versión ✗', JSON
 
 // cada versión publica sus cambios en Releases a partir de CHANGELOG.md
 const notas = require('./notas-version.js');
-if (!notas(ver, fs.readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'))) {
+const entrada = notas(ver, fs.readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'));
+if (!entrada) {
 	fallos++;
 	console.error(`CHANGELOG ✗ falta la entrada «## ${ver} — …» con los cambios de esta versión`);
+} else {
+	// las capturas y enlaces locales de la entrada tienen que estar en el repositorio
+	for (const r of notas.rutas(entrada.cuerpo))
+		if (!fs.existsSync(path.join(raiz, r))) { fallos++; console.error(`CHANGELOG ✗ ${ver} enlaza ${r}, que no existe`); }
 }
 
 console.log(fallos ? `${fallos} problema(s)` : `todo correcto (versión ${ver})`);

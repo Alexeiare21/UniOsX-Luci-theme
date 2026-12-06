@@ -91,6 +91,14 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
     <td align="center"><sub><b>WiFi</b> por banda: redes que emite, enlace y clientes</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/capturas/perfiles.png" alt="Perfiles de velocidad"></td>
+    <td width="50%"><img src="docs/capturas/perfil-aplicar-a.png" alt="Aplicar un perfil a redes y equipos"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Perfiles de velocidad</b>: límites de bajada y subida por red o por equipo</sub></td>
+    <td align="center"><sub><b>Aplicar a</b>: redes enteras o equipos concretos, con búsqueda</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/capturas/apariencia.png" alt="Ajustes de apariencia"></td>
     <td width="50%" align="center"><img src="docs/capturas/movil.png" width="45%" alt="Panel en el móvil"></td>
   </tr>

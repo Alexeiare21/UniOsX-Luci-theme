@@ -1191,6 +1191,7 @@ td.c-fwhits small.c-fwh-live::before { content: ""; display: inline-block; width
     grid-template-areas: "name down up" "to to live"; align-items: center;
     padding: 10px 8px; border-top: 1px solid var(--c-line);
   }
+  .c-vel-table tbody tr:first-child { border-top: 0; }
   .c-vel-table.manage tbody tr { grid-template-columns: 28px minmax(0, 1fr) auto auto; grid-template-areas: "chk name down up" "chk to to live"; }
   .c-vel-table td { display: block; height: auto; padding: 0; border: 0; background: none !important; }
   .c-vel-table tbody tr:hover, .c-vel-table tbody tr:focus-visible { background: var(--c-field); }
