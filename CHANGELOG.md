@@ -10,18 +10,52 @@ Formato: lo más reciente primero. Cada entrada agrupa las versiones de desarrol
 ## 1.0.23 — 5 dic 2026 · Perfiles de velocidad
 
 **Nuevo: Ajustes → Perfiles → Límite de velocidad**
-- Lista de perfiles con bajada y subida, a quién se aplica y cuántos equipos se están limitando ahora.
-- **Crear nuevo** y **Administrar**: casillas para elegir perfiles, **Eliminar** y **Hecho**.
-- Formulario por perfil:
-  - nombre, bajada y subida en Mbps o Kbps, de 0,002 a 1000 Mbps (vacío = sin límite);
-  - ayudas en cada campo y avisos de error junto al campo.
-- **Aplicar a**: redes enteras o equipos concretos (conectados primero, búsqueda y alta por MAC).
-  - El perfil de un equipo manda sobre el de su red.
-  - Un equipo o una red solo puede estar en un perfil.
-- Perfil fijo **Ilimitado** para excepciones: sus equipos y redes nunca se limitan.
-- Interruptor general para pausar todos los límites sin perder los perfiles.
-- En el móvil cada perfil se ve como una tarjeta de dos líneas, y el selector de «Aplicar a» se abre como hoja inferior con Guardar siempre a la vista.
-- Se aplica al momento: `usr/share/consola/velocidad.uc` genera reglas de nftables en `/etc/nftables.d/30-consola-velocidad.nft` (límite por equipo) y recarga el cortafuegos. Si las reglas no pasan `fw4 check`, se mantienen las anteriores. Al apagar los límites o borrar un perfil se eliminan también su cadena y sus conjuntos de nftables.
+
+Limita la velocidad de bajada y de subida de cada equipo desde el propio router, por redes enteras o por equipos concretos, sin tocar el WiFi ni otros equipos de la red.
+
+*Menú*
+- Nueva sección **Perfiles** en Ajustes (grupo «Seguridad y rutas»), con su propio icono.
+
+*Lista de perfiles*
+- Cada perfil muestra su nombre, su límite de bajada (↓) y de subida (↑) y a qué se aplica (redes y número de equipos).
+- La columna **Ahora** muestra cuántos equipos se están limitando en este momento y se actualiza cada 10 segundos.
+- Interruptor general **Límites de velocidad activos**: los pausa todos al instante sin perder los perfiles.
+- **Crear nuevo** abre un perfil vacío.
+- **Administrar** muestra casillas para elegir perfiles y borrarlos con **Eliminar** (pide confirmación). **Hecho** vuelve a la lista.
+- Un clic en un perfil, o Intro con el teclado, abre su formulario.
+
+*Formulario del perfil*
+- **Nombre**, **Límite de bajada** y **Límite de subida**, cada uno con una ayuda (i) y un aviso de error junto al campo.
+- Velocidades en Mbps o Kbps, de 0,002 a 1000 Mbps. Admiten coma decimal (0,5) y se ajustan con las flechas del campo o con ↑/↓ del teclado. Si un campo queda vacío, ese sentido no tiene límite.
+- El nombre es obligatorio y no se puede repetir.
+- Un perfil nuevo se guarda con **Agregar**. En uno existente, **Aplicar cambios** y **Cancelar** solo aparecen cuando hay algo que guardar.
+
+*Aplicar a*
+- Selector con búsqueda que muestra las **redes** del router y los **dispositivos** conocidos, con los conectados primero.
+- Indica si una red o un equipo ya está en otro perfil (en «…») y, al elegirlo aquí, lo cambia de perfil: cada red o equipo solo puede estar en uno.
+- **Añadir por MAC** sirve para equipos que no están conectados ahora.
+- El perfil de un equipo manda sobre el de su red. Así se puede limitar una red de invitados y dejar fuera a equipos concretos.
+- El perfil fijo **Ilimitado** sirve para esas excepciones: sus equipos y redes nunca se limitan, y no se puede borrar.
+
+*Aplicación inmediata*
+- Los cambios se guardan y se aplican al momento, sin pasar por la barra de cambios pendientes de LuCI, y un aviso confirma cada acción.
+- El límite es **por equipo**: con un perfil de 4 Mbps, dos equipos pueden usar 4 Mbps cada uno.
+
+*Tableta y móvil*
+- En tableta se ven la lista y el formulario completos.
+- En el móvil cada perfil se ve como una tarjeta de dos líneas, y el selector de «Aplicar a» se abre como hoja inferior, con Guardar siempre a la vista.
+
+**Cómo funciona por dentro**
+- `usr/share/consola/velocidad.uc` lee los perfiles de `/etc/config/consola` y genera reglas de nftables en `/etc/nftables.d/30-consola-velocidad.nft`, dentro de la tabla de fw4.
+  - Cada conexión se marca con el perfil de su equipo (por MAC) o, si no tiene, con el de la red por la que entra.
+  - Un conjunto dinámico por perfil mide a cada equipo por su IP (IPv4 e IPv6) y descarta lo que pasa del límite.
+- Antes de recargar el cortafuegos, las reglas se validan con `fw4 check`. Si fallan, se mantienen las anteriores y la página muestra el error.
+- Al apagar los límites o borrar un perfil se eliminan también su cadena y sus conjuntos de nftables, sin dejar restos.
+- El plugin rpcd `consola.fw` añade `velocidad_estado` (lectura) y `velocidad_aplicar` (escritura), con sus permisos en la ACL del tema.
+- Solo limita el tráfico que el router encamina, no el que circula entre equipos de un mismo puente.
+
+**Desinstalación**
+- Al quitar el paquete (`apk del` o `instalar.sh --desinstalar`) se borran las reglas generadas y se recarga el cortafuegos, así que ningún equipo queda limitado.
 
 ---
 

@@ -41,5 +41,12 @@ if (fs.readFileSync(css, 'utf8') !== antes) {
 const ver = fs.readFileSync(path.join(raiz, 'usr/share/ucode/luci/template/themes/consola/version'), 'utf8').trim();
 if (!/^\d+\.\d+\.\d+$/.test(ver)) { fallos++; console.error('Versión ✗', JSON.stringify(ver)); }
 
+// cada versión publica sus cambios en Releases a partir de CHANGELOG.md
+const notas = require('./notas-version.js');
+if (!notas(ver, fs.readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'))) {
+	fallos++;
+	console.error(`CHANGELOG ✗ falta la entrada «## ${ver} — …» con los cambios de esta versión`);
+}
+
 console.log(fallos ? `${fallos} problema(s)` : `todo correcto (versión ${ver})`);
 process.exit(fallos ? 1 : 0);
