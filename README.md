@@ -48,7 +48,7 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
   </tr>
   <tr>
     <td align="center"><sub><b>Panel en modo claro</b>: el tema sigue al sistema o al modo que elijas</sub></td>
-    <td align="center"><sub><b>Topología</b>: router, puntos de acceso y equipos, y por dónde se conecta cada uno</sub></td>
+    <td align="center"><sub><b>Topología</b>: mapa con zoom y tráfico en tiempo real en el sentido de cada conexión</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/capturas/clientes.png" alt="Lista de clientes"></td>
@@ -99,6 +99,22 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
     <td align="center"><sub><b>Aplicar a</b>: redes enteras o equipos concretos, con búsqueda</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/capturas/topologia-ajustes.png" alt="Ajustes de un equipo en la Topología"></td>
+    <td width="50%"><img src="docs/capturas/topologia-acciones.png" alt="Reglas y acciones de un equipo"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Ajustes del equipo</b>: nombre, nota, icono, límite de velocidad e IP fija</sub></td>
+    <td align="center"><sub><b>Reglas y acciones</b>: crear una regla para ese equipo, reconectar, bloquear o eliminar</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/dialogo-botones.png" alt="Botones de guardar fijos en los diálogos"></td>
+    <td width="50%"><img src="docs/capturas/aviso-guardado.png" alt="Aviso de guardado en la barra superior"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Diálogos</b>: Guardar y Descartar siempre a la vista</sub></td>
+    <td align="center"><sub><b>Avisos</b>: «Guardado» como píldora en la barra superior, que se va sola</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/capturas/apariencia.png" alt="Ajustes de apariencia"></td>
     <td width="50%" align="center"><img src="docs/capturas/movil.png" width="45%" alt="Panel en el móvil"></td>
   </tr>
@@ -114,7 +130,11 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
 
 ### Vistas nuevas
 - **Panel**: estado del router, Internet, CPU y memoria, tráfico en vivo, redes, una tarjeta por radio y clientes. Es la página de inicio.
-- **Topología**: mapa de la red con el router, los puntos de acceso y los equipos, y el puerto o WiFi de cada uno.
+- **Topología**:
+  - mapa de la red con el router, los puntos de acceso y los equipos, y el puerto o WiFi de cada uno;
+  - zoom, arrastre, vista horizontal o vertical, ramas plegables y botones para ver una sola red;
+  - tráfico en tiempo real: las líneas se mueven en el sentido de la conexión, con la velocidad bajo cada equipo;
+  - panel de cada equipo con Resumen, Estadísticas y Ajustes (nombre, nota, icono, límite de velocidad, IP fija, reglas, reconectar, bloquear y eliminar).
 - **Clientes**:
   - fabricante (tabla OUI local), señal, velocidad, consumo de 24 h y eventos de conexión;
   - nombres y notas propios;

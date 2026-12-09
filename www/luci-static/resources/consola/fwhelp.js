@@ -31,7 +31,7 @@
  *   - Horario: hora del router, aviso si su zona horaria es UTC y horarios rápidos.
  *
  * «Crear regla para este cruce» desde Seguridad → Zonas:
- *   #c-add=<origen>:<destino> abre «Añadir» con las zonas ya puestas (origen vacío = el propio
+ *   #c-add=<origen>:<destino>[:mac=<MAC>] abre «Añadir» con las zonas (y la MAC de origen) ya puestas (origen vacío = el propio
  *   router; destino vacío = el router). La regla solo existe en el navegador hasta «Guardar».
  */
 
@@ -326,6 +326,31 @@ function setVal(modal, name, v) {
 		if (!w) return;
 		w.setValue(v);
 		dd.dispatchEvent(new CustomEvent('cbi-dropdown-change', { bubbles: true, detail: { instance: w, element: dd, value: v } }));
+	}
+}
+
+/* pone un valor en un campo de LuCI, sea lista dinámica, desplegable o texto */
+function fillValue(row, v) {
+	var dl = row.querySelector('.cbi-dynlist'), dd = !dl && row.querySelector('.cbi-dropdown');
+	var input = !dl && !dd && row.querySelector('input[type="text"]');
+	if (dl) {
+		var w = L.dom.findClassInstance(dl);
+		if (!w || (w.getValue() || []).indexOf(v) >= 0) return;
+		w.addItem(w.node, v, null, true);
+		dl.dispatchEvent(new CustomEvent('cbi-dynlist-change', { bubbles: true, detail: { instance: w, element: dl, value: v, add: true } }));
+	}
+	else if (dd) {
+		var d = L.dom.findClassInstance(dd);
+		if (!d) return;
+		var cur = d.getValue(), multi = Array.isArray(cur);
+		if (multi && cur.indexOf(v) >= 0) return;
+		if (dd.querySelector('ul.dropdown li[data-value="' + v + '"]') == null && d.createItems) d.createItems(dd, v);
+		d.setValue(multi ? cur.concat([ v ]) : v);
+		dd.dispatchEvent(new CustomEvent('cbi-dropdown-change', { bubbles: true, detail: { instance: d, element: dd, value: v } }));
+	}
+	else if (input) {
+		input.value = v;
+		[ 'input', 'keyup', 'change', 'blur' ].forEach(function(t) { input.dispatchEvent(new Event(t, { bubbles: true })); });
 	}
 }
 
@@ -792,24 +817,7 @@ return baseclass.extend({
 			var v = kind === 'mac' ? d.mac : d.ip;
 			return { label: d.name, value: v, hint: d.name + ' · ' + v };
 		});
-		var pick = function(v) {
-			if (dl) {
-				var w = L.dom.findClassInstance(dl);
-				if (!w || (w.getValue() || []).indexOf(v) >= 0) return;
-				w.addItem(w.node, v, null, true);
-				dl.dispatchEvent(new CustomEvent('cbi-dynlist-change', { bubbles: true, detail: { instance: w, element: dl, value: v, add: true } }));
-			}
-			else if (dd) {
-				var d = L.dom.findClassInstance(dd);
-				if (!d) return;
-				d.setValue(v);
-				dd.dispatchEvent(new CustomEvent('cbi-dropdown-change', { bubbles: true, detail: { instance: d, element: dd, value: v } }));
-			}
-			else {
-				input.value = v;
-				[ 'input', 'keyup', 'change', 'blur' ].forEach(function(t) { input.dispatchEvent(new Event(t, { bubbles: true })); });
-			}
-		};
+		var pick = function(v) { fillValue(row, v); };
 		var box = H.chips(dl ? 'Añadir equipo:' : 'Elegir equipo:', items.slice(0, 8), pick);
 		if (items.length > 8) {
 			var more = E('button', { 'type': 'button', 'class': 'c-ifh-chip c-ifh-chip-more' }, [ '+' + (items.length - 8) + ' más' ]);
@@ -855,7 +863,7 @@ return baseclass.extend({
 
 	/* --- «Crear regla para este cruce» ---------------------------------------------------- */
 	prefill: function() {
-		var m = /^#c-add=([A-Za-z0-9_]*):([A-Za-z0-9_]*)$/.exec(location.hash || '');
+		var m = /^#c-add=([A-Za-z0-9_]*):([A-Za-z0-9_]*)(?::mac=([0-9A-Fa-f:]{17}))?$/.exec(location.hash || '');
 		if (!m || !/\/admin\/network\/firewall\/rules/.test(location.pathname)) return;
 		var open = document.body.classList.contains('modal-overlay-active');
 		var modal = document.querySelector('#modal_overlay .modal');
@@ -871,9 +879,13 @@ return baseclass.extend({
 		history.replaceState(null, '', location.pathname + location.search);
 		setZone(modal, 'src', m[1]);
 		setZone(modal, 'dest', m[2]);
+		/* desde el panel de un equipo (Topología): la regla queda ya limitada a su MAC */
+		var mac = m[3] && m[3].toUpperCase(), dev = mac && (this.devs || []).filter(function(d) { return String(d.mac).toUpperCase() === mac; })[0];
+		var macRow = mac && modal.querySelector('.cbi-value[data-name="src_mac"]');
+		if (macRow) fillValue(macRow, mac);
 		var name = modal.querySelector('.cbi-value[data-name="name"] input');
 		if (name && !name.value) {
-			name.value = 'Regla ' + zoneLabel(m[1]) + ' → ' + zoneLabel(m[2]);
+			name.value = mac ? 'Regla para ' + (dev && dev.name || mac) : 'Regla ' + zoneLabel(m[1]) + ' → ' + zoneLabel(m[2]);
 			[ 'input', 'keyup', 'blur' ].forEach(function(t) { name.dispatchEvent(new Event(t, { bubbles: true })); });
 			name.select();
 		}

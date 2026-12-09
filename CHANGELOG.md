@@ -9,8 +9,88 @@ Formato: lo más reciente primero. Cada entrada agrupa las versiones de desarrol
 
 ## Próxima versión (sin publicar)
 
+_Nada todavía._
+
+---
+
+## 1.0.24 — 9 dic 2026 · Topología nueva
+
+**Nuevo: Topología rediseñada**, con zoom, tráfico en tiempo real y un panel con todos los ajustes de cada equipo. Además, los botones de guardar quedan siempre a la vista y los avisos de «Guardado» son discretos y se van solos.
+
+<p>
+  <img src="docs/capturas/topologia.png" width="100%" alt="Topología en horizontal con el tráfico en tiempo real">
+</p>
+<p>
+  <img src="docs/capturas/topologia-vertical.png" width="66%" alt="Topología en vertical">
+  <img src="docs/capturas/topologia-movil.png" width="24%" alt="Topología en el móvil">
+</p>
+
+*Mapa*
+- Lienzo con **zoom** (rueda del ratón, pellizco en el móvil, botones **+ / −**) y **arrastre**. El botón de diana, o la tecla 0, **encuadra toda la red**; + y − y las flechas también funcionan con el teclado.
+- **Vista horizontal o vertical**. Si no eliges ninguna, en pantallas más altas que anchas (móvil, tableta en vertical) se usa la vertical.
+- En el móvil, el primer encuadre se centra en el router a un tamaño que se lee, en lugar de encoger toda la red.
+- Más espacio entre equipos, como en las consolas de red: las líneas que llegan a un mismo equipo entran separadas y los nombres de red y la señal (dBm) ya no se pisan con las líneas.
+- **Ramas plegables**: el botón en la salida de cada red WiFi o switch oculta o muestra sus equipos.
+- **Botones de red** (Lan, Invitados, IoT…): atenúan los equipos de las demás redes para ver solo los de una.
+- El botón **+** crea una red nueva desde el propio mapa.
+- Leyenda de líneas: cable, WiFi y «a través de la red».
+- Iconos de equipo deducidos del nombre, también en español (móvil, portátil, tablet, televisor, enchufe, cámara, impresora…).
+- Arreglado: a veces el mapa no se dibujaba al entrar. Ahora reintenta solo y, si no puede, lo dice en lugar de quedarse en blanco.
+
+*Tráfico en tiempo real*
+- Con el botón ▶ activado, **todas las líneas en uso se mueven sin pararse** en el sentido del tráfico: hacia el equipo cuando baja y hacia Internet cuando sube. Cuanto más tráfico, más rápido y más gruesa la línea.
+- La velocidad de bajada (↓) y de subida (↑) aparece bajo cada equipo, red y router.
+- Se queda activado hasta que lo apagas (se recuerda en el navegador). Se detiene con la pestaña oculta, mientras arrastras y con «reducir movimiento» del sistema.
+
+*Panel de un equipo: Resumen, Estadísticas y Ajustes*
+
+<p>
+  <img src="docs/capturas/topologia-ajustes.png" width="49%" alt="Ajustes de un equipo en la Topología">
+  <img src="docs/capturas/topologia-icono.png" width="49%" alt="Selector de icono desplegable">
+</p>
+<p>
+  <img src="docs/capturas/topologia-acciones.png" width="49%" alt="Reglas de tráfico y acciones del equipo">
+</p>
+
+- Un clic en un equipo abre su panel con tres pestañas: **Resumen**, **Estadísticas** (historial de tráfico) y **Ajustes**, que ahora lleva un **engranaje** como icono.
+- **Ajustes** reúne todo lo del equipo en un solo sitio:
+  - **Nombre** y **Nota** (antes la nota solo estaba en Clientes).
+  - **Icono** en un **desplegable**: muestra el elegido y abre la lista con su dibujo; también funciona con el teclado.
+  - **Límite de velocidad**: según su red, ilimitado o uno de tus perfiles.
+  - **Configuración de IP**: si este router reparte las direcciones de esa red, **Dirección IP fija** y **Registro DNS local** (los demás equipos lo encuentran por su nombre). Si las reparte otro equipo, lo indica.
+  - **Reglas de tráfico**: las reglas que ya afectan a ese equipo y **Crear regla**, que abre el formulario con el nombre y la MAC del equipo ya puestos.
+  - **Reconectar**, **Bloquear** y **Eliminar** (olvida nombre, nota, icono, bloqueo y límite). Bloquear y Eliminar piden confirmación.
+- El botón **Guardar** del panel se queda fijo abajo mientras editas.
+- El «Mapa UniWRT» deja de tener pestaña: la Topología cubre lo mismo con menos carga para el router.
+
+**Botones de guardar siempre a la vista**
+
+<p>
+  <img src="docs/capturas/dialogo-botones.png" width="100%" alt="Diálogo con los botones Descartar y Guardar fijos abajo">
+</p>
+
+- En **todos los diálogos** (editar WiFi, redes, reglas, reenvíos, zonas, perfiles…) los botones **Guardar / Descartar** quedan fijos abajo y el contenido se desliza por detrás. Si cambias algo de arriba, como el nombre, guardas sin bajar hasta el final. También en el móvil.
+
+**Avisos de «Guardado» discretos**
+
+<p>
+  <img src="docs/capturas/aviso-guardado.png" width="100%" alt="Aviso «Guardado» como píldora verde en la barra superior">
+</p>
+
+- «Guardado.» y los demás avisos breves salen como una **píldora verde** en el centro de la barra superior (en el sitio del título, que vuelve después) y **se van solos** a los 3 segundos. Ya no queda un banner fijo encima de la página.
+- Los avisos de cuidado salen en ámbar y duran un poco más. Los errores siguen como banner, con «Descartar», para que no se pierdan.
+- En el móvil el aviso ocupa la barra superior un momento, sin tapar nada de la página.
+
+**Otros cambios**
 - Perfiles de velocidad en el móvil: sin la doble línea sobre el primer perfil.
 - Cada versión publica en Releases sus cambios y las capturas de lo nuevo, sacados de este registro.
+
+**Cómo funciona por dentro**
+- `view/consola/topology.js` dibuja el mapa en SVG y reutiliza los elementos en cada lectura. Solo reconstruye el dibujo si cambia la red, y lee los datos del router como mucho cada 5 segundos, una lectura a la vez.
+- El tráfico usa animaciones CSS (`stroke-dashoffset`) en lugar de JavaScript, así que no carga el procesador del router ni el del navegador.
+- La IP fija se guarda como sección `host` de `/etc/config/dhcp` y el resto del equipo en `/etc/config/consola`.
+- `menu-consola.js` sustituye los avisos breves de LuCI (`ui.addNotification` con tipo info o warning, sin botones) por la píldora, y ofrece `ui.cToast()` a las vistas.
+- `consola/fwhelp.js` acepta `#c-add=<origen>:<destino>:mac=<MAC>` para abrir una regla nueva ya limitada a un equipo.
 
 ---
 

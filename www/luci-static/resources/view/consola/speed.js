@@ -691,6 +691,7 @@ return view.extend({
 	},
 
 	toast: function(msg, kind) {
+		if (ui.cToast) return ui.cToast(msg, kind);
 		var t = E('div', { 'class': 'c-vel-toast ' + (kind || 'ok'), 'role': 'status' }, [ msg ]);
 		document.body.appendChild(t);
 		setTimeout(function() { t.classList.add('show'); }, 10);

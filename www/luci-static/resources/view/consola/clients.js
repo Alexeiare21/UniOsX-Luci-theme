@@ -829,7 +829,11 @@ return view.extend({
 
 		document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' && self.panel && !document.querySelector('#modal_overlay:not([style*="none"]) .modal')) self.open(null); });
 
-		this.refresh();
+		/* #mac=AA:BB:… (desde Topología) abre ese cliente */
+		var want = /^#mac=([0-9A-Fa-f:]{17})$/.exec(location.hash || '');
+		this.refresh().then(function() {
+			if (want) self.open({ type: 'client', mac: want[1].toUpperCase(), tab: 'sum' });
+		});
 		poll.add(L.bind(this.refresh, this), cui.interval());
 		return root;
 	}

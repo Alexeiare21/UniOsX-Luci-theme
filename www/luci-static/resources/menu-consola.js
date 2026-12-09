@@ -46,7 +46,7 @@ var ICONS = {
 /* Riel de iconos: parte superior (monitorización) */
 var RAIL_TOP = [
 	{ id: 'panel',        title: 'Panel',        icon: 'panel',   tabs: [ [ 'Panel', 'consola-dashboard' ] ] },
-	{ id: 'topologia',    title: 'Topología',    icon: 'topo',    tabs: [ [ 'Topología', 'consola-topology' ], [ 'Mapa UniWRT', 'uniwrt-netmap' ] ] },
+	{ id: 'topologia',    title: 'Topología',    icon: 'topo',    tabs: [ [ 'Topología', 'consola-topology' ] ] },
 	{ id: 'dispositivos', title: 'Dispositivos', icon: 'devices', tabs: [ [ 'Dispositivos', 'consola-devices' ], [ 'Estado del router', 'status/overview' ] ] },
 	{ id: 'clientes',     title: 'Clientes',     icon: 'clients', tabs: [ [ 'Clientes', 'consola-clients' ] ] },
 	{ id: 'puertos',      title: 'Puertos',      icon: 'ports',   tabs: [ [ 'Puertos', 'consola-ports' ], [ 'Switch', 'network/switch' ] ] },
@@ -87,6 +87,47 @@ var SETTINGS = [
 
 /* rutas que nunca son páginas navegables */
 var HIDDEN = /^(logout|menu|translations|ubus|uci)(\/|$)/;
+
+/*
+ * Avisos breves («Guardado.», «Desconectado…»): una píldora en el centro de la barra superior que se
+ * va sola, en lugar del banner fijo de LuCI. ui.cToast(texto, 'ok' | 'warn' | 'err' | 'info').
+ * Los avisos 'info' y 'warning' cortos y sin botones que piden las páginas pasan por aquí;
+ * los errores ('danger') y los avisos largos o con botones siguen siendo banners.
+ */
+var toastBox = null;
+function toast(msg, kind) {
+	if (!toastBox) {
+		toastBox = E('div', { 'class': 'c-toasts', 'role': 'status', 'aria-live': 'polite' });
+		document.body.appendChild(toastBox);
+	}
+	kind = kind || 'ok';
+	var ico = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', warn: '<path d="M12 7.5v6M12 17h.01"/>', err: '<path d="M8 8l8 8M16 8l-8 8"/>', info: '<path d="M12 11v6M12 7.5h.01"/>' }[kind] || '';
+	var t = E('div', { 'class': 'c-toast ' + kind }, [ E('span', { 'class': 'c-toast-ico', 'aria-hidden': 'true' }), E('span', {}, [ String(msg) ]) ]);
+	t.firstChild.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + ico + '</svg>';
+	/* uno a la vez: el nuevo sustituye al anterior */
+	while (toastBox.firstChild) toastBox.removeChild(toastBox.firstChild);
+	toastBox.appendChild(t);
+	document.body.classList.add('c-toasting');
+	var gone = function() { t.classList.remove('show'); window.setTimeout(function() { if (!t.parentNode) return; t.parentNode.removeChild(t); if (!toastBox.firstChild) document.body.classList.remove('c-toasting'); }, 250); };
+	t.addEventListener('click', gone);
+	window.requestAnimationFrame(function() { t.classList.add('show'); });
+	window.setTimeout(gone, kind === 'err' ? 6000 : kind === 'warn' ? 4500 : 2800);
+	return t;
+}
+
+if (!ui.cToast) {
+	ui.cToast = toast;
+	var addNote = ui.addNotification;
+	ui.addNotification = function(title, children /*, ...clases */) {
+		var cls = [].slice.call(arguments, 2).join(' ');
+		var box = E('div', {}, children);
+		var txt = (box.textContent || '').replace(/\s+/g, ' ').trim();
+		var plain = !title && txt && txt.length <= 160 && !box.querySelector('button, input, select, textarea, a, pre, ul');
+		var kind = /\bwarning\b/.test(cls) ? 'warn' : (!cls || /\b(info|success)\b/.test(cls)) ? 'ok' : null;
+		if (plain && kind) { toast(txt, kind); return E('div'); }
+		return addNote.apply(ui, arguments);
+	};
+}
 
 return baseclass.extend({
 	__init__: function() {

@@ -244,6 +244,16 @@ code { padding: 1px 5px; border-radius: var(--c-r); background: var(--c-field); 
 }
 .modal h4 { font-size: 15px; font-weight: 600; color: var(--c-text-1); }
 .modal .button-row, .modal .right, .modal .left { border-top-color: var(--c-line); }
+/* botones de los diálogos (Guardar, Descartar…) siempre a la vista: el contenido se desliza por detrás */
+#modal_overlay .modal > .button-row:last-child,
+#modal_overlay .modal > .right:last-child,
+#modal_overlay .modal > .left:last-child,
+#modal_overlay .modal > .cbi-page-actions:last-child {
+  position: sticky; bottom: -20px; z-index: 5;
+  margin: 16px -22px -20px; padding: 12px 22px 16px;
+  background: var(--c-pop); border-top: 1px solid var(--c-line);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
 .uci-change-list { background: var(--c-code-bg); border-color: var(--c-line); }
 
 /* ------------------------------------------------------------ insignias y cajas */
