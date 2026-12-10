@@ -27,8 +27,10 @@ recorrer(path.join(raiz, 'usr'), p => {
 		catch (e) { fallos++; console.error('JSON ✗', path.relative(raiz, p), '→', e.message); }
 	}
 });
-try { JSON.parse(fs.readFileSync(path.join(raiz, 'www/luci-static/consola/oui.json'), 'utf8')); }
-catch (e) { fallos++; console.error('JSON ✗ oui.json →', e.message); }
+for (const f of ['oui.json', 'manifest.json']) {
+	try { JSON.parse(fs.readFileSync(path.join(raiz, 'www/luci-static/consola', f), 'utf8')); }
+	catch (e) { fallos++; console.error('JSON ✗', f, '→', e.message); }
+}
 
 const css = path.join(raiz, 'www/luci-static/consola/css/cascade.css');
 const antes = fs.readFileSync(css, 'utf8');

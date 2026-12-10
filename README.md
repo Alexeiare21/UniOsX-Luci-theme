@@ -115,6 +115,22 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
     <td align="center"><sub><b>Avisos</b>: «Guardado» como píldora en la barra superior, que se va sola</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/capturas/internet-cable.png" alt="Internet por el cable con el WiFi de reserva"></td>
+    <td width="50%"><img src="docs/capturas/puertos.png" alt="Puertos en tarjetas"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Internet automático</b>: pasa del WiFi al cable del puerto WAN y vuelve solo</sub></td>
+    <td align="center"><sub><b>Puertos</b>: velocidad, equipo, VLAN y tráfico de cada puerto</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/capturas/app-movil.png" width="45%" alt="Guía para instalar la consola como app"></td>
+    <td width="50%" align="center"><img src="docs/capturas/clientes-movil.png" width="45%" alt="Clientes en tarjetas en el móvil"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>App en el móvil</b>: en la pantalla de inicio del iPhone, el iPad o Android</sub></td>
+    <td align="center"><sub><b>Clientes en el móvil</b>: una tarjeta por equipo</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/capturas/apariencia.png" alt="Ajustes de apariencia"></td>
     <td width="50%" align="center"><img src="docs/capturas/movil.png" width="45%" alt="Panel en el móvil"></td>
   </tr>
@@ -129,7 +145,7 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
 ## Funciones
 
 ### Vistas nuevas
-- **Panel**: estado del router, Internet, CPU y memoria, tráfico en vivo, redes, una tarjeta por radio y clientes. Es la página de inicio.
+- **Panel**: procesador, memoria, almacenamiento y temperatura en la barra superior; Internet y router junto al tráfico en vivo; redes en el orden de la conexión, una tarjeta por radio y clientes. Es la página de inicio.
 - **Topología**:
   - mapa de la red con el router, los puntos de acceso y los equipos, y el puerto o WiFi de cada uno;
   - zoom, arrastre, vista horizontal o vertical, ramas plegables y botones para ver una sola red;
@@ -141,6 +157,8 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
   - bloqueo de clientes WiFi que se mantiene aunque el equipo se reconecte.
 - **Dispositivos** y **Puertos**: el router, sus enlaces y qué equipo hay detrás de cada puerto.
 - **Internet**: estado de la conexión con pruebas de ping y DNS.
+- **Entrada de Internet automática** (apagada de fábrica): en un router que extiende una red por WiFi con `relayd`, pasa Internet al cable del puerto WAN al conectarlo y vuelve al WiFi al quitarlo. Cómo activarla: [registro de cambios](CHANGELOG.md).
+- **App en el móvil**: se añade a la pantalla de inicio del iPhone, el iPad o Android y se abre con su propio icono.
 - **VPN → Resumen**: servidores y clientes de WireGuard y OpenVPN, con asistentes para crearlos.
 - **Zonas de seguridad**:
   - tarjetas por zona y matriz de tráfico entre zonas;
@@ -246,7 +264,7 @@ Los nombres, notas y bloqueos de clientes se guardan en `/etc/config/consola`.
 | **UCI** | Configuración: `luci.consola` (apariencia) y `/etc/config/consola` (clientes) |
 | **nftables / fw4** (salida JSON) | Coincidencias en vivo de cada regla de tráfico |
 | **hostapd / iwinfo** | Clientes WiFi, señal y bloqueo |
-| **procd** | Servicio `consola-stats`, que guarda el historial de clientes cada 30 s |
+| **procd** | Servicio `consola-stats`, que guarda el historial de clientes cada 30 s, y `consola-entrada` (apagado de fábrica), que pasa Internet del WiFi al cable del puerto WAN y al revés |
 | **CSS** con variables (*custom properties*) y `color-mix()` | Modo oscuro/claro y color de acento sin duplicar estilos |
 | **Node.js** (`build.js`) | Une `src/*.css` en el `cascade.css` final |
 | **apk-tools 3** e **Image Builder** de OpenWrt | Paquete `.apk` y firmware a medida |
@@ -337,7 +355,7 @@ leen; los cambios los haces tú con los botones de siempre de LuCI (Guardar / Gu
 src/*.css              estilos por capas  →  node build.js  →  www/luci-static/consola/css/cascade.css
 www/luci-static/       vistas (view/consola/*.js), ayudas (consola/*.js), menú, logotipo, tabla OUI
 usr/share/             plantillas ucode, menú de LuCI, ACL, plugin rpcd, colector de clientes
-etc/init.d/            servicio consola-stats
+etc/init.d/            servicios consola-stats y consola-entrada
 empaquetar/            .apk, .tar.gz y firmware (Image Builder oficial)
 herramientas/          comprobaciones automáticas
 ```

@@ -44,7 +44,7 @@
 <html lang="{{ dispatcher.lang }}" data-theme="{{ c_mode == 'light' ? 'light' : 'dark' }}" data-mode="{{ c_mode }}"{{ c_accent ? ' data-accent' : '' }}>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   {% if (c_mode == 'auto'): %}<script>(function(){var q=window.matchMedia&&matchMedia('(prefers-color-scheme: light)'),h=document.documentElement;function a(){h.setAttribute('data-theme',q&&q.matches?'light':'dark')}a();q&&q.addEventListener&&q.addEventListener('change',function(){if(h.getAttribute('data-mode')==='auto')a()})})()</script>
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#282b2f" media="(prefers-color-scheme: dark)">
@@ -53,6 +53,16 @@
   <meta name="color-scheme" content="{{ c_mode }}">{% endif %}
   <title>{{ hostname }}{{ node?.title ? ` - ${striptags(node.title)}` : '' }}</title>
   <link rel="icon" href="{{ media }}/img/consola.svg?v={{ c_version }}" type="image/svg+xml">
+  {# app en la pantalla de inicio del móvil: icono, nombre y sin barras del navegador.
+     Con fondo oscuro la página llega hasta debajo de la barra de estado (texto blanco); con
+     fondo claro no, porque ese texto no se leería. #}
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{ entityencode(hostname, true) }}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="{{ c_mode == 'dark' ? 'black-translucent' : 'default' }}">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="{{ media }}/img/icono-180.png?v={{ c_version }}">
+  <link rel="manifest" href="{{ media }}/manifest.json?v={{ c_version }}">
   <link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ c_version }}">
   {% if (sub == 'uniwrt-netmap'): %}{# view/uniwrt/netmap.js solo dibuja si encuentra este enlace; media="not all" evita que se aplique #}
   <link rel="stylesheet" href="/luci-static/uniwrt/css/cascade.css" media="not all">{% endif %}

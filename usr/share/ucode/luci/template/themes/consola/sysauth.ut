@@ -20,11 +20,21 @@
 <html lang="{{ dispatcher.lang }}" data-theme="{{ c_mode == 'light' ? 'light' : 'dark' }}" data-mode="{{ c_mode }}"{{ c_accent ? ' data-accent' : '' }}>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   {% if (c_mode == 'auto'): %}<script>(function(){var q=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');document.documentElement.setAttribute('data-theme',q&&q.matches?'light':'dark')})()</script>{% endif %}
   <meta name="color-scheme" content="{{ c_mode == 'auto' ? 'dark light' : c_mode }}">
   <title>{{ _('Login') }} - {{ hostname }}</title>
   <link rel="icon" href="{{ media }}/img/consola.svg?v={{ c_version }}" type="image/svg+xml">
+  {# app en la pantalla de inicio del móvil: icono, nombre y sin barras del navegador.
+     Con fondo oscuro la página llega hasta debajo de la barra de estado (texto blanco); con
+     fondo claro no, porque ese texto no se leería. #}
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{ entityencode(hostname, true) }}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="{{ c_mode == 'dark' ? 'black-translucent' : 'default' }}">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="{{ media }}/img/icono-180.png?v={{ c_version }}">
+  <link rel="manifest" href="{{ media }}/manifest.json?v={{ c_version }}">
   <link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ c_version }}">
   {% if (c_accent): %}<style>:root{--c-accent-base:{{ c_accent }}}html[data-accent]:not([data-theme="light"]){--c-primary:color-mix(in srgb,{{ c_accent }} 84%,#000);--c-primary-down:color-mix(in srgb,{{ c_accent }} 68%,#000)}</style>{% endif %}
 </head>
@@ -44,7 +54,7 @@
     <form class="c-login-form" method="post">
       <label class="c-field">
         <span class="c-field-label">{{ _('Username') }}</span>
-        <input type="text" name="luci_username" value="{{ entityencode(duser, true) }}" autocomplete="username">
+        <input type="text" name="luci_username" value="{{ entityencode(duser, true) }}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       </label>
       <label class="c-field">
         <span class="c-field-label">{{ _('Password') }}</span>

@@ -13,6 +13,90 @@ _Nada todavía._
 
 ---
 
+## 1.0.29 — 10 dic 2026 · Panel nuevo, Internet automático y app en el móvil
+
+**Resumen**: Panel reorganizado para ver más sin bajar; entrada de Internet que pasa sola del WiFi al cable y vuelve; Consola como app en el iPhone, el iPad y Android; y Puertos y Clientes en tarjetas. Reúne las versiones de desarrollo 1.0.25 a 1.0.29.
+
+**Panel reorganizado**
+
+<p>
+  <img src="docs/capturas/panel-oscuro.png" width="100%" alt="Panel nuevo: recursos en la barra superior, Internet y Router en una tarjeta y el tráfico al lado">
+</p>
+<p>
+  <img src="docs/capturas/panel-claro.png" width="72%" alt="Panel nuevo en modo claro">
+  <img src="docs/capturas/movil.png" width="24%" alt="Panel nuevo en el móvil">
+</p>
+
+- **Recursos en la barra superior**, junto al título: procesador, memoria, almacenamiento y temperatura de las radios. Al pasar el ratón se ven los detalles y al pulsar se abre Estado.
+- **Internet y Router en una sola tarjeta**, con **Tráfico hacia Internet** al lado, del mismo tamaño. Internet dice también por dónde sale (WiFi o cable).
+- Todo se recoloca solo en ventanas estrechas, con el panel lateral abierto y en el móvil.
+
+*La sección Redes sigue el orden de la conexión*
+- Primero **Internet**, con la entrada que se usa de verdad (puerto WAN, WiFi u otro puerto); después los **puertos LAN** con la red de cada uno, las **redes activas** y, en una sola línea, las que no tienen conexión.
+- Corregido: una red desactivada a propósito salía como fallo («Sin enlace», «WiFi · undefined») y su enlace WiFi aparecía como otra red.
+- Corregido: una red cuyos puertos no tienen cable salía como «Activa».
+- Corregido: con varias salidas, el Panel tomaba como puerta de enlace la primera de la lista en vez de la que se usa.
+
+**Nuevo: entrada de Internet automática (WiFi ⇄ cable)**
+
+<p>
+  <img src="docs/capturas/internet-cable.png" width="100%" alt="Panel con Internet por el cable del puerto WAN y el WiFi de reserva">
+</p>
+
+Para routers que extienden una red por WiFi con un relé (`relayd`). Al conectar un cable al puerto WAN, el router mira qué trae y cambia solo; al quitarlo, o si deja de responder, vuelve al WiFi.
+
+- **La misma red del enlace WiFi**, con o sin etiqueta VLAN: los equipos conservan su dirección. El corte es de 2 a 3 segundos al pasar al cable y de 10 a 12 al volver al WiFi.
+- **Otra red con Internet** (un módem, otro router): este router pasa a repartir las direcciones y solo deja a los equipos salir a Internet, no a la otra red.
+- **Un cable que no sirve**: se queda en el WiFi y lo vuelve a probar cada cierto tiempo.
+- El Panel, Internet y Topología muestran por dónde se sale y qué queda de reserva. Cuando hay varias salidas, toman la ruta que se usa de verdad.
+- No cambia la configuración de red guardada: tras un reinicio empieza por WiFi y vuelve a mirar el cable.
+- **Viene apagada.** Se activa por SSH:
+
+```sh
+uci set consola.entrada=entrada
+uci set consola.entrada.activo=1
+uci commit consola
+/etc/init.d/consola-entrada start
+```
+
+- Para volver al WiFi y apagarla: `/etc/init.d/consola-entrada stop`, y `uci set consola.entrada.activo=0; uci commit consola`.
+- Ten en cuenta: si el enlace WiFi comparte radio con tu red, esa red se reinicia unos segundos en cada cambio. El cambio con la misma red está probado en un router real (Linksys EA7300); el caso de «otra red», solo en una máquina virtual.
+
+**Nuevo: Consola como app en el móvil**
+
+<p>
+  <img src="docs/capturas/app-movil.png" width="32%" alt="Guía para poner la consola en la pantalla de inicio del móvil">
+</p>
+
+Se añade a la pantalla de inicio del iPhone, el iPad o Android y se abre con su propio icono.
+
+- **Icono y modo app**: en iPhone y iPad se abre a pantalla completa, sin las barras del navegador.
+- **Respeta la muesca y la barra inferior** del iPhone, en vertical y en horizontal: cabecera, menú, panel lateral, diálogos, Topología y botones de guardar.
+- **Guía de instalación** en Ajustes → Apariencia → App en el móvil, con los pasos para iPhone/iPad y para Android.
+- **Más cómodo con el dedo**: los elementos del menú miden 44 px y Safari ya no amplía la página al tocar un campo. En la pantalla de acceso, el teclado ya no pone mayúscula en el usuario.
+- Corregido: el botón del menú salía descolocado en el móvil.
+
+**Puertos y Clientes, más compactos**
+
+<p>
+  <img src="docs/capturas/puertos.png" width="100%" alt="Puertos en tarjetas">
+</p>
+<p>
+  <img src="docs/capturas/puertos-movil.png" width="32%" alt="Puertos en el móvil">
+  <img src="docs/capturas/clientes-movil.png" width="32%" alt="Clientes en tarjetas en el móvil">
+</p>
+
+- **Puertos** pasa de tabla a tarjetas, en el móvil y en el escritorio: la velocidad va al lado del nombre, los datos en columnas y los puertos sin enlace ocupan una sola línea.
+- **Clientes** se ve en tarjetas cuando no hay sitio para la tabla (móvil, tableta o con el panel abierto), con el estado al lado del nombre y sin los campos vacíos. En la tabla, la Experiencia va ahora junto al nombre.
+- Corregido: algunos equipos aparecían con una dirección 169.254.x.x aunque tenían otra de la red.
+
+**Otros cambios**
+- El servicio que guarda el historial de clientes se reinicia solo si falla varias veces seguidas, y anota en el registro dónde falló.
+
+<sub>Capturas de una máquina virtual de demostración, con datos inventados.</sub>
+
+---
+
 ## 1.0.24 — 9 dic 2026 · Topología nueva
 
 **Nuevo: Topología rediseñada**, con zoom, tráfico en tiempo real y un panel con todos los ajustes de cada equipo. Además, los botones de guardar quedan siempre a la vista y los avisos de «Guardado» son discretos y se van solos.

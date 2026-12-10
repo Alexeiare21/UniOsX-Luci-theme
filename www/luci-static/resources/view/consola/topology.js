@@ -206,19 +206,22 @@ return view.extend({
 		var s = slow ? Promise.all([
 			L.resolveDefault(callIfDump(), []),
 			L.resolveDefault(callWifi(), {}),
-			cui.hostHints()
+			cui.hostHints(),
+			cui.entrada()
 		]) : Promise.resolve(null);
 
 		return Promise.all([ s, L.resolveDefault(callNetDevs(), {}) ]).then(function(r) {
 			var devs = r[1] || {};
 			if (r[0]) {
-				var wifi = r[0][1] || {}, wifs = [];
+				var wifi = r[0][1] || {}, wifs = [], ent = r[0][3];
 				Object.keys(wifi).forEach(function(radio) {
 					(wifi[radio].interfaces || []).forEach(function(i) {
+						/* el enlace WiFi en espera (Internet por el puerto WAN) no se dibuja */
+						if (ent && i.config && i.config.mode === 'sta' && L.toArray(i.config.network).indexOf(ent.red) >= 0) return;
 						if (i.ifname && i.config) wifs.push({ radio: radio, ifname: i.ifname, mode: i.config.mode, ssid: i.config.ssid, network: L.toArray(i.config.network)[0], iw: i.iwinfo || {} });
 					});
 				});
-				c = { ifaces: r[0][0] || [], wifs: wifs, hints: r[0][2] || {}, where: c.where || {} };
+				c = { ifaces: r[0][0] || [], wifs: wifs, hints: r[0][2] || {}, where: c.where || {}, ent: ent };
 			}
 			return Promise.all([
 				Promise.all(c.wifs.map(function(i) { return L.resolveDefault(callAssoc(i.ifname), []).then(function(st) { return st || []; }); })),
@@ -227,7 +230,7 @@ return view.extend({
 				c.where = x[1] || {};
 				self.cache = c;
 				var t = Date.now() / 1000, wifs = c.wifs.map(function(w, i) { return Object.assign({}, w, { stations: x[0][i] }); });
-				var d = { ifaces: c.ifaces, wifs: wifs, devs: devs, hints: c.hints, where: c.where, t: t };
+				var d = { ifaces: c.ifaces, wifs: wifs, devs: devs, hints: c.hints, where: c.where, t: t, ent: c.ent };
 				self.measure(d);
 				return d;
 			});
@@ -288,14 +291,18 @@ return view.extend({
 
 		/* puerta de enlace por defecto */
 		var gwIp = null, gwIface = null;
-		d.ifaces.forEach(function(i) {
-			(i.route || []).forEach(function(r) { if (!gwIp && r.target === '0.0.0.0' && r.mask === 0) { gwIp = r.nexthop; gwIface = i; } });
+		d.ifaces.forEach(function(i) {   /* la de menor métrica */
+			(i.route || []).forEach(function(r) {
+				if (r.target !== '0.0.0.0' || r.mask !== 0 || r.table || (gwIface && (i.metric || 0) >= (gwIface.metric || 0))) return;
+				gwIp = r.nexthop; gwIface = i;
+			});
 		});
 		var gwMac = null, gwIps = [];
 		Object.keys(d.hints).forEach(function(m) {
 			if ((d.hints[m].ipaddrs || []).indexOf(gwIp) >= 0) { gwMac = m.toUpperCase(); gwIps = d.hints[m].ipaddrs; }
 		});
 		var uplinkPort = gwMac ? d.where[gwMac] : null;
+		if (d.ent && devs.wan) uplinkPort = 'wan';
 
 		var inet = add(0, { id: 'inet', kind: 'inet', title: 'Internet', sub: gwIp ? 'Ruta por ' + gwIp : 'Sin ruta por defecto', ok: !!gwIp, icon: 'cloud' });
 
@@ -319,7 +326,7 @@ return view.extend({
 			upNode = add(2, {
 				id: 'upnet', kind: 'upnet', icon: 'sw',
 				title: 'Red cableada superior',
-				sub: upHosts.length ? plural(upHosts.length, 'equipo más', 'equipos más') : ('Por cable · ' + gwIface.interface),
+				sub: upHosts.length ? plural(upHosts.length, 'equipo más', 'equipos más') : ('Por cable · ' + (d.ent ? 'puerto WAN' : gwIface.interface)),
 				ok: true, hosts: upHosts, port: uplinkPort, iface: gwIface.interface
 			});
 			link('gw', 'upnet', { kind: 'net' });
@@ -737,7 +744,8 @@ return view.extend({
 	/* el lienzo ocupa lo que queda de ventana bajo lo que haya encima (avisos de LuCI, etc.) */
 	size: function() {
 		var st = this.stageEl, top = st.getBoundingClientRect().top + window.scrollY;
-		var h = Math.max(360, Math.round(window.innerHeight - top - 16));
+		var sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--c-sab')) || 0;   /* barra inferior del iPhone */
+		var h = Math.max(360, Math.round(window.innerHeight - top - 16 - sab));
 		if (Math.abs(st.offsetHeight - h) > 2) st.style.height = h + 'px';
 	},
 

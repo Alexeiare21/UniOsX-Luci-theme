@@ -48,11 +48,11 @@ var IC = {
 /* columnas: clave, título, visible por defecto, alineación numérica */
 var COLS = [
 	[ 'name',     'Nombre',              true ],
+	[ 'exp',      'Experiencia',         true ],
 	[ 'vendor',   'Proveedor',           true ],
 	[ 'conn',     'Conexión',            true ],
 	[ 'network',  'Red',                 true ],
 	[ 'ssid',     'WiFi',                true ],
-	[ 'exp',      'Experiencia',         true ],
 	[ 'tech',     'Tecnología',          true ],
 	[ 'channel',  'Canal',               true ],
 	[ 'ip',       'Dirección IP',        true ],
@@ -206,7 +206,7 @@ return view.extend({
 			return Promise.all(aps.map(function(ap) {
 				return L.resolveDefault(callAssoc(ap.ifname), []).then(function(st) { ap.stations = st || []; return ap; });
 			})).then(function(aps) {
-				return { aps: aps, hints: r[1] || {}, devs: r[2] || {}, ifaces: r[3] || [], hist: hist, t: Date.now() / 1000 };
+				return { aps: aps, hints: cui.tidyHints(r[1] || {}), devs: r[2] || {}, ifaces: r[3] || [], hist: hist, t: Date.now() / 1000 };
 			});
 		});
 	},
@@ -406,6 +406,41 @@ return view.extend({
 		}
 	},
 
+	/* [texto, clase] de la etiqueta que va al lado del nombre en la tarjeta */
+	pillOf: function(r) {
+		if (r.blocked) return [ 'Bloqueado', 'err' ];
+		if (!r.online) return [ 'Sin conexión', '' ];
+		if (cui.linkLocal(r.ip)) return [ 'Sin IP de la red', 'warn' ];
+		if (r.kind === 'up') return [ r.gw ? 'Puerta de enlace' : 'Red superior', 'ok' ];
+		if (r.kind === 'wired' && r.tech && r.tech !== '–') return [ r.tech, r.exp ? r.exp[1] : 'ok' ];
+		return r.exp || [ 'En línea', 'ok' ];
+	},
+
+	/* respeta las columnas elegidas en las opciones de visualización */
+	clientTile: function(r, cols) {
+		var self = this, on = {};
+		cols.forEach(function(c) { on[c[0]] = true; });
+		var val = function(k) { return on[k] ? self.cell(r, k) : null; };
+		var conn = r.kind === 'up' ? String(r.conn || '').replace(/^(Red superior|Puerta de enlace)( · )?/, '').replace(/^ \((.*)\)$/, '$1') : r.conn;
+		return cui.tile({
+			key: r.mac, name: r.name || r.mac, mac: !r.name, on: r.online,
+			icon: ICON[r.gw ? 'gw' : r.kind === 'wired' ? 'wired' : r.kind === 'up' ? 'up' : 'wifi'],
+			selected: !!(this.panel && this.panel.type === 'client' && this.panel.mac === r.mac),
+			pill: this.pillOf(r),
+			sum: [
+				val('vendor'), on.conn ? conn : null, val('network'), r.kind === 'wifi' ? val('tech') : null, val('channel'), val('signal'),
+				val('ip'), val('mac'), r.hostname !== r.name ? val('hostname') : null, val('note')
+			],
+			met: [
+				on.down && on.up ? null : [ 'Actividad', val('activity') ],
+				[ 'Bajada', val('down') ], [ 'Subida', val('up') ],
+				[ 'Uso 24 h', val('usage') ], [ 'Conectado', val('uptime') ],
+				r.online ? null : [ 'Última vez', self.cell(r, 'last') ], [ 'Primera vez', val('first') ]
+			].filter(Boolean),
+			onClick: function() { self.open({ type: 'client', mac: r.mac, tab: (self.panel && self.panel.tab) || 'sum' }); }
+		});
+	},
+
 	/* ------------------------------------------------------------ pintado */
 	paint: function() {
 		var self = this, p = this.prefs, k = p.sort, dir = p.dir;
@@ -425,8 +460,19 @@ return view.extend({
 		this.optsBtn.classList.toggle('on', nf > 0);
 		this.optsBtn.title = nf ? nf + ' filtros activos' : 'Opciones de visualización';
 
-		/* cabecera */
 		var cols = COLS.filter(function(c) { return self.colOn(c); });
+		var none = this.rows.length ? (p.scope === 'offline' ? 'No hay clientes sin conexión en el historial.' : 'Ningún cliente coincide con los filtros.') : 'Todavía no hay datos.';
+		this.noteEl.textContent = this.hist.updated ? '' : 'Historial no disponible (servicio consola-stats parado)';
+		this.wrapEl.hidden = this.narrow;
+		this.tilesEl.hidden = !this.narrow;
+
+		/* sin sitio para la tabla: una tarjeta por cliente */
+		if (this.narrow) {
+			cui.fillTiles(this.tilesEl, rows.length ? rows.map(function(r) { return self.clientTile(r, cols); }) : [ E('p', { 'class': 'c-tiles-empty' }, [ none ]) ]);
+			return this.paintPanel();
+		}
+
+		/* cabecera */
 		this.headEl.innerHTML = '';
 		cols.forEach(function(c) {
 			var th = E('th', { 'data-k': c[0], 'class': (c[3] ? 'c-num' : '') + (k === c[0] ? ' sorted' : ''), 'data-dir': k === c[0] ? (dir > 0 ? 'asc' : 'desc') : '' }, [ c[1] ]);
@@ -441,9 +487,7 @@ return view.extend({
 		var body = this.bodyEl;
 		body.innerHTML = '';
 		if (!rows.length)
-			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': cols.length }, [
-				this.rows.length ? (p.scope === 'offline' ? 'No hay clientes sin conexión en el historial.' : 'Ningún cliente coincide con los filtros.') : 'Todavía no hay datos.'
-			]) ]));
+			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': cols.length }, [ none ]) ]));
 		rows.forEach(function(r) {
 			var sel = self.panel && self.panel.type === 'client' && self.panel.mac === r.mac;
 			var tr = E('tr', { 'class': 'c-crow' + (sel ? ' selected' : '') + (r.online ? '' : ' c-offline') }, cols.map(function(c) {
@@ -453,7 +497,6 @@ return view.extend({
 			body.appendChild(tr);
 		});
 
-		this.noteEl.textContent = this.hist.updated ? '' : 'Historial no disponible (servicio consola-stats parado)';
 		this.paintPanel();
 	},
 
@@ -815,17 +858,28 @@ return view.extend({
 		this.bodyEl = E('tbody', {}, [ E('tr', { 'class': 'c-empty' }, [ E('td', {}, [ E('span', { 'class': 'spinning' }, [ 'Cargando clientes…' ]) ]) ]) ]);
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 
-		var wrap = E('div', { 'class': 'c-ctable-wrap' }, [ E('table', { 'class': 'c-ctable c-ctable-sticky' }, [ E('thead', {}, [ this.headEl ]), this.bodyEl ]) ]);
+		var wrap = this.wrapEl = E('div', { 'class': 'c-ctable-wrap' }, [ E('table', { 'class': 'c-ctable c-ctable-sticky' }, [ E('thead', {}, [ this.headEl ]), this.bodyEl ]) ]);
 		wrap.addEventListener('scroll', function() { wrap.classList.toggle('c-scrolled', wrap.scrollLeft > 0); }, { passive: true });
+
+		this.tilesEl = E('div', { 'class': 'c-tiles', 'hidden': '' });
+		this.narrow = false;
 
 		var root = E('div', { 'class': 'c-clients' }, [
 			E('div', { 'class': 'c-toolbar' }, [
 				cui.searchBox(function(q) { self.query = q; self.paint(); }),
 				this.typeEl, E('div', { 'class': 'c-toolbar-spacer' }), this.noteEl, this.scopeEl, addBtn, this.optsBtn
 			]),
-			wrap,
+			wrap, this.tilesEl,
 			this.panelEl
 		]);
+
+		/* tabla o tarjetas, según el ancho que queda (también cambia al abrir el panel o girar el móvil) */
+		new ResizeObserver(function() {
+			var w = root.clientWidth, narrow = w > 0 && w < 760;
+			if (!w || narrow === self.narrow) return;
+			self.narrow = narrow;
+			if (self.rows) self.paint();
+		}).observe(root);
 
 		document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape' && self.panel && !document.querySelector('#modal_overlay:not([style*="none"]) .modal')) self.open(null); });
 

@@ -26,7 +26,7 @@ ROOT="$WORK/root"
 mkdir -p "$ROOT" "$OUT"
 
 # 1. archivos del tema (lo mismo que deploy.sh copia al router)
-( cd "$SRC" && tar -cf - usr www etc/init.d/consola-stats ) | ( cd "$ROOT" && tar -xf - )
+( cd "$SRC" && tar -cf - usr www etc/init.d ) | ( cd "$ROOT" && tar -xf - )
 cp -R "$HERE/files/." "$ROOT/"
 mkdir -p "$ROOT/etc/config" "$ROOT/usr/share/licenses/$PKG"
 : > "$ROOT/etc/config/consola"
@@ -34,7 +34,7 @@ cp "$SRC/LICENSE" "$SRC/NOTICE" "$ROOT/usr/share/licenses/$PKG/"
 # permisos fijos: desde una unidad de Windows (WSL) todo llega como 0777
 find "$ROOT" -type d -exec chmod 0755 {} +
 find "$ROOT" -type f -exec chmod 0644 {} +
-chmod 0755 "$ROOT/etc/init.d/consola-stats" "$ROOT/etc/uci-defaults/90_luci-theme-consola"
+chmod 0755 "$ROOT/usr/share/consola/entrada.sh" "$ROOT"/etc/init.d/consola-* "$ROOT/etc/uci-defaults/90_luci-theme-consola"
 
 # 2. listas que usan los scripts estándar de OpenWrt (default_postinst / default_prerm)
 mkdir -p "$ROOT/lib/apk/packages"

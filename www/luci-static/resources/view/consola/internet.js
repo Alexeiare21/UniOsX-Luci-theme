@@ -78,9 +78,11 @@ return view.extend({
 		return Promise.all([
 			L.resolveDefault(callIfDump(), []),
 			L.resolveDefault(callWifi(), {}),
-			L.resolveDefault(callNetDevs(), {})
+			L.resolveDefault(callNetDevs(), {}),
+			cui.entrada()
 		]).then(L.bind(function(r) {
 			var ifaces = r[0] || [], wifi = r[1] || {}, devs = r[2] || {};
+			var ent = r[3];
 			var byName = {};
 			ifaces.forEach(function(i) { byName[i.interface] = i; });
 
@@ -96,13 +98,13 @@ return view.extend({
 			return Promise.all(Object.keys(stas).map(function(n) {
 				return L.resolveDefault(callAssoc(stas[n].ifname), []).then(function(a) { stas[n].ap = (a || [])[0] || null; });
 			})).then(L.bind(function() {
-				this.rows = this.model(byName, stas, devs);
+				this.rows = this.model(byName, stas, devs, ent);
 				this.paint();
 			}, this));
 		}, this));
 	},
 
-	model: function(byName, stas, devs) {
+	model: function(byName, stas, devs, ent) {
 		var rows = [], used = {};
 
 		/* relés: red local <- enlace WiFi */
@@ -113,19 +115,20 @@ return view.extend({
 			nets.forEach(function(n) { if (stas[n]) relays[n] = { local: nets.filter(function(x) { return x !== n; }), gateway: s.gateway, name: s['.name'] }; });
 		});
 
-		/* 1. conexión propia del router: la interfaz con ruta por defecto activa */
-		Object.keys(byName).forEach(function(n) {
-			var i = byName[n];
-			if (!i.up || n === 'loopback') return;
-			var gw = (i.route || []).filter(function(r) { return r.target === '0.0.0.0' && r.mask === 0; })[0];
-			if (!gw) return;
+		/* 1. conexión propia del router: la interfaz con la ruta por defecto de menor métrica */
+		var main = function(i) { return (i.route || []).filter(function(r) { return r.target === '0.0.0.0' && r.mask === 0 && !r.table; })[0]; };
+		Object.keys(byName).filter(function(n) { return n !== 'loopback' && byName[n].up && main(byName[n]); }).sort(function(a, b) {
+			return (byName[a].metric || 0) - (byName[b].metric || 0);
+		}).slice(0, 1).forEach(function(n) {
+			var i = byName[n], gw = main(i);
 			used[n] = true;
-			var dev = devs[i.l3_device || i.device] || {};
+			var dev = devs[i.l3_device || i.device] || {}, cab = ent && n === (ent.modo === 'cable' ? 'entrada' : 'wan');
 			rows.push({
 				id: n, kind: 'router', name: 'Conexión del router', iface: n,
 				up: true, state: 'Conectado',
-				type: stas[n] ? 'WiFi' : (n === 'wan' ? 'Puerto WAN' : 'Red local (' + n + ')'),
-				use: 'Ruta por defecto del router: actualizaciones, hora, DNS',
+				type: cab ? cui.entradaTxt(ent) : stas[n] ? 'WiFi' : (n === 'wan' ? 'Puerto WAN' : 'Red local (' + n + ')'),
+				use: cab ? 'Salida del router y de la red ' + ent.local + (ent.modo === 'cable' ? ' (relé)' : '') : 'Ruta por defecto del router: actualizaciones, hora, DNS',
+				cable: cab ? ent : null,
 				ip: addr(i), gw: gw.nexthop, dns: (i['dns-server'] || []).join(', '),
 				proto: i.proto, uptime: i.uptime, dev: i.l3_device || i.device, mac: dev.mac,
 				test: gw.nexthop
@@ -136,6 +139,7 @@ return view.extend({
 		Object.keys(stas).forEach(function(n) {
 			if (used[n]) return;
 			var s = stas[n], i = byName[n] || {}, rl = relays[n];
+			if (ent && ent.red === n) return;   /* en espera mientras se usa el cable */
 			var gw = (rl && rl.gateway) || defRoute(i);
 			var ap = s.ap;
 			used[n] = true;
@@ -153,7 +157,7 @@ return view.extend({
 
 		/* 3. puerto WAN, si existe y no ha salido ya */
 		[ 'wan', 'wan6' ].forEach(function(n) {
-			if (used[n] || !byName[n] || used.wan) return;
+			if (used[n] || !byName[n] || used.wan || (ent && ent.modo === 'cable')) return;
 			var i = byName[n], dev = devs[i.device || 'wan'] || {}, l = dev.link || {};
 			used.wan = used[n] = true;
 			rows.push({
@@ -216,7 +220,7 @@ return view.extend({
 				E('span', { 'class': 'c-inet-dot ' + cls }),
 				E('div', {}, [
 					E('strong', {}, [ 'Internet: ' + state ]),
-					E('span', {}, [ router ? 'El router sale por ' + router.type.toLowerCase().replace(/^red local/, 'la red local') + ' hacia ' + router.gw : 'El router no tiene ruta por defecto' ])
+					E('span', {}, [ router ? 'El router sale por ' + router.type.replace(/^Cable · puerto/, 'el cable del puerto').replace(/^Puerto/, 'el puerto').replace(/^Red local/, 'la red local') + ' hacia ' + router.gw : 'El router no tiene ruta por defecto' ])
 				])
 			]),
 			E('div', { 'class': 'c-front-stats' }, [
@@ -281,6 +285,7 @@ return view.extend({
 			? 'Los equipos de la red ' + r.relay.local.join(', ') + ' reciben su dirección del router superior a través de este enlace (relayd). Si se cae, esa red se queda sin Internet.'
 			: r.kind === 'wan' && !r.up
 				? (r.carrier ? 'Hay cable, pero el puerto no ha recibido dirección por ' + (r.proto || 'DHCP').toUpperCase() + '.' : 'Conecta aquí el módem u otro router si quieres que este equipo salga a Internet por cable.')
+				: r.cable ? 'El cable del puerto WAN ' + (r.cable.modo === 'cable' ? 'trae la misma red que el enlace WiFi' : 'trae otra red con Internet, y este router da las direcciones a los equipos') + '. Si lo quitas o deja de responder, el router vuelve solo al WiFi.'
 				: r.kind === 'router' ? 'Es la conexión que usa el propio router. Los equipos de las redes extendidas por WiFi salen por su propio enlace.' : null;
 
 		cui.fillPanel(this.panelEl, [

@@ -10,7 +10,7 @@
  *
  * Los puertos físicos del router (WAN y LAN), como en la página de puertos de una consola de red:
  *   - frontal con cada puerto coloreado según la velocidad negociada;
- *   - tabla con estado, velocidad, perfil (acceso / troncal), VLAN, tasa actual y contadores;
+ *   - una tarjeta por puerto con velocidad, equipos, perfil (acceso / troncal), VLAN, tasa actual y contadores;
  *   - panel lateral con el detalle de un puerto.
  * Las VLAN salen de las secciones bridge-vlan de /etc/config/network.
  */
@@ -18,8 +18,6 @@
 var callNetDevs = rpc.declare({ object: 'luci-rpc', method: 'getNetworkDevices', expect: { '': {} } });
 var callIfDump  = rpc.declare({ object: 'network.interface', method: 'dump', expect: { 'interface': [] } });
 var callHints   = rpc.declare({ object: 'luci-rpc', method: 'getHostHints', expect: { '': {} } });
-
-var COLS = [ 'Puerto', 'Estado', 'Velocidad', 'Equipos', 'Perfil', 'Red nativa', 'VLAN etiquetadas', '↓ Ahora', '↑ Ahora', 'Recibido', 'Enviado', 'Errores', 'Caídas' ];
 
 function label(name) {
 	if (name === 'wan') return 'WAN';
@@ -35,6 +33,13 @@ function speedTxt(p) {
 	if (!p.up) return 'Sin enlace';
 	if (!(p.speed > 0)) return 'Conectado';
 	return p.speed >= 1000 ? (p.speed / 1000) + ' Gbps' : p.speed + ' Mbps';
+}
+
+/* [texto, clase] de la etiqueta de estado */
+function pillOf(p) {
+	if (!p.up) return [ 'Sin enlace', '' ];
+	var half = p.duplex === 'half';
+	return [ speedTxt(p) + (half ? ' (semidúplex)' : ''), half || (p.speed > 0 && p.speed < 1000) ? 'warn' : 'ok' ];
 }
 
 function speedCls(p) {
@@ -220,41 +225,39 @@ return view.extend({
 		  ])
 		].forEach(function(n) { if (n) self.frontEl.appendChild(n); });
 
-		/* tabla */
-		var body = this.bodyEl;
-		body.innerHTML = '';
-		if (!ports.length)
-			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ this.ports.length ? 'Ningún puerto coincide con el filtro.' : 'No se encontraron puertos físicos.' ]) ]));
-
-		ports.forEach(function(p) {
-			var name = E('div', { 'class': 'c-cname' }, [
-				E('span', { 'class': 'c-dot' + (p.up ? '' : ' idle') }),
-				cui.svg(cui.ICON.port),
-				E('span', { 'class': 'c-cname-txt' }, [ p.label ])
-			]);
-			var cells = [
-				name,
-				E('span', { 'class': p.up ? 'c-state-ok' : 'c-muted' }, [ p.up ? 'Conectado' : 'Desconectado' ]),
-				E('span', { 'class': 'c-speed' + speedCls(p) }, [ p.up ? speedTxt(p) + (p.duplex === 'half' ? ' (semidúplex)' : '') : '–' ]),
-				self.hostsTxt(p),
-				p.profile,
-				self.vlanTxt(p.native),
-				self.tags(p.tagged),
-				E('span', { 'class': 'c-down' }, [ p.up ? cui.fmtRate(p.rxNow) : '–' ]),
-				E('span', { 'class': 'c-up' }, [ p.up ? cui.fmtRate(p.txNow) : '–' ]),
-				cui.fmtBytes(p.rx),
-				cui.fmtBytes(p.tx),
-				E('span', { 'class': p.errors ? 'c-state-off' : '' }, [ String(p.errors) ]),
-				String(p.downs != null ? p.downs : '–')
-			];
-			var tr = E('tr', { 'class': 'c-crow' + (self.selected === p.name ? ' selected' : '') }, cells.map(function(c, i) {
-				return E('td', { 'data-title': COLS[i], 'class': i >= 7 ? 'c-num' : '' }, [ c ]);
-			}));
-			tr.addEventListener('click', function() { self.select(p.name); });
-			body.appendChild(tr);
-		});
+		/* tarjetas: primero los puertos con enlace; los demás, en una sola línea */
+		var tiles = function(list) {
+			return list.length ? E('div', { 'class': 'c-tiles' }, list.map(function(p) { return self.portTile(p); })) : null;
+		};
+		cui.fillTiles(this.bodyEl, ports.length ? [
+			tiles(ports.filter(function(p) { return p.up; })),
+			tiles(ports.filter(function(p) { return !p.up; }))
+		] : [ E('p', { 'class': 'c-tiles-empty' }, [ this.ports.length ? 'Ningún puerto coincide con el filtro.' : 'No se encontraron puertos físicos.' ]) ]);
 
 		this.paintPanel();
+	},
+
+	portTile: function(p) {
+		var self = this, net = p.native ? p.native.net : '';
+		return cui.tile({
+			key: p.name, icon: cui.ICON.port, name: p.label, on: p.up, flat: !p.up, selected: this.selected === p.name,
+			pill: pillOf(p),
+			sum: p.up ? [
+				p.hosts.length ? this.hostsTxt(p) : null,
+				p.profile,
+				p.native && p.native.vid != null ? 'VLAN ' + p.native.vid + (net ? ' (' + net + ')' : '') : net,
+				p.tagged.length ? E('span', {}, [ 'Etiquetadas: ', this.tags(p.tagged) ]) : null
+			] : [ p.profile, p.native && p.native.vid != null ? 'VLAN ' + p.native.vid : net ],
+			met: p.up ? [
+				[ '↓ Ahora', E('span', { 'class': 'c-down' }, [ cui.fmtRate(p.rxNow) ]), true ],
+				[ '↑ Ahora', E('span', { 'class': 'c-up' }, [ cui.fmtRate(p.txNow) ]), true ],
+				[ 'Recibido', cui.fmtBytes(p.rx) ],
+				[ 'Enviado', cui.fmtBytes(p.tx) ],
+				[ 'Errores', E('span', { 'class': p.errors ? 'c-state-off' : '' }, [ String(p.errors) ]) ],
+				[ 'Caídas', p.downs != null ? String(p.downs) : null ]
+			] : [],
+			onClick: function() { self.select(p.name); }
+		});
 	},
 
 	frontPort: function(p) {
@@ -341,18 +344,13 @@ return view.extend({
 		});
 
 		this.frontEl = E('div', { 'class': 'c-front' }, [ E('span', { 'class': 'spinning' }, [ 'Cargando puertos…' ]) ]);
-		this.bodyEl = E('tbody', {});
+		this.bodyEl = E('div', { 'class': 'c-tilebox' });
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 
 		var root = E('div', { 'class': 'c-ports-view' }, [
 			this.frontEl,
 			E('div', { 'class': 'c-toolbar' }, [ this.segEl, E('span', { 'class': 'c-toolbar-spacer' }), E('span', { 'class': 'c-toolbar-note' }, [ 'Recibido/enviado desde el punto de vista del router' ]) ]),
-			E('div', { 'class': 'c-ctable-wrap' }, [
-				E('table', { 'class': 'c-ctable c-ctable-static' }, [
-					E('thead', {}, [ E('tr', {}, COLS.map(function(c) { return E('th', {}, [ c ]); })) ]),
-					this.bodyEl
-				])
-			]),
+			this.bodyEl,
 			this.panelEl
 		]);
 

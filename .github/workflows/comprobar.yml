@@ -21,6 +21,6 @@ jobs:
 
       - name: Sintaxis de los scripts de shell
         run: |
-          for f in deploy.sh empaquetar/*.sh etc/init.d/consola-stats empaquetar/files/etc/uci-defaults/*; do
+          for f in deploy.sh empaquetar/*.sh etc/init.d/* usr/share/consola/*.sh empaquetar/files/etc/uci-defaults/*; do
             sh -n "$f" && echo "ok  $f"
           done

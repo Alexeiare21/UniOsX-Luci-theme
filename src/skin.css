@@ -171,7 +171,7 @@ button[disabled], .btn[disabled], .cbi-button[disabled] { opacity: .45; }
 .cbi-page-actions, .node-main-login .cbi-page-actions {
   position: sticky; bottom: 0; z-index: 20;
   display: flex; justify-content: flex-end; gap: 8px;
-  margin: 16px -24px -48px; padding: 12px 24px;
+  margin: 16px -24px calc(-48px - var(--c-sab)); padding: 12px 24px calc(12px + var(--c-sab));
   background: var(--c-glass); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   border: 0; border-top: 1px solid var(--c-line); border-radius: 0; box-shadow: none;
 }
@@ -317,7 +317,7 @@ hr { border-top-color: var(--c-line); }
 
 /* ------------------------------------------------------------ pantallas estrechas */
 @media (max-width: 860px) {
-  .cbi-page-actions { margin: 16px -14px -40px; padding: 10px 14px; }
+  .cbi-page-actions { margin: 16px -14px calc(-40px - var(--c-sab)); padding: 10px 14px calc(10px + var(--c-sab)); }
 }
 @media (max-width: 640px) {
   .cbi-value-title { flex-basis: 100%; max-width: 100%; }

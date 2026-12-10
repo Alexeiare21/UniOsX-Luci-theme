@@ -14,6 +14,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -d /usr/share/ucode/luci/template ] || { echo "Hace falta LuCI con plantillas ucode (OpenWrt 23.05 o posterior)."; exit 1; }
 
 if [ "$1" = "--desinstalar" ]; then
+	/etc/init.d/consola-entrada stop 2>/dev/null || true
+	/etc/init.d/consola-entrada disable 2>/dev/null || true
 	/etc/init.d/consola-stats stop 2>/dev/null || true
 	/etc/init.d/consola-stats disable 2>/dev/null || true
 	( cd "$HERE/root" && find . -type f ! -path ./etc/config/consola ) | while read -r f; do rm -f "/${f#./}"; done
@@ -39,9 +41,10 @@ KEEP=""
 [ -f /etc/config/consola ] && KEEP=1
 ( cd "$HERE/root" && tar -cf - . ) | ( cd / && tar -xf - )
 [ -n "$KEEP" ] || : > /etc/config/consola
-chmod 0755 /etc/init.d/consola-stats
+chmod 0755 /etc/init.d/consola-* /usr/share/consola/entrada.sh
 
 ( cd /etc/uci-defaults && . ./90_luci-theme-consola ) && rm -f /etc/uci-defaults/90_luci-theme-consola
+/etc/init.d/consola-entrada enable
 /etc/init.d/consola-stats enable
 /etc/init.d/consola-stats restart
 /etc/init.d/rpcd reload

@@ -15,7 +15,7 @@ import { cursor } from 'uci';
 import * as uloop from 'uloop';
 
 const OUT = '/tmp/consola/clients.json', SAVE = '/etc/consola/clients.json';
-const STEP = 30, KEEP = 7 * 86400, HOURS = 24, MAX_EV = 20, SAVE_EVERY = 6 * 3600;
+const STEP = 30, KEEP = 7 * 86400, HOURS = 24, MAX_EV = 20, SAVE_EVERY = 6 * 3600, MAX_FAILS = 3;
 
 let bus = connect();
 let state = null;
@@ -60,7 +60,8 @@ function arp() {
 		let m = uc(f[3]);
 		out.__ips ??= {};
 		out.__ips[f[0]] = m;
-		out[m] ??= { ip: f[0], dev: f[5] };   // la puerta de enlace tiene la misma MAC en varias subredes
+		let own = match(f[0], /^169\.254\./);   // dirección que se pone el equipo solo: vale cualquier otra antes
+		if (!out[m] || (out[m].own && !own)) out[m] = { ip: f[0], dev: f[5], own: own };   // la puerta de enlace tiene la misma MAC en varias subredes
 	}
 	return out;
 }
@@ -242,9 +243,15 @@ function save() {
 }
 
 uloop.init();
-let timer;
+let timer, fails = 0;
 timer = uloop.timer(1000, function() {
-	try { tick(); } catch (e) { warn('consola-stats: ' + e + '\n'); }
+	try { tick(); fails = 0; }
+	catch (e) {
+		let at = e.stacktrace?.[0];
+		warn('consola-stats: ' + e.message + (at ? ' (' + at.function + ', línea ' + at.line + ')' : '') + '\n');
+		// varios fallos seguidos: se cierra para que procd lo arranque de cero
+		if (++fails >= MAX_FAILS) { warn('consola-stats: demasiados fallos seguidos, se reinicia\n'); exit(1); }
+	}
 	timer.set(STEP * 1000);
 });
 if (type(uloop.signal) == 'function')

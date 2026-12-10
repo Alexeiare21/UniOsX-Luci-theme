@@ -39,8 +39,23 @@ var ICON = {
 	close:  S + '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>'
 };
 
+/* 169.254.x.x es la dirección que un equipo se pone solo mientras espera la de la red */
+function linkLocal(ip) { return /^169\.254\./.test(ip || ''); }
+
 return baseclass.extend({
 	ICON: ICON,
+
+	linkLocal: linkLocal,
+
+	/* en las pistas de LuCI, las 169.254.x.x van al final: la primera es la que se muestra */
+	tidyHints: function(hints) {
+		Object.keys(hints).forEach(function(m) {
+			var ips = hints[m].ipaddrs;
+			if (ips && ips.some(linkLocal))
+				hints[m].ipaddrs = ips.filter(function(ip) { return !linkLocal(ip); }).concat(ips.filter(linkLocal));
+		});
+		return hints;
+	},
 
 	svg: function(markup, cls) {
 		var el = new DOMParser().parseFromString(markup.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" class="' + (cls || 'c-ci') + '" '), 'image/svg+xml').documentElement;
@@ -129,9 +144,22 @@ return baseclass.extend({
 	},
 
 	/* getHostHints de LuCI con los nombres de clientNames() encima */
+	/*
+	 * Internet por el cable del puerto WAN con un enlace WiFi de reserva (servicio consola-entrada):
+	 * { modo: 'cable' | 'router', tipo, vlan, dev, red, local } o null si no se está usando.
+	 */
+	entrada: function() {
+		return L.resolveDefault(callRead('/tmp/consola/entrada.json', false), '').then(function(t) {
+			try { var e = JSON.parse(t); return e.modo === 'cable' || e.modo === 'router' ? e : null; }
+			catch (x) { return null; }
+		});
+	},
+
+	entradaTxt: function(e) { return 'Cable · puerto WAN' + (e.tipo === 'vlan' ? ' · VLAN ' + e.vlan : ''); },
+
 	hostHints: function() {
 		return Promise.all([ L.resolveDefault(callHintsRaw(), {}), this.clientNames() ]).then(function(r) {
-			var h = r[0] || {}, names = r[1], keyOf = {};
+			var h = this.tidyHints(r[0] || {}), names = r[1], keyOf = {};
 			Object.keys(h).forEach(function(k) { keyOf[k.toUpperCase()] = k; });
 			Object.keys(names).forEach(function(m) {
 				var k = keyOf[m];
@@ -139,7 +167,7 @@ return baseclass.extend({
 				else h[m] = { name: names[m] };
 			});
 			return h;
-		});
+		}.bind(this));
 	},
 
 	privateMac: function(mac) { return /^.[26AE]/i.test(mac); },
@@ -188,6 +216,46 @@ return baseclass.extend({
 		panel.innerHTML = '';
 		document.body.classList.toggle('c-panel-open', !!nodes);
 		(nodes || []).filter(Boolean).forEach(function(n) { panel.appendChild(n); });
+	},
+
+	/*
+	 * Tarjeta de un equipo o puerto: icono, nombre y estado en la misma línea; debajo un resumen y los datos.
+	 *   o = { key, icon, name, mac, on, flat, selected, pill: [ texto, clase ], sum: [ … ], met: [ [ etiqueta, valor, fijo ] ], onClick }
+	 * Lo que esté vacío o sea «–» no se pinta, salvo los datos fijos. Con flat, todo queda en una sola línea.
+	 */
+	tile: function(o) {
+		var has = function(v) { return v != null && v !== '' && v !== '–' && !(v.nodeType && v.textContent === '–'); };
+		var sum = [];
+		(o.sum || []).filter(has).forEach(function(v) { if (sum.length) sum.push(' · '); sum.push(v); });
+		var met = (o.met || []).filter(function(m) { return m[2] || has(m[1]); });
+		var sumEl = sum.length ? E('div', { 'class': 'c-tile-sum' }, sum) : null;
+		var head = E('div', { 'class': 'c-tile-head' }, [
+			this.svg(o.icon),
+			E('button', { 'type': 'button', 'class': 'c-tile-name' + (o.mac ? ' c-mac' : ''), 'title': o.name }, [ o.name ]),
+			o.flat ? sumEl : null,
+			o.pill ? E('span', { 'class': 'c-pill ' + (o.pill[1] || '') }, [ o.pill[0] ]) : null
+		].filter(Boolean));
+		var el = E('div', {
+			'class': 'c-tile' + (o.on ? ' on' : '') + (o.flat ? ' flat' : '') + (o.selected ? ' selected' : ''), 'data-key': o.key
+		}, [
+			head,
+			o.flat ? null : sumEl,
+			met.length ? E('dl', { 'class': 'c-tile-met' }, met.map(function(m) {
+				return E('div', {}, [ E('dt', {}, [ m[0] ]), E('dd', {}, [ m[1] ]) ]);
+			})) : null
+		].filter(Boolean));
+		el.addEventListener('click', o.onClick);
+		return el;
+	},
+
+	/* pinta las tarjetas sin perder el foco del teclado al refrescar los datos */
+	fillTiles: function(box, nodes) {
+		var cur = box.contains(document.activeElement) && document.activeElement.closest('.c-tile'), key = cur && cur.dataset.key;
+		box.innerHTML = '';
+		nodes.filter(Boolean).forEach(function(n) { box.appendChild(n); });
+		if (key) box.querySelectorAll('.c-tile').forEach(function(t) {
+			if (t.dataset.key === key) t.querySelector('.c-tile-name').focus({ preventScroll: true });
+		});
 	},
 
 	searchBox: function(onInput) {

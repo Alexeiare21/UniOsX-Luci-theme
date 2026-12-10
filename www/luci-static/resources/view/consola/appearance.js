@@ -47,6 +47,54 @@ function previewMode(mode) {
 	html.setAttribute('data-theme', light ? 'light' : 'dark');
 }
 
+/* cómo poner la consola en la pantalla de inicio del móvil, para usarla como una app */
+function appCard() {
+	var installed = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+	var body = E('div');
+	var guides = {
+		iphone: [ 'iPhone y iPad', [
+			[ 'Abre ', E('b', {}, [ location.origin ]), ' en ', E('b', {}, [ 'Safari' ]), '.' ],
+			[ 'Toca ', E('b', {}, [ 'Compartir' ]), ' (en algunas versiones está dentro del menú «…»).' ],
+			[ 'Elige ', E('b', {}, [ 'Añadir a pantalla de inicio' ]), ' o ', E('b', {}, [ 'Agregar a inicio' ]), '.' ],
+			[ 'Si aparece ', E('b', {}, [ 'Abrir como app web' ]), ', déjalo activado, y toca ', E('b', {}, [ 'Añadir' ]), '.' ]
+		], null ],
+		android: [ 'Android', [
+			[ 'Abre ', E('b', {}, [ location.origin ]), ' en ', E('b', {}, [ 'Chrome' ]), '.' ],
+			[ 'Abre el menú ', E('b', {}, [ '⋮' ]), ' y elige ', E('b', {}, [ 'Añadir a pantalla de inicio' ]), '.' ]
+		], location.protocol === 'https:' ? null : 'Con una dirección http, Android crea un acceso directo que se abre dentro de Chrome.' ]
+	};
+	var tabs = Object.keys(guides).map(function(k) {
+		var b = E('button', { 'type': 'button', 'class': 'c-seg-opt' }, [ guides[k][0] ]);
+		b.addEventListener('click', function() { show(k); });
+		b.dataset.k = k;
+		return b;
+	});
+	function show(k) {
+		tabs.forEach(function(b) {
+			b.classList.toggle('active', b.dataset.k === k);
+			b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false');
+		});
+		L.dom.content(body, [
+			E('ol', { 'class': 'c-appsteps' }, guides[k][1].map(function(s) { return E('li', {}, s); })),
+			guides[k][2] ? E('p', { 'class': 'c-muted' }, [ guides[k][2] ]) : ''
+		]);
+	}
+	show(/Android/i.test(navigator.userAgent) ? 'android' : 'iphone');
+
+	return E('div', { 'class': 'cbi-section' }, [
+		E('h3', {}, [ 'App en el móvil' ]),
+		E('div', { 'class': 'c-appcard' }, [
+			E('img', { 'class': 'c-appcard-ico', 'src': L.env.media + '/img/icono-180.png', 'alt': '' }),
+			E('h4', {}, [ installed ? 'Ya estás usando la consola como app' : 'Pon la consola en la pantalla de inicio' ]),
+			E('p', {}, [ installed
+				? 'Funciona mientras el móvil esté en una red desde la que se llega a este router.'
+				: 'Tendrá su propio icono y se abrirá a pantalla completa. No hay que instalar nada ni caduca, y funciona mientras el móvil esté en una red desde la que se llega a este router.' ]),
+			installed ? '' : E('div', { 'class': 'c-seg', 'role': 'group', 'aria-label': 'Tipo de móvil' }, tabs),
+			installed ? '' : body
+		])
+	]);
+}
+
 return view.extend({
 	load: function() {
 		return uci.load('luci').then(function() {
@@ -163,6 +211,9 @@ return view.extend({
 		o.value('30', '30 segundos');
 		o.default = '5';
 
-		return m.render();
+		return m.render().then(function(node) {
+			node.appendChild(appCard());
+			return node;
+		});
 	}
 });
