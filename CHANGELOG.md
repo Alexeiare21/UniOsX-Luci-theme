@@ -13,6 +13,24 @@ _Nada todavía._
 
 ---
 
+## 1.0.30 — 10 dic 2026 · Corrección del paquete .apk
+
+**Resumen**: corrige un fallo leve de seguridad del paquete `.apk` y hace que las actualizaciones se completen solas. Si instalaste Consola con el `.apk`, **conviene actualizar**. El tema se ve y funciona igual que en la 1.0.29.
+
+- **Corregido (seguridad)**: al instalar el `.apk`, los archivos y carpetas del tema quedaban a nombre del usuario `nobody` en lugar de `root`. Un programa del router que funcionara como `nobody` y tuviera un fallo de seguridad podría haberlos modificado, y algunos se ejecutan con todos los permisos. Afecta a los `.apk` desde la 1.0.22 hasta la 1.0.29.
+- **Al actualizar se corrigen también las instalaciones anteriores**: no hace falta desinstalar nada, y se conservan la configuración y el tema elegido.
+- **No afecta** al firmware para el EA7300 ni a quien instaló el `.tar.gz`.
+- **Corregido**: al *actualizar* el `.apk` no se ejecutaba el paso final, así que no se registraba el servicio de la entrada de Internet automática ni se reiniciaba el del historial de tráfico, y el menú podía tardar en cambiar. Ahora se hace solo.
+- Al generar el paquete se comprueba que todo sea de `root`; si no lo es, no se publica.
+
+**Para actualizar**, desde la consola del router:
+
+```sh
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+```
+
+---
+
 ## 1.0.29 — 10 dic 2026 · Panel nuevo, Internet automático y app en el móvil
 
 **Resumen**: Panel reorganizado para ver más sin bajar; entrada de Internet que pasa sola del WiFi al cable y vuelve; Consola como app en el iPhone, el iPad y Android; y Puertos y Clientes en tarjetas. Reúne las versiones de desarrollo 1.0.25 a 1.0.29.

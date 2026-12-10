@@ -10,6 +10,7 @@
 #   luci-theme-consola-<versión>-r1.apk   paquete de OpenWrt 25.12+ (apk add --allow-untrusted)
 #   luci-theme-consola-<versión>.tar.gz   copia de archivos + instalar.sh (cualquier OpenWrt con LuCI ucode)
 set -e
+umask 022
 
 APK="$1"
 OUT="$2"
@@ -57,6 +58,23 @@ default_postinst
 	exit 0
 }
 EOF
+# al actualizar, apk no ejecuta post-install sino post-upgrade. Con PKG_UPGRADE=1 no se activan
+# servicios ni se cambia el tema elegido, así que el servicio nuevo se activa aquí (sin
+# consola.entrada.activo=1 no hace nada) y el del historial se reinicia con el código nuevo.
+cat > "$WORK/post-upgrade" <<'EOF'
+#!/bin/sh
+export PKG_UPGRADE=1
+[ -n "${IPKG_INSTROOT}" ] || {
+	# hasta la 1.0.29 las carpetas del tema se creaban a nombre de «nobody», y apk no las corrige
+	chown 0:0 /usr/share/licenses
+	chown -R 0:0 /usr/share/consola /usr/share/licenses/luci-theme-consola \
+		/usr/share/ucode/luci/template/themes/consola /www/luci-static/consola \
+		/www/luci-static/resources/consola /www/luci-static/resources/view/consola
+	/etc/init.d/consola-entrada enable
+	/etc/init.d/consola-stats enabled && /etc/init.d/consola-stats restart
+} 2>/dev/null
+EOF
+tail -n +2 "$WORK/post-install" >> "$WORK/post-upgrade"
 cat > "$WORK/pre-deinstall" <<'EOF'
 #!/bin/sh
 [ -s ${IPKG_INSTROOT}/lib/functions.sh ] || exit 0
@@ -77,7 +95,16 @@ exit 0
 EOF
 
 # 4. paquete apk (OpenWrt 25.12+)
-"$APK" mkpkg \
+# «apk mkpkg» apunta en el paquete el dueño de cada archivo, y en el router un usuario que no existe
+# (el de quien compila) acaba siendo «nobody»: tiene que ser root. Sin ser root se usa el fakeroot
+# que trae el propio Image Builder, o el del sistema.
+FAKE=
+if [ "$(id -u)" != 0 ]; then
+	FAKE="$(dirname "$APK")/fakeroot"
+	if [ -x "$FAKE" ]; then export STAGING_DIR_HOST="$(cd "$(dirname "$APK")/.." && pwd)"   # ahí busca su biblioteca
+	else FAKE="$(command -v fakeroot)" || { echo "falta fakeroot"; exit 1; }; fi
+fi
+$FAKE sh -c 'chown -R 0:0 "$0" && exec "$@"' "$ROOT" "$APK" mkpkg \
 	--info "name:$PKG" \
 	--info "version:$VER-r1" \
 	--info "description:Tema Consola para LuCI: panel, topología, clientes, zonas de seguridad y ayudas en español" \
@@ -86,9 +113,14 @@ EOF
 	--info "origin:$PKG" \
 	--info "depends:luci-base rpcd rpcd-mod-ucode rpcd-mod-file ucode-mod-fs nftables-json" \
 	--script "post-install:$WORK/post-install" \
+	--script "post-upgrade:$WORK/post-upgrade" \
 	--script "pre-deinstall:$WORK/pre-deinstall" \
 	--files "$ROOT" \
 	--output "$OUT/$PKG-$VER-r1.apk"
+# comprobación: todo a nombre de root
+"$APK" adbdump "$OUT/$PKG-$VER-r1.apk" > "$WORK/volcado"
+grep -qE '^ *user: root$' "$WORK/volcado" && ! grep -E '^ *(user|group): ' "$WORK/volcado" | grep -qv ': root$' ||
+	{ echo "error: el paquete tiene archivos que no son de root"; rm -f "$OUT/$PKG-$VER-r1.apk"; exit 1; }
 
 # 5. alternativa universal: tar.gz + instalar.sh
 TGZ="$WORK/$PKG-$VER"
