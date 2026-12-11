@@ -2,7 +2,8 @@
 //   node herramientas/comprobar.js
 // 1. sintaxis de todos los .js de LuCI (se cargan como cuerpo de función, por eso admiten «return»)
 // 2. que todos los .json se puedan leer
-// 3. que www/.../cascade.css esté generado con la versión actual de src/*.css (node build.js)
+// 3. que todos los textos tengan su traducción en po/en.po (node herramientas/idiomas.js)
+// 4. que www/.../cascade.css esté generado con la versión actual de src/*.css (node build.js)
 const fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..');
 let fallos = 0;
@@ -39,6 +40,8 @@ if (fs.readFileSync(css, 'utf8') !== antes) {
 	fallos++;
 	console.error('CSS ✗ cascade.css no estaba al día: ejecuta «node build.js» y vuelve a subir');
 }
+
+for (const m of require('./idiomas.js')()) { fallos++; console.error('Idiomas ✗', m); }
 
 const ver = fs.readFileSync(path.join(raiz, 'usr/share/ucode/luci/template/themes/consola/version'), 'utf8').trim();
 if (!/^\d+\.\d+\.\d+$/.test(ver)) { fallos++; console.error('Versión ✗', JSON.stringify(ver)); }

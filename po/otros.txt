@@ -1,0 +1,11 @@
+# Textos en español que no están en un _() del código: mensajes del router y títulos del menú
+# (usr/share/luci/menu.d). Uno por línea; su traducción va en en.po, como la de los demás.
+sin respuesta
+fw4 check falló
+Ya hay otra conexión en marcha.
+Faltan datos de la red.
+No hay espacio libre en la memoria.
+Ese enlace ya no existe. Recarga la página.
+Falta el paquete «ca-bundle», que hace falta para comprobar el servidor de esa red.
+Zonas
+Límite de velocidad

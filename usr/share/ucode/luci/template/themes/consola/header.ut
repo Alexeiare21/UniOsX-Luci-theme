@@ -29,6 +29,12 @@
   if (c_density == 'compact') c_classes += ' c-compact';
   if (c_motion == 'reduced') c_classes += ' c-no-motion';
 
+  /* los textos del tema están en español; en cualquier otro idioma se cargan los ingleses (i18n/en.js).
+     Con el idioma en automático y sin el paquete de español de LuCI, manda el del navegador. */
+  const c_es = !!match(dispatcher.lang, /^es/) ||
+    ((c_cfg.get('luci', 'main', 'lang') ?? 'auto') == 'auto' && !!match(http.getenv('HTTP_ACCEPT_LANGUAGE') ?? '', /^es/));
+  const c_node_title = (c_es || !match(node?.action?.path ?? '', /^consola\//)) ? node?.title : null;   /* si no, lo pone menu-consola.js */
+
   const c_version = trim(readfile('/usr/share/ucode/luci/template/themes/consola/version')) ?? '0';
 
   /* Decide en el servidor si la página va dentro de "Ajustes" (con menú
@@ -51,7 +57,7 @@
   <meta name="color-scheme" content="dark light">{% else %}
   <meta name="theme-color" content="{{ c_mode == 'light' ? '#ffffff' : '#282b2f' }}">
   <meta name="color-scheme" content="{{ c_mode }}">{% endif %}
-  <title>{{ hostname }}{{ node?.title ? ` - ${striptags(node.title)}` : '' }}</title>
+  <title>{{ hostname }}{{ c_node_title ? ` - ${striptags(c_node_title)}` : '' }}</title>
   <link rel="icon" href="{{ media }}/img/consola.svg?v={{ c_version }}" type="image/svg+xml">
   {# app en la pantalla de inicio del móvil: icono, nombre y sin barras del navegador.
      Con fondo oscuro la página llega hasta debajo de la barra de estado (texto blanco); con
@@ -71,6 +77,7 @@
   {% if (css): %}<style>{{ css }}</style>{% endif %}
   <script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
   <script src="{{ resource }}/cbi.js?v={{ c_version }}"></script>
+  {% if (!c_es): %}<script src="{{ media }}/i18n/en.js?v={{ c_version }}"></script>{% endif %}
 </head>
 <body class="lang_{{ dispatcher.lang }}{{ in_settings ? ' c-has-side' : '' }}{{ c_classes }}" data-refresh="{{ c_refresh }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
 
@@ -79,7 +86,7 @@
 <div class="c-scrim" id="c-scrim"></div>
 
 <header class="c-top" id="c-top">
-  <button class="c-burger" id="c-burger" type="button" aria-label="Mostrar u ocultar el menú">
+  <button class="c-burger" id="c-burger" type="button" aria-label="{{ c_es ? 'Mostrar u ocultar el menú' : 'Show or hide the menu' }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
 
@@ -94,7 +101,7 @@
     <span>Router</span>
   </a>
 
-  <div class="c-title" id="c-title">{{ node?.title ? _(node.title) : '' }}</div>
+  <div class="c-title" id="c-title">{{ c_node_title ? _(c_node_title) : '' }}</div>
 
   {# LuCI (ui.showIndicator) inserta aquí "Cambios sin guardar", "Actualizando"…
      El id DEBE ser "indicators". #}
@@ -114,7 +121,7 @@
 <aside class="c-side" id="c-side">
   <label class="c-side-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-    <input type="search" id="c-side-filter" placeholder="Buscar ajuste" autocomplete="off">
+    <input type="search" id="c-side-filter" placeholder="{{ c_es ? 'Buscar ajuste' : 'Search settings' }}" autocomplete="off">
   </label>
   <nav class="c-side-nav" id="c-side-nav"></nav>
   <div class="c-side-foot">OpenWrt · {{ model }}</div>

@@ -26,7 +26,7 @@ Live dashboard · network map · clients with history · WiFi and radios · VPN 
 </div>
 
 > [!NOTE]
-> **The interface is in Spanish only for now.** The theme's own pages and help texts are not translated yet; LuCI's standard pages follow the language you choose. The changelog is also in Spanish. If you would like to help with an English version, [open an issue](https://github.com/Alexeiare21/luci-theme-consola/issues).
+> **The interface is in English and Spanish.** It follows the language you choose in LuCI; change it in **Settings → Appearance → Language**. With any other language, the theme's own pages are shown in English. The screenshots and the changelog are still in Spanish.
 
 ## Quick install
 
@@ -165,7 +165,7 @@ sh instalar.sh --desinstalar  # remove
 
 ### Firmware with the theme included
 
-Clean OpenWrt with no configuration (192.168.1.1, no password, WiFi off). It starts with the theme active and **LuCI in Spanish**.
+Clean OpenWrt with no configuration (192.168.1.1, no password, WiFi off). It starts with the theme active, in your browser's language (English or Spanish).
 
 - **Linksys EA7300 v1**: ready-made images in [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest). Use `factory.bin` from the stock firmware and `sysupgrade.bin` from OpenWrt.
 - **Any other router**: find its target and profile in the [Firmware Selector](https://firmware-selector.openwrt.org), fork this repository and run **Actions → Construir firmware → Run workflow**. The images appear under “Artifacts” in about 2–5 minutes.
@@ -206,7 +206,7 @@ uci set luci.consola.mode='auto' && uci commit luci
 <summary><b>Does the theme change my network settings?</b></summary>
 <br>
 
-No. Installing it changes the active LuCI theme and creates an empty `/etc/config/consola`. It also switches LuCI to Spanish, but only if LuCI's language is set to “auto” and the Spanish language pack is installed. Nothing else changes until you save something yourself.
+No. Installing it changes the active LuCI theme and creates an empty `/etc/config/consola`. It does not change the language. Nothing else changes until you save something yourself.
 </details>
 
 <details>

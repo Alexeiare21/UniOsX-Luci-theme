@@ -7,10 +7,6 @@ uci -q get luci.themes.Consola >/dev/null || uci set luci.themes.Consola=/luci-s
 # Tema por defecto (en una actualización del paquete no se toca la elección del usuario)
 [ "$PKG_UPGRADE" = 1 ] || uci set luci.main.mediaurlbase=/luci-static/consola
 
-# Español si está instalada la traducción y el idioma sigue en «automático»
-if [ -f /usr/lib/lua/luci/i18n/base.es.lmo ] && [ "$(uci -q get luci.main.lang)" = auto ]; then
-	uci set luci.main.lang=es
-fi
 uci commit luci
 
 # Archivo de ajustes del tema (nombres de clientes, notas, bloqueos)

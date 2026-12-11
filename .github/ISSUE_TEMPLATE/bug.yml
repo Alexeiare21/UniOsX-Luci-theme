@@ -34,7 +34,7 @@ body:
     attributes:
       label: Theme version · Versión del tema
       description: "Over SSH · Por SSH: apk list -I | grep consola"
-      placeholder: 1.0.35
+      placeholder: 1.0.36
     validations:
       required: true
   - type: input

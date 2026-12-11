@@ -21,7 +21,7 @@ var callWifi    = rpc.declare({ object: 'luci-rpc', method: 'getWirelessDevices'
 var callNetDevs = rpc.declare({ object: 'luci-rpc', method: 'getNetworkDevices', expect: { '': {} } });
 var callAssoc   = rpc.declare({ object: 'iwinfo', method: 'assoclist', params: [ 'device' ], expect: { results: [] } });
 
-var COLS = [ 'Conexión', 'Estado', 'Tipo', 'Uso', 'Dirección IP', 'Puerta de enlace', 'DNS', 'Latencia', 'Activa desde hace' ];
+var COLS = [ _('Conexión'), _('Estado'), _('Tipo'), _('Uso'), _('Dirección IP'), _('Puerta de enlace'), 'DNS', _('Latencia'), _('Activa desde hace') ];
 
 var TEST_HOST = '1.1.1.1', TEST_NAME = 'openwrt.org';
 
@@ -54,9 +54,9 @@ function defRoute(i) {
 
 function msTxt(t) {
 	if (!t) return null;
-	if (t.running) return 'Probando…';
-	if (!t.ok) return 'Sin respuesta';
-	return t.ms != null ? (t.ms < 10 ? t.ms.toFixed(1) : Math.round(t.ms)) + ' ms' : 'Responde';
+	if (t.running) return _('Probando…');
+	if (!t.ok) return _('Sin respuesta');
+	return t.ms != null ? (t.ms < 10 ? t.ms.toFixed(1) : Math.round(t.ms)) + ' ms' : _('Responde');
 }
 
 return view.extend({
@@ -124,10 +124,10 @@ return view.extend({
 			used[n] = true;
 			var dev = devs[i.l3_device || i.device] || {}, cab = ent && n === (ent.modo === 'cable' ? 'entrada' : 'wan');
 			rows.push({
-				id: n, kind: 'router', name: 'Conexión del router', iface: n,
-				up: true, state: 'Conectado',
-				type: cab ? cui.entradaTxt(ent) : stas[n] ? 'WiFi' : (n === 'wan' ? 'Puerto WAN' : 'Red local (' + n + ')'),
-				use: cab ? 'Salida del router y de la red ' + ent.local + (ent.modo === 'cable' ? ' (relé)' : '') : 'Ruta por defecto del router: actualizaciones, hora, DNS',
+				id: n, kind: 'router', name: _('Conexión del router'), iface: n,
+				up: true, state: _('Conectado'),
+				type: cab ? cui.entradaTxt(ent) : stas[n] ? 'WiFi' : (n === 'wan' ? _('Puerto WAN') : _('Red local (%s)').format(n)),
+				use: cab ? _('Salida del router y de la red %s%s').format(ent.local, ent.modo === 'cable' ? (' ' + _('(relé)')) : '') : _('Ruta por defecto del router: actualizaciones, hora, DNS'),
 				cable: cab ? ent : null,
 				ip: addr(i), gw: gw.nexthop, dns: (i['dns-server'] || []).join(', '),
 				proto: i.proto, uptime: i.uptime, dev: i.l3_device || i.device, mac: dev.mac,
@@ -145,9 +145,9 @@ return view.extend({
 			used[n] = true;
 			rows.push({
 				id: n, kind: 'wifi', name: 'WiFi · ' + s.ssid, iface: n,
-				up: !!(i.up && ap), state: s.disabled ? 'Desactivado' : (ap ? (i.up ? 'Conectado' : 'Asociado, sin IP') : 'Sin conexión'),
+				up: !!(i.up && ap), state: s.disabled ? _('Desactivado') : (ap ? (i.up ? _('Conectado') : _('Asociado, sin IP')) : _('Sin conexión')),
 				type: 'WiFi ' + (s.iw.channel ? cui.band(s.iw.channel) : ''),
-				use: rl ? 'Extiende la red ' + rl.local.join(', ') + ' (relé)' : 'Enlace WiFi cliente',
+				use: rl ? _('Extiende la red %s (relé)').format(rl.local.join(', ')) : _('Enlace WiFi cliente'),
 				ip: addr(i), gw: gw, dns: (i['dns-server'] || (i.inactive || {})['dns-server'] || []).join(', '),
 				proto: i.proto, uptime: ap ? ap.connected_time : i.uptime, dev: s.ifname,
 				ssid: s.ssid, ap: ap, iw: s.iw, relay: rl,
@@ -161,10 +161,10 @@ return view.extend({
 			var i = byName[n], dev = devs[i.device || 'wan'] || {}, l = dev.link || {};
 			used.wan = used[n] = true;
 			rows.push({
-				id: n, kind: 'wan', name: 'Puerto WAN', iface: n,
-				up: !!i.up, state: i.up ? 'Conectado' : (l.carrier ? 'Esperando dirección' : 'Sin cable'),
-				type: 'Cable' + (l.carrier && l.speed > 0 ? ' · ' + (l.speed >= 1000 ? (l.speed / 1000) + ' Gbps' : l.speed + ' Mbps') : ''),
-				use: i.up ? 'Salida por cable' : 'No se usa: este router sale a Internet por otra conexión',
+				id: n, kind: 'wan', name: _('Puerto WAN'), iface: n,
+				up: !!i.up, state: i.up ? _('Conectado') : (l.carrier ? _('Esperando dirección') : _('Sin cable')),
+				type: _('Cable%s').format(l.carrier && l.speed > 0 ? ' · ' + (l.speed >= 1000 ? (l.speed / 1000) + ' Gbps' : l.speed + ' Mbps') : ''),
+				use: i.up ? _('Salida por cable') : _('No se usa: este router sale a Internet por otra conexión'),
 				ip: addr(i), gw: defRoute(i), dns: (i['dns-server'] || []).join(', '),
 				proto: i.proto, uptime: i.up ? i.uptime : null, dev: i.device, mac: dev.mac, carrier: !!l.carrier,
 				test: i.up ? defRoute(i) : null
@@ -204,33 +204,33 @@ return view.extend({
 	summary: function() {
 		var inet = this.tests[TEST_HOST], dns = this.dns, router = this.rows.filter(function(r) { return r.kind === 'router'; })[0];
 		var state, cls;
-		if (!inet || inet.running) { state = 'Comprobando…'; cls = ''; }
-		else if (inet.ok && dns && dns.ok) { state = 'Conectado'; cls = 'ok'; }
-		else if (inet.ok) { state = 'Conectado, sin DNS'; cls = 'warn'; }
-		else { state = 'Sin conexión'; cls = 'err'; }
+		if (!inet || inet.running) { state = _('Comprobando…'); cls = ''; }
+		else if (inet.ok && dns && dns.ok) { state = _('Conectado'); cls = 'ok'; }
+		else if (inet.ok) { state = _('Conectado, sin DNS'); cls = 'warn'; }
+		else { state = _('Sin conexión'); cls = 'err'; }
 
 		var stat = function(v, label, c) {
 			return E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': c || '' }, [ v ]), E('span', {}, [ label ]) ]);
 		};
-		var btn = E('button', { 'class': 'btn cbi-button', 'type': 'button', 'disabled': this.testing ? '' : null }, [ this.testing ? 'Probando…' : 'Volver a probar' ]);
+		var btn = E('button', { 'class': 'btn cbi-button', 'type': 'button', 'disabled': this.testing ? '' : null }, [ this.testing ? _('Probando…') : _('Volver a probar') ]);
 		btn.addEventListener('click', L.bind(this.runTests, this));
 
 		return [
 			E('div', { 'class': 'c-inet-state' }, [
 				E('span', { 'class': 'c-inet-dot ' + cls }),
 				E('div', {}, [
-					E('strong', {}, [ 'Internet: ' + state ]),
-					E('span', {}, [ router ? 'El router sale por ' + router.type.replace(/^Cable · puerto/, 'el cable del puerto').replace(/^Puerto/, 'el puerto').replace(/^Red local/, 'la red local') + ' hacia ' + router.gw : 'El router no tiene ruta por defecto' ])
+					E('strong', {}, [ _('Internet: %s').format(state) ]),
+					E('span', {}, [ router ? _('El router sale por %s hacia %s').format(router.type.replace(/^Cable · puerto/, _('el cable del puerto')).replace(/^Puerto/, _('el puerto')).replace(/^Red local/, _('la red local')), router.gw) : _('El router no tiene ruta por defecto') ])
 				])
 			]),
 			E('div', { 'class': 'c-front-stats' }, [
-				stat(msTxt(inet) || '–', 'Latencia a ' + TEST_HOST),
-				stat(dns ? (dns.running ? '…' : dns.ok ? dns.ms + ' ms' : 'Falla') : '–', 'DNS (' + TEST_NAME + ')', dns && !dns.running && !dns.ok ? 'c-state-off' : ''),
-				stat(router && router.dns ? router.dns.split(', ')[0] : '–', 'Servidor DNS')
+				stat(msTxt(inet) || '–', _('Latencia a %s').format(TEST_HOST)),
+				stat(dns ? (dns.running ? '…' : dns.ok ? dns.ms + ' ms' : _('Falla')) : '–', 'DNS (' + TEST_NAME + ')', dns && !dns.running && !dns.ok ? 'c-state-off' : ''),
+				stat(router && router.dns ? router.dns.split(', ')[0] : '–', _('Servidor DNS'))
 			]),
 			E('div', { 'class': 'c-inet-actions' }, [
 				btn,
-				this.testedAt ? E('span', { 'class': 'c-muted' }, [ 'Última prueba: ' + this.testedAt.toLocaleTimeString() ]) : ''
+				this.testedAt ? E('span', { 'class': 'c-muted' }, [ _('Última prueba: %s').format(this.testedAt.toLocaleTimeString()) ]) : ''
 			])
 		];
 	},
@@ -243,7 +243,7 @@ return view.extend({
 		var body = this.bodyEl;
 		body.innerHTML = '';
 		if (!this.rows.length)
-			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ 'No se encontró ninguna conexión.' ]) ]));
+			body.appendChild(E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ _('No se encontró ninguna conexión.') ]) ]));
 
 		this.rows.forEach(function(r) {
 			var t = r.test ? self.tests[r.test] : null;
@@ -282,37 +282,37 @@ return view.extend({
 		var ap = r.ap || {};
 
 		var note = r.kind === 'wifi' && r.relay
-			? 'Los equipos de la red ' + r.relay.local.join(', ') + ' reciben su dirección del router superior a través de este enlace (relayd). Si se cae, esa red se queda sin Internet.'
+			? _('Los equipos de la red %s reciben su dirección del router superior a través de este enlace (relayd). Si se cae, esa red se queda sin Internet.').format(r.relay.local.join(', '))
 			: r.kind === 'wan' && !r.up
-				? (r.carrier ? 'Hay cable, pero el puerto no ha recibido dirección por ' + (r.proto || 'DHCP').toUpperCase() + '.' : 'Conecta aquí el módem u otro router si quieres que este equipo salga a Internet por cable.')
-				: r.cable ? 'El cable del puerto WAN ' + (r.cable.modo === 'cable' ? 'trae la misma red que el enlace WiFi' : 'trae otra red con Internet, y este router da las direcciones a los equipos') + '. Si lo quitas o deja de responder, el router vuelve solo al WiFi.'
-				: r.kind === 'router' ? 'Es la conexión que usa el propio router. Los equipos de las redes extendidas por WiFi salen por su propio enlace.' : null;
+				? (r.carrier ? _('Hay cable, pero el puerto no ha recibido dirección por %s.').format((r.proto || 'DHCP').toUpperCase()) : _('Conecta aquí el módem u otro router si quieres que este equipo salga a Internet por cable.'))
+				: r.cable ? _('El cable del puerto WAN %s. Si lo quitas o deja de responder, el router vuelve solo al WiFi.').format(r.cable.modo === 'cable' ? _('trae la misma red que el enlace WiFi') : _('trae otra red con Internet, y este router da las direcciones a los equipos'))
+				: r.kind === 'router' ? _('Es la conexión que usa el propio router. Los equipos de las redes extendidas por WiFi salen por su propio enlace.') : null;
 
 		cui.fillPanel(this.panelEl, [
 			cui.panelHead(r.kind === 'wifi' ? 'link' : r.kind === 'wan' ? 'port' : 'gw', r.name, r.state, function() { self.select(null); }),
-			s('Conexión', [
-				k('Interfaz', r.iface + (r.dev ? ' (' + r.dev + ')' : '')),
-				k('Protocolo', r.proto ? ({ dhcp: 'DHCP', 'static': 'Estática', pppoe: 'PPPoE', dhcpv6: 'DHCPv6', none: 'Ninguno' }[r.proto] || r.proto) : null),
-				k('Dirección IP', r.ip),
-				k('Puerta de enlace', r.gw),
+			s(_('Conexión'), [
+				k(_('Interfaz'), r.iface + (r.dev ? ' (' + r.dev + ')' : '')),
+				k(_('Protocolo'), r.proto ? ({ dhcp: 'DHCP', 'static': _('Estática'), pppoe: 'PPPoE', dhcpv6: 'DHCPv6', none: _('Ninguno') }[r.proto] || r.proto) : null),
+				k(_('Dirección IP'), r.ip),
+				k(_('Puerta de enlace'), r.gw),
 				k('DNS', r.dns || null),
-				k('Dirección MAC', r.mac ? String(r.mac).toUpperCase() : null),
-				k('Activa desde hace', r.uptime != null ? cui.fmtDur(r.uptime) : null),
+				k(_('Dirección MAC'), r.mac ? String(r.mac).toUpperCase() : null),
+				k(_('Activa desde hace'), r.uptime != null ? cui.fmtDur(r.uptime) : null),
 				note ? E('p', { 'class': 'c-muted c-note' }, [ note ]) : null
 			]),
 			r.kind === 'wifi' && r.ap ? s('Radio', [
-				k('Red (SSID)', r.ssid),
-				k('Punto de acceso', String(ap.mac || '').toUpperCase()),
-				k('Señal', ap.signal ? ap.signal + ' dBm' : null),
-				k('Canal', r.iw.channel ? r.iw.channel + ' · ' + cui.band(r.iw.channel) : null),
-				k('Tasa de enlace ↑', ap.tx && ap.tx.rate ? cui.fmtRate(ap.tx.rate * 1000) : null)
+				k(_('Red (SSID)'), r.ssid),
+				k(_('Punto de acceso'), String(ap.mac || '').toUpperCase()),
+				k(_('Señal'), ap.signal ? ap.signal + ' dBm' : null),
+				k(_('Canal'), r.iw.channel ? r.iw.channel + ' · ' + cui.band(r.iw.channel) : null),
+				k(_('Tasa de enlace ↑'), ap.tx && ap.tx.rate ? cui.fmtRate(ap.tx.rate * 1000) : null)
 			]) : null,
-			r.test ? s('Prueba', [
-				k('Ping a ' + r.test, msTxt(t) || 'Sin probar'),
-				t && t.loss != null ? k('Paquetes perdidos', t.loss + ' %') : null
+			r.test ? s(_('Prueba'), [
+				k(_('Ping a %s').format(r.test), msTxt(t) || _('Sin probar')),
+				t && t.loss != null ? k(_('Paquetes perdidos'), t.loss + ' %') : null
 			]) : null,
 			s('', [
-				E('a', { 'class': 'c-link', 'href': L.url(r.kind === 'wifi' ? 'admin/network/consola-wifi' : 'admin/network/network') }, [ r.kind === 'wifi' ? 'Configurar el enlace en Ajustes → WiFi' : 'Configurar la interfaz en Ajustes → Redes' ])
+				E('a', { 'class': 'c-link', 'href': L.url(r.kind === 'wifi' ? 'admin/network/consola-wifi' : 'admin/network/network') }, [ r.kind === 'wifi' ? _('Configurar el enlace en Ajustes → WiFi') : _('Configurar la interfaz en Ajustes → Redes') ])
 			])
 		]);
 	},
@@ -320,12 +320,12 @@ return view.extend({
 	render: function() {
 		var self = this;
 		this.sumEl = E('div', { 'class': 'c-front c-inet' });
-		this.bodyEl = E('tbody', {}, [ E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ E('span', { 'class': 'spinning' }, [ 'Cargando conexiones…' ]) ]) ]) ]);
+		this.bodyEl = E('tbody', {}, [ E('tr', { 'class': 'c-empty' }, [ E('td', { 'colspan': COLS.length }, [ E('span', { 'class': 'spinning' }, [ _('Cargando conexiones…') ]) ]) ]) ]);
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 
 		var root = E('div', { 'class': 'c-internet' }, [
 			E('h2', { 'name': 'content' }, [ 'Internet' ]),
-			E('p', { 'class': 'cbi-map-descr' }, [ 'Por dónde sale a Internet el router y cada red que extiende. La prueba se hace desde el propio router.' ]),
+			E('p', { 'class': 'cbi-map-descr' }, [ _('Por dónde sale a Internet el router y cada red que extiende. La prueba se hace desde el propio router.') ]),
 			this.sumEl,
 			E('div', { 'class': 'c-ctable-wrap' }, [
 				E('table', { 'class': 'c-ctable c-ctable-static' }, [

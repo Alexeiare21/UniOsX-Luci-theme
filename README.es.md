@@ -4,7 +4,7 @@
 
 # Consola · tema para LuCI
 
-**Tema oscuro y claro para LuCI, la interfaz web de OpenWrt, inspirado en el estilo de consola de UniFi OS: una consola de red moderna con ayudas en español para quien no es experto.**
+**Tema oscuro y claro para LuCI, la interfaz web de OpenWrt, inspirado en el estilo de consola de UniFi OS: una consola de red moderna con ayudas en español e inglés para quien no es experto.**
 
 Panel en vivo · topología · clientes con historial · VPN · zonas de seguridad · modo oscuro, claro y automático · un solo paquete para cualquier router
 
@@ -14,7 +14,7 @@ Panel en vivo · topología · clientes con historial · VPN · zonas de segurid
 [![Estrellas](https://img.shields.io/github/stars/Alexeiare21/luci-theme-consola?color=4797ff&label=estrellas)](https://github.com/Alexeiare21/luci-theme-consola/stargazers)
 [![Licencia](https://img.shields.io/github/license/Alexeiare21/luci-theme-consola?color=blue&label=licencia)](./LICENSE)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-orange)
-![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol-red)
+![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol%20%C2%B7%20English-red)
 
 [English](README.md) · **Español**
 
@@ -219,7 +219,7 @@ sh instalar.sh --desinstalar  # quitar
 
 ### Firmware con el tema incluido
 
-OpenWrt limpio, sin ninguna configuración (192.168.1.1, sin contraseña, WiFi apagado), que arranca con el tema activo y en español.
+OpenWrt limpio, sin ninguna configuración (192.168.1.1, sin contraseña, WiFi apagado), que arranca con el tema activo y en el idioma de tu navegador (español o inglés).
 
 - **Linksys EA7300 v1**: imágenes listas en [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest).
   Usa `factory.bin` desde el firmware original y `sysupgrade.bin` desde OpenWrt.
@@ -349,7 +349,7 @@ rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 <summary><b>¿El tema cambia la configuración de mi red?</b></summary>
 <br>
 
-No. Instalarlo solo cambia el tema activo de LuCI (y el idioma a español si LuCI está en «automático» y el paquete de español está instalado) y crea `/etc/config/consola` (vacío). Nada cambia
+No. Instalarlo solo cambia el tema activo de LuCI y crea `/etc/config/consola` (vacío). Nada cambia
 hasta que tú lo guardas, con los botones de siempre de LuCI o los de las páginas del tema (Guardar, Conectar…).
 </details>
 

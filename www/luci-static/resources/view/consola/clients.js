@@ -47,37 +47,37 @@ var IC = {
 
 /* columnas: clave, título, visible por defecto, alineación numérica */
 var COLS = [
-	[ 'name',     'Nombre',              true ],
-	[ 'exp',      'Experiencia',         true ],
-	[ 'vendor',   'Proveedor',           true ],
-	[ 'conn',     'Conexión',            true ],
-	[ 'network',  'Red',                 true ],
+	[ 'name',     _('Nombre'),              true ],
+	[ 'exp',      _('Experiencia'),         true ],
+	[ 'vendor',   _('Proveedor'),           true ],
+	[ 'conn',     _('Conexión'),            true ],
+	[ 'network',  _('Red'),                 true ],
 	[ 'ssid',     'WiFi',                true ],
-	[ 'tech',     'Tecnología',          true ],
-	[ 'channel',  'Canal',               true ],
-	[ 'ip',       'Dirección IP',        true ],
-	[ 'mac',      'Dirección MAC',       false ],
-	[ 'signal',   'Señal',               false ],
-	[ 'activity', 'Actividad',           true,  true ],
-	[ 'down',     'Bajada',              true,  true ],
-	[ 'up',       'Subida',              true,  true ],
-	[ 'usage',    'Uso de 24 h',         true,  true ],
-	[ 'uptime',   'Tiempo de conexión',  true,  true ],
-	[ 'last',     'Última vez',          false, true ],
-	[ 'first',    'Visto por primera vez', false, true ],
-	[ 'hostname', 'Nombre de host',      false ],
-	[ 'note',     'Nota',                false ]
+	[ 'tech',     _('Tecnología'),          true ],
+	[ 'channel',  _('Canal'),               true ],
+	[ 'ip',       _('Dirección IP'),        true ],
+	[ 'mac',      _('Dirección MAC'),       false ],
+	[ 'signal',   _('Señal'),               false ],
+	[ 'activity', _('Actividad'),           true,  true ],
+	[ 'down',     _('Bajada'),              true,  true ],
+	[ 'up',       _('Subida'),              true,  true ],
+	[ 'usage',    _('Uso de 24 h'),         true,  true ],
+	[ 'uptime',   _('Tiempo de conexión'),  true,  true ],
+	[ 'last',     _('Última vez'),          false, true ],
+	[ 'first',    _('Visto por primera vez'), false, true ],
+	[ 'hostname', _('Nombre de host'),      false ],
+	[ 'note',     _('Nota'),                false ]
 ];
 
-var EXP_KEYS = [ [ 'Excelente', 'Excelente' ], [ 'Buena', 'Buena' ], [ 'Regular', 'Regular' ], [ 'Deficiente', 'Deficiente' ], [ 'cable', 'Cableado' ], [ 'none', 'Sin datos' ] ];
-var NAME_KEYS = [ [ 'alias', 'Con nombre propio' ], [ 'auto', 'Con nombre automático' ], [ 'none', 'Solo con la MAC' ], [ 'blocked', 'Bloqueados' ], [ 'noted', 'Con nota' ] ];
+var EXP_KEYS = [ [ _('Excelente'), _('Excelente') ], [ _('Buena'), _('Buena') ], [ _('Regular'), _('Regular') ], [ _('Deficiente'), _('Deficiente') ], [ 'cable', _('Cableado') ], [ 'none', _('Sin datos') ] ];
+var NAME_KEYS = [ [ 'alias', _('Con nombre propio') ], [ 'auto', _('Con nombre automático') ], [ 'none', _('Solo con la MAC') ], [ 'blocked', _('Bloqueados') ], [ 'noted', _('Con nota') ] ];
 
 var PREF_KEY = 'consola-clients';
 var DEFAULT_PREFS = { scope: 'online', type: 'all', showUp: true, cols: {}, nets: {}, bands: {}, exp: {}, names: {}, sort: 'type', dir: 1 };
 
 function techOf(st) {
 	var r = st.rx || {}, t = st.tx || {};
-	var gen = (t.eht || r.eht) ? 'WiFi 7' : (t.he || r.he) ? 'WiFi 6' : (t.vht || r.vht) ? 'WiFi 5' : (t.ht || r.ht) ? 'WiFi 4' : 'WiFi heredado';
+	var gen = (t.eht || r.eht) ? 'WiFi 7' : (t.he || r.he) ? 'WiFi 6' : (t.vht || r.vht) ? 'WiFi 5' : (t.ht || r.ht) ? 'WiFi 4' : _('WiFi heredado');
 	var nss = t.nss || r.nss;
 	return (nss ? nss + 'x' + nss + ', ' : '') + gen;
 }
@@ -98,14 +98,14 @@ function sumH(h) {
 function ago(t) {
 	if (!t) return '–';
 	var s = Date.now() / 1000 - t;
-	return s < 60 ? 'Ahora' : 'Hace ' + fmtDur(s);
+	return s < 60 ? _('Ahora') : _('Hace %s').format(fmtDur(s));
 }
 
 function when(t) {
 	if (!t) return '–';
 	var d = new Date(t * 1000), now = new Date();
 	var hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-	return d.toDateString() === now.toDateString() ? 'Hoy, ' + hm : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + hm;
+	return d.toDateString() === now.toDateString() ? _('Hoy, %s').format(hm) : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + hm;
 }
 
 function sid(mac) { return 'c_' + mac.replace(/:/g, '').toLowerCase(); }
@@ -122,7 +122,7 @@ function loadOui() {
 		.then(function(j) { OUI = j || {}; return OUI; });
 }
 function vendorOf(mac) {
-	if (cui.privateMac(mac)) return 'MAC aleatoria';
+	if (cui.privateMac(mac)) return _('MAC aleatoria');
 	return (OUI && OUI[mac.replace(/:/g, '').slice(0, 6).toUpperCase()]) || '–';
 }
 
@@ -284,8 +284,8 @@ return view.extend({
 				var speed = link.speed > 0 ? link.speed : c.speed;
 				var solo = (perPort[c.where] || []).length === 1;
 				Object.assign(r, {
-					kind: 'wired', port: c.where, conn: 'Puerto ' + String(c.where).toUpperCase(), tech: speedTxt(speed), speed: speed, solo: solo,
-					exp: !c.on ? null : speed >= 100 && link.duplex !== 'half' ? [ 'Excelente', 'ok' ] : [ 'Regular', 'warn' ],
+					kind: 'wired', port: c.where, conn: _('Puerto %s').format(String(c.where).toUpperCase()), tech: speedTxt(speed), speed: speed, solo: solo,
+					exp: !c.on ? null : speed >= 100 && link.duplex !== 'half' ? [ _('Excelente'), 'ok' ] : [ _('Regular'), 'warn' ],
 					channel: '–'
 				});
 				if (c.on && solo) {
@@ -294,15 +294,15 @@ return view.extend({
 				}
 			}
 			else if (c.kind === 'wifi') {      /* WiFi de este router, ahora sin conexión */
-				Object.assign(r, { kind: 'wifi', ssid: c.ssid, conn: (c.ssid || 'WiFi') + (c.band ? ' · ' + (c.band === '5g' ? '5 GHz' : '2,4 GHz') : ''), band: c.band === '5g' ? '5' : '2.4', channel: '–', tech: '–' });
+				Object.assign(r, { kind: 'wifi', ssid: c.ssid, conn: (c.ssid || 'WiFi') + (c.band ? ' · ' + (c.band === '5g' ? '5 GHz' : _('2,4 GHz')) : ''), band: c.band === '5g' ? '5' : '2.4', channel: '–', tech: '–' });
 			}
 			else {
 				var viaWifi = /^phy|^wlan/.test(c.where || c.dev || '');
 				Object.assign(r, {
-					kind: 'up', gw: !!c.gw, conn: c.gw ? 'Puerta de enlace' : 'Red superior' + (viaWifi ? ' (enlace WiFi)' : c.where ? ' · ' + String(c.where).toUpperCase() : ''),
+					kind: 'up', gw: !!c.gw, conn: c.gw ? _('Puerta de enlace') : _('Red superior%s').format(viaWifi ? (' ' + _('(enlace WiFi)')) : c.where ? ' · ' + String(c.where).toUpperCase() : ''),
 					channel: '–', tech: '–'
 				});
-				if (c.gw && !r.name) r.name = 'Puerta de enlace';
+				if (c.gw && !r.name) r.name = _('Puerta de enlace');
 			}
 			r.online = !!c.on;
 			if (r.online && r.since) r.uptime = d.t - r.since;
@@ -313,14 +313,14 @@ return view.extend({
 			var mac = k.toUpperCase();
 			if (byMac[mac] || own[mac] || !(d.hints[k].ipaddrs || []).length) return;
 			var r = base(mac);
-			Object.assign(r, { kind: 'up', online: true, conn: 'Red superior', network: netOf(r.ip) || '–', channel: '–', tech: '–' });
+			Object.assign(r, { kind: 'up', online: true, conn: _('Red superior'), network: netOf(r.ip) || '–', channel: '–', tech: '–' });
 		});
 
 		/* 4. clientes añadidos a mano que aún no se han visto */
 		Object.keys(alias).forEach(function(mac) {
 			if (byMac[mac]) return;
 			var r = base(mac);
-			Object.assign(r, { kind: 'none', conn: 'Nunca visto', network: '–', channel: '–', tech: '–' });
+			Object.assign(r, { kind: 'none', conn: _('Nunca visto'), network: '–', channel: '–', tech: '–' });
 		});
 
 		rows.forEach(function(r) {
@@ -387,7 +387,7 @@ return view.extend({
 			return E('div', { 'class': 'c-cname' }, [
 				dot, svg(ICON[r.gw ? 'gw' : r.kind === 'wired' ? 'wired' : r.kind === 'up' ? 'up' : 'wifi']),
 				E('span', { 'class': 'c-cname-txt' + (r.name ? '' : ' c-mac') }, [ r.name || r.mac ]),
-				r.blocked ? E('span', { 'class': 'c-tag c-tag-err' }, [ 'Bloqueado' ]) : ''
+				r.blocked ? E('span', { 'class': 'c-tag c-tag-err' }, [ _('Bloqueado') ]) : ''
 			]);
 		case 'exp':      return r.exp && !off ? E('span', { 'class': 'c-exp c-exp-' + r.exp[1] }, [ r.exp[0] ]) : '–';
 		case 'tech':     return r.kind === 'wired' && r.tech !== '–' ? E('span', { 'class': r.speed >= 1000 ? 'c-exp-ok' : 'c-exp-warn' }, [ r.tech ]) : (r.tech || '–');
@@ -399,7 +399,7 @@ return view.extend({
 		case 'up':       return off || r.up == null ? '–' : E('span', { 'class': 'c-up' }, [ '↑ ' + fmtRate(r.up) ]);
 		case 'usage':    return r.usage && (r.usage[0] + r.usage[1]) ? fmtBytes(r.usage[0] + r.usage[1]) : '–';
 		case 'uptime':   return off ? '–' : fmtDur(r.uptime);
-		case 'last':     return r.online ? 'En línea' : ago(r.last);
+		case 'last':     return r.online ? _('En línea') : ago(r.last);
 		case 'first':    return when(r.first);
 		case 'ip':       return r.ip || '–';
 		default:         return r[k] || '–';
@@ -408,12 +408,12 @@ return view.extend({
 
 	/* [texto, clase] de la etiqueta que va al lado del nombre en la tarjeta */
 	pillOf: function(r) {
-		if (r.blocked) return [ 'Bloqueado', 'err' ];
-		if (!r.online) return [ 'Sin conexión', '' ];
-		if (cui.linkLocal(r.ip)) return [ 'Sin IP de la red', 'warn' ];
-		if (r.kind === 'up') return [ r.gw ? 'Puerta de enlace' : 'Red superior', 'ok' ];
+		if (r.blocked) return [ _('Bloqueado'), 'err' ];
+		if (!r.online) return [ _('Sin conexión'), '' ];
+		if (cui.linkLocal(r.ip)) return [ _('Sin IP de la red'), 'warn' ];
+		if (r.kind === 'up') return [ r.gw ? _('Puerta de enlace') : _('Red superior'), 'ok' ];
 		if (r.kind === 'wired' && r.tech && r.tech !== '–') return [ r.tech, r.exp ? r.exp[1] : 'ok' ];
-		return r.exp || [ 'En línea', 'ok' ];
+		return r.exp || [ _('En línea'), 'ok' ];
 	},
 
 	/* respeta las columnas elegidas en las opciones de visualización */
@@ -432,10 +432,10 @@ return view.extend({
 				val('ip'), val('mac'), r.hostname !== r.name ? val('hostname') : null, val('note')
 			],
 			met: [
-				on.down && on.up ? null : [ 'Actividad', val('activity') ],
-				[ 'Bajada', val('down') ], [ 'Subida', val('up') ],
-				[ 'Uso 24 h', val('usage') ], [ 'Conectado', val('uptime') ],
-				r.online ? null : [ 'Última vez', self.cell(r, 'last') ], [ 'Primera vez', val('first') ]
+				on.down && on.up ? null : [ _('Actividad'), val('activity') ],
+				[ _('Bajada'), val('down') ], [ _('Subida'), val('up') ],
+				[ _('Uso 24 h'), val('usage') ], [ _('Conectado'), val('uptime') ],
+				r.online ? null : [ _('Última vez'), self.cell(r, 'last') ], [ _('Primera vez'), val('first') ]
 			].filter(Boolean),
 			onClick: function() { self.open({ type: 'client', mac: r.mac, tab: (self.panel && self.panel.tab) || 'sum' }); }
 		});
@@ -458,11 +458,11 @@ return view.extend({
 		this.scopeEl.querySelectorAll('[data-v]').forEach(function(a) { a.classList.toggle('active', p.scope === a.dataset.v); });
 		var nf = this.activeFilters();
 		this.optsBtn.classList.toggle('on', nf > 0);
-		this.optsBtn.title = nf ? nf + ' filtros activos' : 'Opciones de visualización';
+		this.optsBtn.title = nf ? _('%s filtros activos').format(nf) : _('Opciones de visualización');
 
 		var cols = COLS.filter(function(c) { return self.colOn(c); });
-		var none = this.rows.length ? (p.scope === 'offline' ? 'No hay clientes sin conexión en el historial.' : 'Ningún cliente coincide con los filtros.') : 'Todavía no hay datos.';
-		this.noteEl.textContent = this.hist.updated ? '' : 'Historial no disponible (servicio consola-stats parado)';
+		var none = this.rows.length ? (p.scope === 'offline' ? _('No hay clientes sin conexión en el historial.') : _('Ningún cliente coincide con los filtros.')) : _('Todavía no hay datos.');
+		this.noteEl.textContent = this.hist.updated ? '' : _('Historial no disponible (servicio consola-stats parado)');
 		this.wrapEl.hidden = this.narrow;
 		this.tilesEl.hidden = !this.narrow;
 
@@ -530,11 +530,11 @@ return view.extend({
 		this.panelEl.dataset.view = r.mac + ':' + p.tab;
 
 		var self = this;
-		var tabs = this.tabs([ [ 'sum', IC.eye, 'Resumen' ], [ 'stats', IC.bars, 'Estadísticas' ], [ 'set', IC.gear, 'Ajustes' ] ], p.tab, function(t) {
+		var tabs = this.tabs([ [ 'sum', IC.eye, _('Resumen') ], [ 'stats', IC.bars, _('Estadísticas') ], [ 'set', IC.gear, _('Ajustes') ] ], p.tab, function(t) {
 			self.panel = { type: 'client', mac: r.mac, tab: t }; self.paintPanel();
 		});
 		var head = cui.panelHead(r.gw ? 'gw' : r.kind === 'wired' ? 'wired' : r.kind === 'up' ? 'up' : 'wifi', r.name || r.mac,
-			(r.online ? 'En línea' : 'Sin conexión' + (r.last ? ' · ' + ago(r.last).toLowerCase() : '')) + (r.network && r.network !== '–' ? ' · ' + r.network : ''),
+			(r.online ? _('En línea') : _('Sin conexión%s').format(r.last ? ' · ' + ago(r.last).toLowerCase() : '')) + (r.network && r.network !== '–' ? ' · ' + r.network : ''),
 			function() { self.open(null); });
 
 		var body = p.tab === 'stats' ? this.panelStats(r) : p.tab === 'set' ? this.panelSettings(r) : this.panelSummary(r);
@@ -563,50 +563,50 @@ return view.extend({
 				}
 				else cls = 'ok';
 			}
-			segs.push(E('i', { 'class': cls, 'title': new Date((cur - i * 3600) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (cls ? '' : ' · sin conexión') }));
+			segs.push(E('i', { 'class': cls, 'title': new Date((cur - i * 3600) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (cls ? '' : (' ' + _('· sin conexión'))) }));
 		}
 		return E('div', { 'class': 'c-tline' }, [
 			E('div', { 'class': 'c-tline-bar' }, segs),
-			E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ 'Hace 24 h' ]), E('span', {}, [ 'Hace 12 h' ]), E('span', {}, [ 'Ahora' ]) ])
+			E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ _('Hace 24 h') ]), E('span', {}, [ _('Hace 12 h') ]), E('span', {}, [ _('Ahora') ]) ])
 		]);
 	},
 
 	panelSummary: function(r) {
 		var k = cui.kv.bind(cui), s = cui.sect.bind(cui);
-		var expTitle = r.kind === 'wired' ? 'Experiencia con conexión por cable' : r.kind === 'wifi' ? 'Experiencia WiFi' : 'Presencia';
+		var expTitle = r.kind === 'wired' ? _('Experiencia con conexión por cable') : r.kind === 'wifi' ? _('Experiencia WiFi') : _('Presencia');
 		return [
 			E('div', { 'class': 'c-pcard' }, [
 				E('div', { 'class': 'c-pcard-top' }, [
 					E('div', {}, [
 						E('strong', {}, [ r.name || r.mac ]),
-						E('span', {}, [ r.online ? 'Conectado a ' + r.conn : (r.kind === 'none' ? 'Aún no se ha conectado' : 'Última conexión: ' + (r.conn || '–')) ])
+						E('span', {}, [ r.online ? _('Conectado a %s').format(r.conn) : (r.kind === 'none' ? _('Aún no se ha conectado') : _('Última conexión: %s').format(r.conn || '–')) ])
 					])
 				])
 			]),
 			E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ expTitle ]), r.online && r.kind === 'wired' ? E('span', { 'class': 'c-exp-ok' }, [ r.tech ]) : r.online && r.exp ? E('span', { 'class': 'c-exp c-exp-' + r.exp[1] }, [ r.exp[0] ]) : E('span', { 'class': 'c-muted' }, [ r.online ? '–' : 'Sin conexión' ]) ]),
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ expTitle ]), r.online && r.kind === 'wired' ? E('span', { 'class': 'c-exp-ok' }, [ r.tech ]) : r.online && r.exp ? E('span', { 'class': 'c-exp c-exp-' + r.exp[1] }, [ r.exp[0] ]) : E('span', { 'class': 'c-muted' }, [ r.online ? '–' : _('Sin conexión') ]) ]),
 				this.timeline(r),
 				E('div', { 'class': 'c-pcard-row c-muted' }, [
-					E('span', {}, [ r.online && r.down != null ? '↓ ' + fmtRate(r.down) + '   ↑ ' + fmtRate(r.up) : r.online ? (r.solo ? 'Midiendo…' : r.kind === 'wired' ? 'Varios equipos en este puerto: el tráfico no se separa' : 'El tráfico de la red superior no pasa por este router') : '' ]),
+					E('span', {}, [ r.online && r.down != null ? '↓ ' + fmtRate(r.down) + '   ↑ ' + fmtRate(r.up) : r.online ? (r.solo ? _('Midiendo…') : r.kind === 'wired' ? _('Varios equipos en este puerto: el tráfico no se separa') : _('El tráfico de la red superior no pasa por este router')) : '' ]),
 					E('span', {}, [ r.online ? fmtDur(r.uptime) : '' ])
 				])
 			]),
 			s('', [
-				k('Red', r.network),
-				k('Dirección IP', r.ips.join(', ') || null),
-				k('Dirección MAC', r.mac + (cui.privateMac(r.mac) ? ' (aleatoria)' : '')),
-				k('Nombre de host', r.hostname),
-				k('Proveedor', r.vendor !== '–' ? r.vendor : null),
-				k('Conexión', r.conn),
-				r.kind === 'wifi' && r.online ? k('Tecnología', r.tech) : r.kind === 'wired' ? k('Velocidad del puerto', r.tech) : null,
-				r.kind === 'wifi' && r.online ? k('Canal', r.channel) : null,
-				r.signal != null && r.online ? k('Señal', r.signal + ' dBm' + (r.noise ? ' (ruido ' + r.noise + ' dBm)' : '')) : null,
-				r.txRate && r.online ? k('Tasa de enlace', '↓ ' + fmtRate(r.txRate * 1000) + ' · ↑ ' + fmtRate((r.rxRate || 0) * 1000)) : null,
-				r.txPk != null && r.online ? k('Paq./bytes de bajada', r.txPk + ' / ' + fmtBytes(r.txBytes)) : null,
-				r.rxPk != null && r.online ? k('Paq./bytes de subida', r.rxPk + ' / ' + fmtBytes(r.rxBytes)) : null,
-				r.retries != null && r.online && r.txPk ? k('Reintentos TX', (r.retries / (r.txPk + r.retries) * 100).toFixed(1) + ' %') : null,
-				k('Visto por primera vez', r.first ? when(r.first) : null),
-				!r.online ? k('Última vez', r.last ? when(r.last) : null) : null,
+				k(_('Red'), r.network),
+				k(_('Dirección IP'), r.ips.join(', ') || null),
+				k(_('Dirección MAC'), r.mac + (cui.privateMac(r.mac) ? (' ' + _('(aleatoria)')) : '')),
+				k(_('Nombre de host'), r.hostname),
+				k(_('Proveedor'), r.vendor !== '–' ? r.vendor : null),
+				k(_('Conexión'), r.conn),
+				r.kind === 'wifi' && r.online ? k(_('Tecnología'), r.tech) : r.kind === 'wired' ? k(_('Velocidad del puerto'), r.tech) : null,
+				r.kind === 'wifi' && r.online ? k(_('Canal'), r.channel) : null,
+				r.signal != null && r.online ? k(_('Señal'), r.signal + ' dBm' + (r.noise ? (' ' + _('(ruido %s dBm)').format(r.noise)) : '')) : null,
+				r.txRate && r.online ? k(_('Tasa de enlace'), '↓ ' + fmtRate(r.txRate * 1000) + ' · ↑ ' + fmtRate((r.rxRate || 0) * 1000)) : null,
+				r.txPk != null && r.online ? k(_('Paq./bytes de bajada'), r.txPk + ' / ' + fmtBytes(r.txBytes)) : null,
+				r.rxPk != null && r.online ? k(_('Paq./bytes de subida'), r.rxPk + ' / ' + fmtBytes(r.rxBytes)) : null,
+				r.retries != null && r.online && r.txPk ? k(_('Reintentos TX'), (r.retries / (r.txPk + r.retries) * 100).toFixed(1) + ' %') : null,
+				k(_('Visto por primera vez'), r.first ? when(r.first) : null),
+				!r.online ? k(_('Última vez'), r.last ? when(r.last) : null) : null,
 				r.note ? E('p', { 'class': 'c-muted c-note' }, [ r.note ]) : null
 			])
 		];
@@ -633,7 +633,7 @@ return view.extend({
 
 		return [
 			E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ 'Actividad de tráfico' ]), E('span', { 'class': 'c-muted' }, [ 'Últimas 24 h' ]) ]),
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ _('Actividad de tráfico') ]), E('span', { 'class': 'c-muted' }, [ _('Últimas 24 h') ]) ]),
 				canMeasure ? E('div', {}, [
 					E('div', { 'class': 'c-pcard-row' }, [
 						E('span', {}, [ E('span', { 'class': 'c-arrow down' }, [ '↓ ' ]), fmtBytes(u24[0]) ]),
@@ -641,22 +641,22 @@ return view.extend({
 						E('strong', {}, [ fmtBytes(u24[0] + u24[1]) ])
 					]),
 					bars,
-					E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ 'Hace 24 h' ]), E('span', {}, [ 'Hace 12 h' ]), E('span', {}, [ 'Ahora' ]) ]),
-					r.tot ? E('p', { 'class': 'c-muted c-note' }, [ 'Desde que se vio por primera vez: ↓ ' + fmtBytes(r.tot[0]) + ' · ↑ ' + fmtBytes(r.tot[1]) ]) : ''
+					E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ _('Hace 24 h') ]), E('span', {}, [ _('Hace 12 h') ]), E('span', {}, [ _('Ahora') ]) ]),
+					r.tot ? E('p', { 'class': 'c-muted c-note' }, [ _('Desde que se vio por primera vez: ↓ %s · ↑ %s').format(fmtBytes(r.tot[0]), fmtBytes(r.tot[1])) ]) : ''
 				]) : E('p', { 'class': 'c-muted' }, [ r.kind === 'up'
-					? 'Este equipo no pasa por este router (está en la red superior), así que no se puede medir su tráfico desde aquí.'
-					: 'Hay varios equipos detrás de este puerto: el tráfico no se puede separar por equipo.' ]),
-				E('p', { 'class': 'c-muted c-note' }, [ 'El desglose por aplicación (DNS, YouTube, …) requiere inspección de paquetes, que este router no tiene.' ])
+					? _('Este equipo no pasa por este router (está en la red superior), así que no se puede medir su tráfico desde aquí.')
+					: _('Hay varios equipos detrás de este puerto: el tráfico no se puede separar por equipo.') ]),
+				E('p', { 'class': 'c-muted c-note' }, [ _('El desglose por aplicación (DNS, YouTube, …) requiere inspección de paquetes, que este router no tiene.') ])
 			]),
 			E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ 'Registros de conexión' ]) ]),
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ _('Registros de conexión') ]) ]),
 				ev.length ? E('ul', { 'class': 'c-evlog' }, ev.map(function(e) {
 					return E('li', { 'class': e.off ? 'off' : 'on' }, [
-						E('span', {}, [ (e.off ? 'Desconectado de ' : 'Conectado a ') + (e.at || '–') ]),
+						E('span', {}, [ (e.off ? (_('Desconectado de') + ' ') : (_('Conectado a') + ' ')) + (e.at || '–') ]),
 						e.off && (e.d || e.u) ? E('span', { 'class': 'c-evlog-bytes' }, [ E('span', { 'class': 'c-arrow down' }, [ '↓ ' ]), fmtBytes(e.d), '  ', E('span', { 'class': 'c-arrow up' }, [ '↑ ' ]), fmtBytes(e.u) ]) : '',
 						E('span', { 'class': 'c-muted' }, [ when(e.t) ])
 					]);
-				})) : E('p', { 'class': 'c-muted' }, [ 'Aún no hay conexiones registradas.' ])
+				})) : E('p', { 'class': 'c-muted' }, [ _('Aún no hay conexiones registradas.') ])
 			])
 		];
 	},
@@ -664,37 +664,37 @@ return view.extend({
 	panelSettings: function(r) {
 		var self = this;
 		var name = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'value': r.alias || '', 'placeholder': r.auto || r.mac, 'maxlength': '64' });
-		var note = E('textarea', { 'class': 'cbi-input-textarea', 'rows': '3', 'maxlength': '300', 'placeholder': 'Por ejemplo: dónde está o de quién es' }, [ r.note || '' ]);
-		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action' }, [ 'Guardar' ]);
+		var note = E('textarea', { 'class': 'cbi-input-textarea', 'rows': '3', 'maxlength': '300', 'placeholder': _('Por ejemplo: dónde está o de quién es') }, [ r.note || '' ]);
+		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action' }, [ _('Guardar') ]);
 		save.addEventListener('click', function() {
 			save.disabled = true;
 			self.saveClient(r.mac, { name: name.value.trim(), note: note.value.trim(), blocked: r.blocked }).then(function() {
-				ui.addNotification(null, E('p', {}, [ 'Guardado.' ]), 'info');
+				ui.addNotification(null, E('p', {}, [ _('Guardado.') ]), 'info');
 			}).finally(function() { save.disabled = false; });
 		});
 
-		var kick = r.kind === 'wifi' && r.online && r.ap ? E('button', { 'type': 'button', 'class': 'btn cbi-button' }, [ 'Desconectar' ]) : null;
+		var kick = r.kind === 'wifi' && r.online && r.ap ? E('button', { 'type': 'button', 'class': 'btn cbi-button' }, [ _('Desconectar') ]) : null;
 		if (kick) kick.addEventListener('click', function() {
 			kick.disabled = true;
 			L.resolveDefault(rpc.declare({ object: 'hostapd.' + r.ap, method: 'del_client', params: [ 'addr', 'reason', 'deauth', 'ban_time' ] })(r.mac.toLowerCase(), 5, true, 0), null)
-				.then(function() { ui.addNotification(null, E('p', {}, [ 'Se ha desconectado ' + (r.name || r.mac) + '. Puede volver a conectarse enseguida.' ]), 'info'); window.setTimeout(L.bind(self.refresh, self), 1500); });
+				.then(function() { ui.addNotification(null, E('p', {}, [ _('Se ha desconectado %s. Puede volver a conectarse enseguida.').format(r.name || r.mac) ]), 'info'); window.setTimeout(L.bind(self.refresh, self), 1500); });
 		});
 
 		var canBlock = r.kind === 'wifi' || r.kind === 'none' || r.blocked;
-		var block = E('button', { 'type': 'button', 'class': 'btn cbi-button ' + (r.blocked ? 'cbi-button-action' : 'cbi-button-negative') }, [ r.blocked ? 'Desbloquear' : 'Bloquear' ]);
+		var block = E('button', { 'type': 'button', 'class': 'btn cbi-button ' + (r.blocked ? 'cbi-button-action' : 'cbi-button-negative') }, [ r.blocked ? _('Desbloquear') : _('Bloquear') ]);
 		block.disabled = !canBlock;
 		block.addEventListener('click', function() {
 			var blocking = !r.blocked;
-			if (blocking && !confirm('¿Bloquear ' + (r.name || r.mac) + '? El router lo desconectará de sus redes WiFi y no le dejará volver a conectarse.')) return;
+			if (blocking && !confirm(_('¿Bloquear %s? El router lo desconectará de sus redes WiFi y no le dejará volver a conectarse.').format(r.name || r.mac))) return;
 			block.disabled = true;
 			self.saveClient(r.mac, { name: r.alias || '', note: r.note || '', blocked: blocking }).then(function() {
 				if (blocking && r.ap) return L.resolveDefault(rpc.declare({ object: 'hostapd.' + r.ap, method: 'del_client', params: [ 'addr', 'reason', 'deauth', 'ban_time' ] })(r.mac.toLowerCase(), 5, true, 90000), null);
 			}).then(function() {
-				ui.addNotification(null, E('p', {}, [ blocking ? 'Bloqueado. Se aplica en todas las redes WiFi de este router.' : 'Desbloqueado. Podrá volver a conectarse en un minuto y medio como mucho.' ]), 'info');
+				ui.addNotification(null, E('p', {}, [ blocking ? _('Bloqueado. Se aplica en todas las redes WiFi de este router.') : _('Desbloqueado. Podrá volver a conectarse en un minuto y medio como mucho.') ]), 'info');
 			});
 		});
 
-		var forget = (r.alias || r.note || r.blocked) ? E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-negative' }, [ 'Quitar nombre, nota y bloqueo' ]) : null;
+		var forget = (r.alias || r.note || r.blocked) ? E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-negative' }, [ _('Quitar nombre, nota y bloqueo') ]) : null;
 		if (forget) forget.addEventListener('click', function() {
 			forget.disabled = true;
 			self.saveClient(r.mac, { name: '', note: '', blocked: false });
@@ -703,21 +703,21 @@ return view.extend({
 		var relay = r.network && /casa|cliente/i.test(r.network) && r.kind !== 'wired';
 		return [
 			E('div', { 'class': 'c-pcard c-pform' }, [
-				E('label', {}, [ E('span', {}, [ 'Nombre' ]), name ]),
-				E('label', {}, [ E('span', {}, [ 'Nota' ]), note ]),
+				E('label', {}, [ E('span', {}, [ _('Nombre') ]), name ]),
+				E('label', {}, [ E('span', {}, [ _('Nota') ]), note ]),
 				E('div', { 'class': 'c-pform-actions' }, [
-					r.auto ? E('span', { 'class': 'c-muted' }, [ 'Nombre automático: ' + r.auto ]) : E('span'),
+					r.auto ? E('span', { 'class': 'c-muted' }, [ _('Nombre automático: %s').format(r.auto) ]) : E('span'),
 					save
 				])
 			]),
 			E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ 'Configuración de IP' ]) ]),
-				E('p', { 'class': 'c-muted' }, [ r.kind === 'none' ? 'Sin datos todavía.'
-					: 'La dirección ' + (r.ip || '') + ' la asigna ' + (relay || r.kind === 'up' ? 'la puerta de enlace de la red superior' : 'el servidor DHCP de esta red') + '. Para fijarla, reserva la IP en ese servidor.' ])
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ _('Configuración de IP') ]) ]),
+				E('p', { 'class': 'c-muted' }, [ r.kind === 'none' ? _('Sin datos todavía.')
+					: _('La dirección %s la asigna %s. Para fijarla, reserva la IP en ese servidor.').format(r.ip || '', relay || r.kind === 'up' ? _('la puerta de enlace de la red superior') : _('el servidor DHCP de esta red')) ])
 			]),
 			E('div', { 'class': 'c-pcard c-pactions' }, [
 				kick, block, forget,
-				!canBlock ? E('p', { 'class': 'c-muted c-note' }, [ r.kind === 'wired' ? 'Los equipos por cable no se pueden bloquear desde aquí.' : 'Este equipo no se conecta a una red WiFi de este router; bloquéalo en el punto de acceso al que se conecta.' ]) : null
+				!canBlock ? E('p', { 'class': 'c-muted c-note' }, [ r.kind === 'wired' ? _('Los equipos por cable no se pueden bloquear desde aquí.') : _('Este equipo no se conecta a una red WiFi de este router; bloquéalo en el punto de acceso al que se conecta.') ]) : null
 			].filter(Boolean))
 		];
 	},
@@ -737,7 +737,7 @@ return view.extend({
 			uci.unload('consola');
 			return uci.load('consola');
 		}).then(function() { return self.refresh(); }).catch(function(e) {
-			ui.addNotification(null, E('p', {}, [ 'No se pudo guardar: ' + (e.message || e) + '. Si acabas de actualizar el tema, cierra la sesión y vuelve a entrar.' ]), 'danger');
+			ui.addNotification(null, E('p', {}, [ _('No se pudo guardar: %s. Si acabas de actualizar el tema, cierra la sesión y vuelve a entrar.').format(e.message || e) ]), 'danger');
 		});
 	},
 
@@ -747,10 +747,10 @@ return view.extend({
 		var close = function() { self.open(null); };
 		var head = E('div', { 'class': 'c-panel-head' }, [
 			E('div', { 'class': 'c-panel-ico' }, [ svg(IC.sliders) ]),
-			E('div', { 'class': 'c-panel-title' }, [ E('strong', {}, [ 'Opciones de visualización' ]), E('span', {}, [ 'Se guardan en este navegador' ]) ]),
-			(function() { var b = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': 'Cerrar' }); b.appendChild(svg(ICON.close)); b.addEventListener('click', close); return b; })()
+			E('div', { 'class': 'c-panel-title' }, [ E('strong', {}, [ _('Opciones de visualización') ]), E('span', {}, [ _('Se guardan en este navegador') ]) ]),
+			(function() { var b = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': _('Cerrar') }); b.appendChild(svg(ICON.close)); b.addEventListener('click', close); return b; })()
 		]);
-		var tabs = this.tabs([ [ 'filters', null, 'Filtros' ], [ 'cols', null, 'Columnas' ] ], tab, function(t) { self.panel = { type: 'opts', tab: t }; self.paintOpts(); });
+		var tabs = this.tabs([ [ 'filters', null, _('Filtros') ], [ 'cols', null, _('Columnas') ] ], tab, function(t) { self.panel = { type: 'opts', tab: t }; self.paintOpts(); });
 
 		var check = function(label, on, count, onChange) {
 			var cb = E('input', { 'type': 'checkbox' });
@@ -763,7 +763,7 @@ return view.extend({
 
 		var body;
 		if (tab === 'cols') {
-			body = [ group('Columnas visibles', COLS.map(function(c) {
+			body = [ group(_('Columnas visibles'), COLS.map(function(c) {
 				if (c[0] === 'name') return E('label', { 'class': 'c-opt disabled' }, [ E('input', { 'type': 'checkbox', 'checked': '', 'disabled': '' }), E('span', {}, [ c[1] ]) ]);
 				return check(c[1], self.colOn(c), null, function(on) { p.cols[c[0]] = on; });
 			})) ];
@@ -772,22 +772,22 @@ return view.extend({
 			var netNames = {};
 			this.rows.forEach(function(r) { if (r.network && r.network !== '–') netNames[r.network] = true; });
 			body = [
-				group('', [ check('Mostrar los equipos de la red superior', p.showUp, count('showUp', function(r) { return r.kind === 'up'; }), function(on) { p.showUp = on; }) ]),
-				group('Redes', Object.keys(netNames).sort().map(function(n) {
+				group('', [ check(_('Mostrar los equipos de la red superior'), p.showUp, count('showUp', function(r) { return r.kind === 'up'; }), function(on) { p.showUp = on; }) ]),
+				group(_('Redes'), Object.keys(netNames).sort().map(function(n) {
 					return check(n, p.nets[n] !== false, count('nets', function(r) { return r.network === n; }), function(on) { p.nets[n] = on; });
 				})),
-				group('Banda WiFi', [ [ '2.4', '2,4 GHz' ], [ '5', '5 GHz' ] ].map(function(b) {
+				group(_('Banda WiFi'), [ [ '2.4', _('2,4 GHz') ], [ '5', '5 GHz' ] ].map(function(b) {
 					return check(b[1], p.bands[b[0]] !== false, count('bands', function(r) { return r.kind === 'wifi' && r.band === b[0]; }), function(on) { p.bands[b[0]] = on; });
 				})),
-				group('Experiencia', EXP_KEYS.map(function(e) {
+				group(_('Experiencia'), EXP_KEYS.map(function(e) {
 					return check(e[1], p.exp[e[0]] !== false, count('exp', function(r) { return r.expKey === e[0]; }), function(on) { p.exp[e[0]] = on; });
 				})),
-				group('Clientes', [ E('p', { 'class': 'c-muted c-note' }, [ 'Marca uno o varios para ver solo esos.' ]) ].concat(NAME_KEYS.map(function(n) {
+				group(_('Clientes'), [ E('p', { 'class': 'c-muted c-note' }, [ _('Marca uno o varios para ver solo esos.') ]) ].concat(NAME_KEYS.map(function(n) {
 					return check(n[1], !!p.names[n[0]], count('names', function(r) { return n[0] === 'blocked' ? r.blocked : n[0] === 'noted' ? !!r.note : r.nameKey === n[0]; }), function(on) { p.names[n[0]] = on; });
 				})))
 			];
 		}
-		var reset = E('a', { 'href': '#', 'class': 'c-link c-opts-reset' }, [ 'Restaurar predeterminado' ]);
+		var reset = E('a', { 'href': '#', 'class': 'c-link c-opts-reset' }, [ _('Restaurar predeterminado') ]);
 		reset.addEventListener('click', function(ev) {
 			ev.preventDefault();
 			if (tab === 'cols') p.cols = {};
@@ -806,22 +806,22 @@ return view.extend({
 		var name = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'maxlength': '64' });
 		var note = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'maxlength': '300' });
 		var err = E('p', { 'class': 'c-muted', 'style': 'color:var(--c-err-text)' });
-		ui.showModal('Añadir cliente', [
+		ui.showModal(_('Añadir cliente'), [
 			E('div', { 'class': 'c-pform' }, [
-				E('label', {}, [ E('span', {}, [ 'Dirección MAC' ]), mac ]),
-				E('label', {}, [ E('span', {}, [ 'Alias / nombre del dispositivo' ]), name ]),
-				E('label', {}, [ E('span', {}, [ 'Nota (opcional)' ]), note ]),
+				E('label', {}, [ E('span', {}, [ _('Dirección MAC') ]), mac ]),
+				E('label', {}, [ E('span', {}, [ _('Alias / nombre del dispositivo') ]), name ]),
+				E('label', {}, [ E('span', {}, [ _('Nota (opcional)') ]), note ]),
 				err
 			]),
 			E('div', { 'class': 'right' }, [
-				E('button', { 'class': 'btn cbi-button', 'click': ui.hideModal }, [ 'Cancelar' ]), ' ',
+				E('button', { 'class': 'btn cbi-button', 'click': ui.hideModal }, [ _('Cancelar') ]), ' ',
 				E('button', { 'class': 'btn cbi-button cbi-button-action', 'click': function() {
 					var m = mac.value.trim().replace(/-/g, ':').toUpperCase();
-					if (!validMac(m)) { err.textContent = 'Escribe una dirección MAC válida, por ejemplo AA:BB:CC:DD:EE:FF.'; return; }
-					if (!name.value.trim()) { err.textContent = 'Escribe un nombre.'; return; }
+					if (!validMac(m)) { err.textContent = _('Escribe una dirección MAC válida, por ejemplo AA:BB:CC:DD:EE:FF.'); return; }
+					if (!name.value.trim()) { err.textContent = _('Escribe un nombre.'); return; }
 					var cur = self.aliases()[m] || {};
 					self.saveClient(m, { name: name.value.trim(), note: note.value.trim() || cur.note || '', blocked: !!cur.blocked }).then(ui.hideModal);
-				} }, [ 'Añadir cliente' ])
+				} }, [ _('Añadir cliente') ])
 			])
 		]);
 		mac.focus();
@@ -841,8 +841,8 @@ return view.extend({
 			});
 			return el;
 		};
-		this.typeEl = seg([ [ 'all', 'Todos', true ], [ 'wifi', 'WiFi', true ], [ 'wired', 'Cableado', true ], [ 'up', 'Red superior', true ] ], 'type');
-		this.scopeEl = seg([ [ 'online', 'En línea' ], [ 'offline', 'Sin conexión' ], [ 'all', 'Todos' ] ], 'scope');
+		this.typeEl = seg([ [ 'all', _('Todos'), true ], [ 'wifi', 'WiFi', true ], [ 'wired', _('Cableado'), true ], [ 'up', _('Red superior'), true ] ], 'type');
+		this.scopeEl = seg([ [ 'online', _('En línea') ], [ 'offline', _('Sin conexión') ], [ 'all', _('Todos') ] ], 'scope');
 
 		var iconBtn = function(icon, title, fn) {
 			var b = E('button', { 'type': 'button', 'class': 'c-iconbtn', 'title': title, 'aria-label': title });
@@ -850,12 +850,12 @@ return view.extend({
 			b.addEventListener('click', fn);
 			return b;
 		};
-		var addBtn = iconBtn(IC.plus, 'Añadir cliente', function() { self.addClient(); });
-		this.optsBtn = iconBtn(IC.sliders, 'Opciones de visualización', function() { self.open({ type: 'opts', tab: 'filters' }); });
+		var addBtn = iconBtn(IC.plus, _('Añadir cliente'), function() { self.addClient(); });
+		this.optsBtn = iconBtn(IC.sliders, _('Opciones de visualización'), function() { self.open({ type: 'opts', tab: 'filters' }); });
 
 		this.noteEl = E('div', { 'class': 'c-toolbar-note' });
 		this.headEl = E('tr');
-		this.bodyEl = E('tbody', {}, [ E('tr', { 'class': 'c-empty' }, [ E('td', {}, [ E('span', { 'class': 'spinning' }, [ 'Cargando clientes…' ]) ]) ]) ]);
+		this.bodyEl = E('tbody', {}, [ E('tr', { 'class': 'c-empty' }, [ E('td', {}, [ E('span', { 'class': 'spinning' }, [ _('Cargando clientes…') ]) ]) ]) ]);
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 
 		var wrap = this.wrapEl = E('div', { 'class': 'c-ctable-wrap' }, [ E('table', { 'class': 'c-ctable c-ctable-sticky' }, [ E('thead', {}, [ this.headEl ]), this.bodyEl ]) ]);

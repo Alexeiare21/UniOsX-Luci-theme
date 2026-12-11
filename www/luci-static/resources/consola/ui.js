@@ -155,7 +155,7 @@ return baseclass.extend({
 		});
 	},
 
-	entradaTxt: function(e) { return 'Cable · puerto WAN' + (e.tipo === 'vlan' ? ' · VLAN ' + e.vlan : ''); },
+	entradaTxt: function(e) { return _('Cable · puerto WAN%s').format(e.tipo === 'vlan' ? ' · VLAN ' + e.vlan : ''); },
 
 	hostHints: function() {
 		return Promise.all([ L.resolveDefault(callHintsRaw(), {}), this.clientNames() ]).then(function(r) {
@@ -172,15 +172,15 @@ return baseclass.extend({
 
 	privateMac: function(mac) { return /^.[26AE]/i.test(mac); },
 
-	band: function(ch) { return ch > 14 ? '5 GHz' : '2,4 GHz'; },
+	band: function(ch) { return ch > 14 ? '5 GHz' : _('2,4 GHz'); },
 
 	/* [texto, clase] según la señal en dBm */
 	experience: function(sig) {
 		if (sig == null || sig === 0) return null;
-		if (sig >= -60) return [ 'Excelente', 'ok' ];
-		if (sig >= -70) return [ 'Buena', 'good' ];
-		if (sig >= -78) return [ 'Regular', 'warn' ];
-		return [ 'Deficiente', 'err' ];
+		if (sig >= -60) return [ _('Excelente'), 'ok' ];
+		if (sig >= -70) return [ _('Buena'), 'good' ];
+		if (sig >= -78) return [ _('Regular'), 'warn' ];
+		return [ _('Deficiente'), 'err' ];
 	},
 
 	expEl: function(exp) {
@@ -199,7 +199,7 @@ return baseclass.extend({
 	},
 
 	panelHead: function(icon, title, sub, onClose) {
-		var close = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': 'Cerrar' });
+		var close = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': _('Cerrar') });
 		close.appendChild(this.svg(ICON.close));
 		close.addEventListener('click', function(ev) { ev.stopPropagation(); onClose(); });
 		var ico = E('div', { 'class': 'c-panel-ico' });
@@ -259,7 +259,7 @@ return baseclass.extend({
 	},
 
 	searchBox: function(onInput) {
-		var input = E('input', { 'type': 'search', 'placeholder': 'Buscar', 'autocomplete': 'off' });
+		var input = E('input', { 'type': 'search', 'placeholder': _('Buscar'), 'autocomplete': 'off' });
 		input.addEventListener('input', function() { onInput(input.value.trim().toLowerCase()); });
 		var box = E('label', { 'class': 'c-search' }, [ input ]);
 		box.insertBefore(this.svg(ICON.search), box.firstChild);

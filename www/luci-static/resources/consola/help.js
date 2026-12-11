@@ -40,7 +40,7 @@ return baseclass.extend({
 
 		var map = typeof MAP === 'function' ? MAP : function(v) { return MAP[v]; };
 		var box = E('div', { 'class': 'c-ifh-box' });
-		var guide = E('details', { 'class': 'c-ifh-guide' }, [ E('summary', {}, [ '¿Cuál elijo? Ver todas las opciones' ]) ]);
+		var guide = E('details', { 'class': 'c-ifh-guide' }, [ E('summary', {}, [ _('¿Cuál elijo? Ver todas las opciones') ]) ]);
 		var list = E('div', { 'class': 'c-ifh-list' });
 		guide.appendChild(list);
 

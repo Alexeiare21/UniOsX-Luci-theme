@@ -51,7 +51,7 @@ function normMac(m) {
 	var h = String(m || '').replace(/[^0-9a-f]/gi, '');
 	return h.length === 12 ? h.match(/../g).join(':').toUpperCase() : null;
 }
-function num(v) { return String(v).replace('.', ','); }
+function num(v) { return String(v).replace('.', window.C_EN ? '.' : ','); }
 
 /* kbit/s → «4 Mbps», «0,5 Mbps», «256 Kbps» */
 function fmtRate(kbps) {
@@ -119,13 +119,13 @@ return view.extend({
 		var profiles = uci.sections('consola', 'velperfil').map(function(s) {
 			var free = s['.name'] === FREE;
 			return {
-				sid: s['.name'], id: free ? 1 : +s.id || 0, nombre: free ? 'Ilimitado' : (s.nombre || s['.name']), free: free,
+				sid: s['.name'], id: free ? 1 : +s.id || 0, nombre: free ? _('Ilimitado') : (s.nombre || s['.name']), free: free,
 				bajada: free ? 0 : +s.bajada || 0, subida: free ? 0 : +s.subida || 0,
 				red: arr(s.red), mac: arr(s.mac).map(normMac).filter(Boolean)
 			};
 		});
 		if (!profiles.some(function(p) { return p.free; }))
-			profiles.unshift({ sid: FREE, id: 1, nombre: 'Ilimitado', free: true, bajada: 0, subida: 0, red: [], mac: [], virtual: true });
+			profiles.unshift({ sid: FREE, id: 1, nombre: _('Ilimitado'), free: true, bajada: 0, subida: 0, red: [], mac: [], virtual: true });
 		profiles.sort(function(a, b) { return (b.free - a.free) || (a.id - b.id); });
 
 		this.d = {
@@ -150,7 +150,7 @@ return view.extend({
 	},
 
 	netLabel: function(n) {
-		return 'Red ' + n;
+		return _('Red %s').format(n);
 	},
 
 	/* --- pintado ------------------------------------------------------------------------- */
@@ -185,16 +185,16 @@ return view.extend({
 		this.footEl = E('div', { 'class': 'c-vel-links' });
 
 		this.root.innerHTML = '';
-		this.root.appendChild(E('h2', { 'name': 'content', 'class': 'c-vel-h' }, [ 'Límite de velocidad' ]));
+		this.root.appendChild(E('h2', { 'name': 'content', 'class': 'c-vel-h' }, [ _('Límite de velocidad') ]));
 		this.root.appendChild(E('div', { 'class': 'c-vel-banner' }, [
 			svg(IC.info, 'c-ci c-vel-banner-ico'),
-			E('span', {}, [ 'Crea perfiles de velocidad y aplícalos a redes enteras o a equipos concretos. Si un equipo tiene su propio perfil, manda sobre el de su red; con «Ilimitado» nunca se le limita.' ])
+			E('span', {}, [ _('Crea perfiles de velocidad y aplícalos a redes enteras o a equipos concretos. Si un equipo tiene su propio perfil, manda sobre el de su red; con «Ilimitado» nunca se le limita.') ])
 		]));
 		this.root.appendChild(E('div', { 'class': 'c-vel-card' }, [
 			E('div', { 'class': 'c-vel-master' }, [
 				E('label', { 'for': 'c-vel-on' }, [
-					E('strong', {}, [ 'Límites de velocidad activos' ]),
-					E('span', {}, [ 'Si lo apagas, nadie queda limitado, pero los perfiles se conservan para volver a encenderlos.' ])
+					E('strong', {}, [ _('Límites de velocidad activos') ]),
+					E('span', {}, [ _('Si lo apagas, nadie queda limitado, pero los perfiles se conservan para volver a encenderlos.') ])
 				]),
 				sw
 			]),
@@ -208,11 +208,11 @@ return view.extend({
 		var self = this, d = this.d;
 		var head = E('tr', {}, [
 			this.manage ? E('th', { 'class': 'c-vel-chk' }, [ this.allBox() ]) : null,
-			E('th', {}, [ 'Nombre' ]),
-			E('th', {}, [ 'Límite de bajada' ]),
-			E('th', {}, [ 'Límite de subida' ]),
-			E('th', {}, [ 'Aplicado a' ]),
-			E('th', { 'class': 'c-vel-live-h' }, [ 'Ahora' ])
+			E('th', {}, [ _('Nombre') ]),
+			E('th', {}, [ _('Límite de bajada') ]),
+			E('th', {}, [ _('Límite de subida') ]),
+			E('th', {}, [ _('Aplicado a') ]),
+			E('th', { 'class': 'c-vel-live-h' }, [ _('Ahora') ])
 		].filter(Boolean));
 
 		var rows = d.profiles.map(function(p) {
@@ -243,23 +243,23 @@ return view.extend({
 
 	rateCell: function(kbps, dir, free) {
 		var t = fmtRate(kbps);
-		if (!t) return E('span', { 'class': 'c-vel-unl' }, [ 'Ilimitado' ]);
+		if (!t) return E('span', { 'class': 'c-vel-unl' }, [ _('Ilimitado') ]);
 		return E('span', { 'class': 'c-vel-rate ' + dir }, [ svg(dir === 'down' ? IC.down : IC.up, 'c-ci c-vel-arrow'), t ]);
 	},
 
 	appliedTo: function(p) {
 		var parts = [];
-		p.red.forEach(function(n) { parts.push(E('span', { 'class': 'c-vel-tag net' }, [ svg(IC.net, 'c-ci'), 'Red ' + n ])); });
-		if (p.mac.length) parts.push(E('span', { 'class': 'c-vel-tag dev' }, [ svg(IC.dev, 'c-ci'), p.mac.length + (p.mac.length === 1 ? ' equipo' : ' equipos') ]));
-		return parts.length ? E('span', { 'class': 'c-vel-tags' }, parts) : E('span', { 'class': 'c-vel-none' }, [ 'Sin asignar' ]);
+		p.red.forEach(function(n) { parts.push(E('span', { 'class': 'c-vel-tag net' }, [ svg(IC.net, 'c-ci'), _('Red %s').format(n) ])); });
+		if (p.mac.length) parts.push(E('span', { 'class': 'c-vel-tag dev' }, [ svg(IC.dev, 'c-ci'), p.mac.length + ' ' + (p.mac.length === 1 ? _('equipo') : _('equipos')) ]));
+		return parts.length ? E('span', { 'class': 'c-vel-tags' }, parts) : E('span', { 'class': 'c-vel-none' }, [ _('Sin asignar') ]);
 	},
 
 	liveText: function(p) {
 		if (p.free || (!p.bajada && !p.subida)) return '–';
-		if (!this.d.activo) return 'En pausa';
+		if (!this.d.activo) return _('En pausa');
 		var e = this.d.estado[p.sid];
-		if (!e) return (p.red.length || p.mac.length) ? '0 equipos' : '–';
-		return e.equipos + (e.equipos === 1 ? ' equipo' : ' equipos');
+		if (!e) return (p.red.length || p.mac.length) ? _('0 equipos') : '–';
+		return e.equipos + ' ' + (e.equipos === 1 ? _('equipo') : _('equipos'));
 	},
 
 	paintLive: function() {
@@ -273,7 +273,7 @@ return view.extend({
 	allBox: function() {
 		var self = this, list = this.d.profiles.filter(function(p) { return !p.free; });
 		var n = list.filter(function(p) { return self.sel[p.sid]; }).length;
-		var b = E('input', { 'type': 'checkbox', 'class': 'c-box', 'aria-label': 'Seleccionar todos' });
+		var b = E('input', { 'type': 'checkbox', 'class': 'c-box', 'aria-label': _('Seleccionar todos') });
 		b.checked = n > 0 && n === list.length;
 		b.indeterminate = n > 0 && n < list.length;
 		b.disabled = !list.length;
@@ -286,7 +286,7 @@ return view.extend({
 	},
 
 	rowBox: function(p) {
-		var self = this, b = E('input', { 'type': 'checkbox', 'class': 'c-box', 'aria-label': 'Seleccionar ' + p.nombre });
+		var self = this, b = E('input', { 'type': 'checkbox', 'class': 'c-box', 'aria-label': _('Seleccionar %s').format(p.nombre) });
 		b.checked = !!this.sel[p.sid];
 		b.disabled = !!p.free;
 		b.addEventListener('change', function() {
@@ -305,17 +305,17 @@ return view.extend({
 			return a;
 		};
 		if (!this.manage) {
-			f.appendChild(link('Crear nuevo', '', function() { self.showForm(null); }));
+			f.appendChild(link(_('Crear nuevo'), '', function() { self.showForm(null); }));
 			f.appendChild(E('span', { 'class': 'c-vel-sep', 'role': 'separator' }));
-			f.appendChild(link('Administrar', '', function() { self.manage = true; self.sel = {}; self.paintTable(); }));
+			f.appendChild(link(_('Administrar'), '', function() { self.manage = true; self.sel = {}; self.paintTable(); }));
 		}
 		else {
 			var n = Object.keys(this.sel).length;
 			if (n) {
-				f.appendChild(link('Eliminar', 'danger', function() { self.removeSelected(); }));
+				f.appendChild(link(_('Eliminar'), 'danger', function() { self.removeSelected(); }));
 				f.appendChild(E('span', { 'class': 'c-vel-sep', 'role': 'separator' }));
 			}
-			f.appendChild(link('Hecho', '', function() { self.manage = false; self.sel = {}; self.paintTable(); }));
+			f.appendChild(link(_('Hecho'), '', function() { self.manage = false; self.sel = {}; self.paintTable(); }));
 		}
 	},
 
@@ -327,35 +327,35 @@ return view.extend({
 		var orig = p || { sid: null, nombre: '', bajada: 0, subida: 0, red: [], mac: [], free: false };
 		this.f = { p: orig, isNew: isNew, red: orig.red.slice(), mac: orig.mac.slice() };
 
-		var nameIn = E('input', { 'type': 'text', 'class': 'c-vel-in', 'placeholder': 'Por ejemplo: Plan 4 Mbps', 'maxlength': '40', 'value': orig.nombre });
+		var nameIn = E('input', { 'type': 'text', 'class': 'c-vel-in', 'placeholder': _('Por ejemplo: Plan 4 Mbps'), 'maxlength': '40', 'value': orig.nombre });
 		var down = this.rateField(orig.bajada), up = this.rateField(orig.subida);
 		this.f.nameIn = nameIn; this.f.down = down; this.f.up = up;
 
 		this.toEl = E('div', { 'class': 'c-vel-to-field' });
 		this.btnBar = E('div', { 'class': 'c-vel-bar' });
 
-		var back = E('button', { 'type': 'button', 'class': 'c-vel-back', 'aria-label': 'Volver a la lista' }, [ svg(IC.back) ]);
+		var back = E('button', { 'type': 'button', 'class': 'c-vel-back', 'aria-label': _('Volver a la lista') }, [ svg(IC.back) ]);
 		back.addEventListener('click', function() { self.leaveForm(); });
 
 		var rows = [];
 		if (orig.free) {
-			rows.push(this.row('Nombre', null, E('div', { 'class': 'c-vel-static' }, [ 'Ilimitado' ]), 'Perfil fijo: no se puede renombrar ni borrar.'));
-			rows.push(this.row('Velocidad', null, E('div', { 'class': 'c-vel-static' }, [ 'Sin límite de bajada ni de subida' ]),
-				'Úsalo para excepciones: los equipos y redes que pongas aquí nunca se limitan, aunque su red tenga otro perfil.'));
+			rows.push(this.row(_('Nombre'), null, E('div', { 'class': 'c-vel-static' }, [ _('Ilimitado') ]), _('Perfil fijo: no se puede renombrar ni borrar.')));
+			rows.push(this.row(_('Velocidad'), null, E('div', { 'class': 'c-vel-static' }, [ _('Sin límite de bajada ni de subida') ]),
+				_('Úsalo para excepciones: los equipos y redes que pongas aquí nunca se limitan, aunque su red tenga otro perfil.')));
 		}
 		else {
-			rows.push(this.row('Nombre', 'Un nombre para reconocer el perfil en la lista, por ejemplo según la velocidad o para quién es.', nameIn, null, 'nombre'));
-			rows.push(this.row('Límite de bajada', 'Lo más rápido que puede descargar cada equipo: páginas, vídeos, actualizaciones. El límite va de 0,002 a 1000 Mbps.', down.el,
-				'Vacío = sin límite de bajada. Se cuenta por equipo: dos equipos con 4 Mbps pueden usar 4 Mbps cada uno.', 'bajada'));
-			rows.push(this.row('Límite de subida', 'Lo más rápido que puede enviar cada equipo: fotos que sube, videollamadas, copias en la nube. El límite va de 0,002 a 1000 Mbps.', up.el,
-				'Vacío = sin límite de subida. Suele ponerse la mitad que la bajada.', 'subida'));
+			rows.push(this.row(_('Nombre'), _('Un nombre para reconocer el perfil en la lista, por ejemplo según la velocidad o para quién es.'), nameIn, null, 'nombre'));
+			rows.push(this.row(_('Límite de bajada'), _('Lo más rápido que puede descargar cada equipo: páginas, vídeos, actualizaciones. El límite va de 0,002 a 1000 Mbps.'), down.el,
+				_('Vacío = sin límite de bajada. Se cuenta por equipo: dos equipos con 4 Mbps pueden usar 4 Mbps cada uno.'), 'bajada'));
+			rows.push(this.row(_('Límite de subida'), _('Lo más rápido que puede enviar cada equipo: fotos que sube, videollamadas, copias en la nube. El límite va de 0,002 a 1000 Mbps.'), up.el,
+				_('Vacío = sin límite de subida. Suele ponerse la mitad que la bajada.'), 'subida'));
 		}
-		rows.push(this.row('Aplicar a', 'Elige redes enteras (todos sus equipos) o equipos concretos. Un equipo o una red solo puede estar en un perfil: si ya estaba en otro, pasa a este.', this.toEl,
-			'El perfil de un equipo manda sobre el de su red.', 'aplicar'));
+		rows.push(this.row(_('Aplicar a'), _('Elige redes enteras (todos sus equipos) o equipos concretos. Un equipo o una red solo puede estar en un perfil: si ya estaba en otro, pasa a este.'), this.toEl,
+			_('El perfil de un equipo manda sobre el de su red.'), 'aplicar'));
 
 		this.root.innerHTML = '';
 		this.root.appendChild(E('div', { 'class': 'c-vel-form' }, [
-			E('div', { 'class': 'c-vel-form-head' }, [ back, E('h2', { 'name': 'content' }, [ isNew ? 'Nuevo perfil' : orig.nombre ]) ]),
+			E('div', { 'class': 'c-vel-form-head' }, [ back, E('h2', { 'name': 'content' }, [ isNew ? _('Nuevo perfil') : orig.nombre ]) ]),
 			E('div', { 'class': 'c-vel-rows' }, rows),
 			this.btnBar
 		]));
@@ -377,9 +377,9 @@ return view.extend({
 	/* número + unidad (Mbps/Kbps) con flechas, como el resto de la consola */
 	rateField: function(kbps) {
 		var useK = kbps && kbps < 1000;
-		var input = E('input', { 'type': 'text', 'class': 'c-vel-in c-vel-num', 'placeholder': 'Ilimitado', 'inputmode': 'decimal', 'autocomplete': 'off', 'maxlength': '10' });
+		var input = E('input', { 'type': 'text', 'class': 'c-vel-in c-vel-num', 'placeholder': _('Ilimitado'), 'inputmode': 'decimal', 'autocomplete': 'off', 'maxlength': '10' });
 		if (kbps) input.value = num(useK ? kbps : +(kbps / 1000).toFixed(3));
-		var unit = E('select', { 'class': 'c-vel-unit', 'aria-label': 'Unidad' }, [
+		var unit = E('select', { 'class': 'c-vel-unit', 'aria-label': _('Unidad') }, [
 			E('option', { 'value': 'm' }, [ 'Mbps' ]), E('option', { 'value': 'k' }, [ 'Kbps' ])
 		]);
 		unit.value = useK ? 'k' : 'm';
@@ -390,8 +390,8 @@ return view.extend({
 			input.value = v ? num(v) : '';
 			input.dispatchEvent(new Event('input'));
 		};
-		var bUp = E('button', { 'type': 'button', 'class': 'c-vel-step', 'tabindex': '-1', 'aria-label': 'Más' }, [ svg(IC.chev, 'c-ci flip') ]);
-		var bDn = E('button', { 'type': 'button', 'class': 'c-vel-step', 'tabindex': '-1', 'aria-label': 'Menos' }, [ svg(IC.chev, 'c-ci') ]);
+		var bUp = E('button', { 'type': 'button', 'class': 'c-vel-step', 'tabindex': '-1', 'aria-label': _('Más') }, [ svg(IC.chev, 'c-ci flip') ]);
+		var bDn = E('button', { 'type': 'button', 'class': 'c-vel-step', 'tabindex': '-1', 'aria-label': _('Menos') }, [ svg(IC.chev, 'c-ci') ]);
 		bUp.addEventListener('click', function() { step(1); });
 		input.addEventListener('keydown', function(ev) { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); step(ev.key === 'ArrowUp' ? 1 : -1); } });
 		bDn.addEventListener('click', function() { step(-1); });
@@ -414,17 +414,17 @@ return view.extend({
 		var self = this, f = this.f, box = this.toEl;
 		box.innerHTML = '';
 		var chips = E('div', { 'class': 'c-vel-chips' });
-		f.red.forEach(function(n) { chips.appendChild(self.chip(IC.net, 'Red ' + n, function() { f.red = f.red.filter(function(x) { return x !== n; }); self.paintTo(); self.paintBar(); })); });
+		f.red.forEach(function(n) { chips.appendChild(self.chip(IC.net, _('Red %s').format(n), function() { f.red = f.red.filter(function(x) { return x !== n; }); self.paintTo(); self.paintBar(); })); });
 		f.mac.forEach(function(m) { chips.appendChild(self.chip(IC.dev, self.clientName(m), function() { f.mac = f.mac.filter(function(x) { return x !== m; }); self.paintTo(); self.paintBar(); }, m)); });
-		if (!f.red.length && !f.mac.length) chips.appendChild(E('span', { 'class': 'c-vel-none' }, [ 'Nadie todavía' ]));
-		var edit = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ 'Editar (' + (f.red.length + f.mac.length) + ')' ]);
+		if (!f.red.length && !f.mac.length) chips.appendChild(E('span', { 'class': 'c-vel-none' }, [ _('Nadie todavía') ]));
+		var edit = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ _('Editar (%s)').format(f.red.length + f.mac.length) ]);
 		edit.addEventListener('click', function(ev) { ev.stopPropagation(); self.openPicker(box); });
 		box.appendChild(chips);
 		box.appendChild(edit);
 	},
 
 	chip: function(icon, text, onRemove, title) {
-		var x = E('button', { 'type': 'button', 'class': 'c-vel-chip-x', 'aria-label': 'Quitar ' + text }, [ svg(IC.close) ]);
+		var x = E('button', { 'type': 'button', 'class': 'c-vel-chip-x', 'aria-label': _('Quitar %s').format(text) }, [ svg(IC.close) ]);
 		x.addEventListener('click', function(ev) { ev.stopPropagation(); onRemove(); });
 		return E('span', { 'class': 'c-vel-chip', 'title': title || '' }, [ svg(icon), E('span', {}, [ text ]), x ]);
 	},
@@ -452,7 +452,7 @@ return view.extend({
 			var o = other(kind, key);
 			return E('label', { 'class': 'c-vel-pick-item' + (on === false ? ' off' : '') }, [
 				b, svg(icon),
-				E('span', { 'class': 'c-vel-pick-t' }, [ E('span', {}, [ title ]), o ? E('em', {}, [ 'en «' + o.nombre + '»' ]) : '' ]),
+				E('span', { 'class': 'c-vel-pick-t' }, [ E('span', {}, [ title ]), o ? E('em', {}, [ _('en «%s»').format(o.nombre) ]) : '' ]),
 				E('span', { 'class': 'c-vel-pick-m' }, [ meta ])
 			]);
 		};
@@ -460,8 +460,8 @@ return view.extend({
 			list.innerHTML = '';
 			var nets = d.nets.filter(function(n) { return !q || (n.name + ' ' + n.dev + ' ' + n.ip).toLowerCase().indexOf(q) >= 0; });
 			if (nets.length) {
-				list.appendChild(E('div', { 'class': 'c-vel-pick-h' }, [ 'Redes' ]));
-				nets.forEach(function(n) { list.appendChild(item('red', n.name, IC.net, 'Red ' + n.name, n.ip || n.dev)); });
+				list.appendChild(E('div', { 'class': 'c-vel-pick-h' }, [ _('Redes') ]));
+				nets.forEach(function(n) { list.appendChild(item('red', n.name, IC.net, _('Red %s').format(n.name), n.ip || n.dev)); });
 			}
 			var macs = Object.keys(d.clients);
 			tmpMac.forEach(function(m) { if (macs.indexOf(m) < 0) macs.push(m); });
@@ -473,22 +473,22 @@ return view.extend({
 				return ((cb.on ? 1 : 0) - (ca.on ? 1 : 0)) || String(ca.name || a).localeCompare(String(cb.name || b));
 			});
 			if (macs.length) {
-				list.appendChild(E('div', { 'class': 'c-vel-pick-h' }, [ 'Dispositivos' ]));
+				list.appendChild(E('div', { 'class': 'c-vel-pick-h' }, [ _('Dispositivos') ]));
 				macs.forEach(function(m) {
 					var c = d.clients[m] || {};
 					list.appendChild(item('mac', m, IC.dev, c.name || m, (c.ip ? c.ip + ' · ' : '') + m, c.on));
 				});
 			}
-			if (!list.childNodes.length) list.appendChild(E('div', { 'class': 'c-vel-pick-empty' }, [ 'Nada coincide con la búsqueda.' ]));
+			if (!list.childNodes.length) list.appendChild(E('div', { 'class': 'c-vel-pick-empty' }, [ _('Nada coincide con la búsqueda.') ]));
 		};
 
 		var search = cui.searchBox(function(v) { q = v; paint(); });
-		var macIn = E('input', { 'type': 'text', 'class': 'c-vel-in', 'placeholder': 'Añadir por MAC: AA:BB:CC:DD:EE:FF', 'autocomplete': 'off', 'spellcheck': 'false' });
-		var macAdd = E('button', { 'type': 'button', 'class': 'btn cbi-button' }, [ 'Añadir' ]);
+		var macIn = E('input', { 'type': 'text', 'class': 'c-vel-in', 'placeholder': _('Añadir por MAC: AA:BB:CC:DD:EE:FF'), 'autocomplete': 'off', 'spellcheck': 'false' });
+		var macAdd = E('button', { 'type': 'button', 'class': 'btn cbi-button' }, [ _('Añadir') ]);
 		var macErr = E('div', { 'class': 'c-vel-err' });
 		var addMac = function() {
 			var m = normMac(macIn.value);
-			if (!m) { macErr.textContent = 'Escribe una MAC completa, por ejemplo AA:BB:CC:DD:EE:FF.'; return; }
+			if (!m) { macErr.textContent = _('Escribe una MAC completa, por ejemplo AA:BB:CC:DD:EE:FF.'); return; }
 			macErr.textContent = '';
 			if (tmpMac.indexOf(m) < 0) tmpMac.push(m);
 			macIn.value = '';
@@ -497,15 +497,15 @@ return view.extend({
 		macAdd.addEventListener('click', addMac);
 		macIn.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); addMac(); } });
 
-		var cancel = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ 'Cancelar' ]);
-		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action c-vel-pick-ok' }, [ 'Guardar' ]);
+		var cancel = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ _('Cancelar') ]);
+		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action c-vel-pick-ok' }, [ _('Guardar') ]);
 		cancel.addEventListener('click', function() { self.closePicker(); });
 		save.addEventListener('click', function() {
 			f.red = tmpRed; f.mac = tmpMac;
 			self.closePicker(); self.paintTo(); self.paintBar();
 		});
 
-		this.pickEl = E('div', { 'class': 'c-vel-pick', 'role': 'dialog', 'aria-label': 'Aplicar a' }, [
+		this.pickEl = E('div', { 'class': 'c-vel-pick', 'role': 'dialog', 'aria-label': _('Aplicar a') }, [
 			search, list,
 			E('div', { 'class': 'c-vel-pick-mac' }, [ macIn, macAdd ]), macErr,
 			E('div', { 'class': 'c-vel-pick-foot' }, [ cancel, save ])
@@ -534,13 +534,13 @@ return view.extend({
 			v.nombre = f.nameIn.value.trim();
 			v.bajada = f.down.kbps();
 			v.subida = f.up.kbps();
-			if (!v.nombre) errs.nombre = 'Ponle un nombre al perfil.';
-			else if (d.profiles.some(function(o) { return o.sid !== p.sid && o.nombre.toLowerCase() === v.nombre.toLowerCase(); })) errs.nombre = 'Ya hay un perfil con ese nombre.';
+			if (!v.nombre) errs.nombre = _('Ponle un nombre al perfil.');
+			else if (d.profiles.some(function(o) { return o.sid !== p.sid && o.nombre.toLowerCase() === v.nombre.toLowerCase(); })) errs.nombre = _('Ya hay un perfil con ese nombre.');
 			[ 'bajada', 'subida' ].forEach(function(k) {
 				var x = v[k];
-				if (isNaN(x)) errs[k] = 'Escribe un número.';
-				else if (x && x < MIN_KBPS) errs[k] = 'El límite tiene que ser como mínimo 0,002 Mbps (2 Kbps).';
-				else if (x > MAX_KBPS) errs[k] = 'El límite tiene que ser como máximo 1000 Mbps.';
+				if (isNaN(x)) errs[k] = _('Escribe un número.');
+				else if (x && x < MIN_KBPS) errs[k] = _('El límite tiene que ser como mínimo 0,002 Mbps (2 Kbps).');
+				else if (x > MAX_KBPS) errs[k] = _('El límite tiene que ser como máximo 1000 Mbps.');
 			});
 		}
 		if (submit) f.shown = true;
@@ -565,12 +565,12 @@ return view.extend({
 	paintBar: function() {
 		var self = this, f = this.f, bar = this.btnBar, dirty = this.dirty();
 		bar.innerHTML = '';
-		var main = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action c-vel-main' }, [ f.isNew ? 'Agregar' : 'Aplicar cambios' ]);
+		var main = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action c-vel-main' }, [ f.isNew ? _('Agregar') : _('Aplicar cambios') ]);
 		main.disabled = !f.isNew && !dirty;
 		main.addEventListener('click', function() { self.saveForm(main); });
 		bar.appendChild(main);
 		if (dirty) {
-			var c = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ 'Cancelar' ]);
+			var c = E('button', { 'type': 'button', 'class': 'c-vel-link' }, [ _('Cancelar') ]);
 			c.addEventListener('click', function() { self.showForm(f.isNew ? null : f.p); });
 			bar.appendChild(c);
 		}
@@ -597,7 +597,7 @@ return view.extend({
 
 		if (p.free) {
 			sid = FREE;
-			var vals0 = { id: '1', nombre: 'Ilimitado' };
+			var vals0 = { id: '1', nombre: _('Ilimitado') };
 			if (p.virtual) ops.push(function() { return callUciAdd('consola', 'velperfil', FREE, vals0); });
 		}
 		else {
@@ -635,7 +635,7 @@ return view.extend({
 			});
 		});
 
-		this.commit(ops, btn, f.isNew ? 'Perfil creado.' : 'Cambios aplicados.').then(function(ok) {
+		this.commit(ops, btn, f.isNew ? _('Perfil creado.') : _('Cambios aplicados.')).then(function(ok) {
 			if (ok) self.showList();
 		});
 	},
@@ -643,18 +643,18 @@ return view.extend({
 	removeSelected: function() {
 		var self = this, sids = Object.keys(this.sel).filter(function(s) { return s !== FREE; });
 		if (!sids.length) return;
-		var names = this.d.profiles.filter(function(p) { return sids.indexOf(p.sid) >= 0; }).map(function(p) { return '«' + p.nombre + '»'; });
-		ui.showModal('Eliminar perfiles', [
-			E('p', {}, [ (sids.length === 1 ? 'Se eliminará el perfil ' : 'Se eliminarán los perfiles ') + names.join(', ') + '. Sus redes y equipos quedarán sin límite (o con el perfil de su red).' ]),
+		var names = this.d.profiles.filter(function(p) { return sids.indexOf(p.sid) >= 0; }).map(function(p) { return _('«%s»').format(p.nombre); });
+		ui.showModal(_('Eliminar perfiles'), [
+			E('p', {}, [ _('%s. Sus redes y equipos quedarán sin límite (o con el perfil de su red).').format((sids.length === 1 ? (_('Se eliminará el perfil') + ' ') : (_('Se eliminarán los perfiles') + ' ')) + names.join(', ')) ]),
 			E('div', { 'class': 'right' }, [
-				E('button', { 'class': 'btn', 'click': ui.hideModal }, [ 'Cancelar' ]), ' ',
+				E('button', { 'class': 'btn', 'click': ui.hideModal }, [ _('Cancelar') ]), ' ',
 				E('button', { 'class': 'btn cbi-button-negative', 'click': function() {
 					ui.hideModal();
 					var ops = sids.map(function(s) { return function() { return callUciDelS('consola', s); }; });
-					self.commit(ops, null, sids.length === 1 ? 'Perfil eliminado.' : 'Perfiles eliminados.').then(function(ok) {
+					self.commit(ops, null, sids.length === 1 ? _('Perfil eliminado.') : _('Perfiles eliminados.')).then(function(ok) {
 						if (ok) { self.manage = false; self.sel = {}; self.showList(); }
 					});
-				} }, [ 'Eliminar' ])
+				} }, [ _('Eliminar') ])
 			])
 		]);
 	},
@@ -665,7 +665,7 @@ return view.extend({
 			? function() { return callUciSet('consola', 'velocidad', { activo: on ? '1' : '0' }); }
 			: function() { return callUciAdd('consola', 'velocidad', 'velocidad', { activo: on ? '1' : '0' }); } ];
 		sw.disabled = true;
-		this.commit(ops, null, on ? 'Límites de velocidad activados.' : 'Límites de velocidad desactivados: nadie queda limitado.').then(function(ok) {
+		this.commit(ops, null, on ? _('Límites de velocidad activados.') : _('Límites de velocidad desactivados: nadie queda limitado.')).then(function(ok) {
 			sw.disabled = false;
 			if (!ok) sw.checked = !on;
 			self.showList();
@@ -675,16 +675,16 @@ return view.extend({
 	/* ejecuta las operaciones en orden, guarda y aplica; devuelve true si todo fue bien */
 	commit: function(ops, btn, okMsg) {
 		var self = this, label = btn && btn.textContent;
-		if (btn) { btn.disabled = true; btn.textContent = 'Aplicando…'; }
+		if (btn) { btn.disabled = true; btn.textContent = _('Aplicando…'); }
 		var seq = ops.reduce(function(acc, fn) { return acc.then(fn); }, Promise.resolve());
 		return seq.then(function() { return callCommit('consola'); })
 			.then(function() { return callAplicar(); })
 			.then(function(res) {
-				if (!res || res.ok === false) throw new Error((res && res.error) || 'El router no pudo aplicar los límites.');
+				if (!res || res.ok === false) throw new Error(res && res.error ? _(res.error) : _('El router no pudo aplicar los límites.'));
 				return self.reload().then(function() { self.toast(okMsg, 'ok'); return true; });
 			})
 			.catch(function(e) {
-				self.toast('No se pudo guardar: ' + (e && e.message || e), 'err');
+				self.toast(_('No se pudo guardar: %s').format(e && e.message || e), 'err');
 				return self.reload().then(function() { return false; }, function() { return false; });
 			})
 			.finally(function() { if (btn) { btn.disabled = false; btn.textContent = label; } });

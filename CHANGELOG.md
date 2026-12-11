@@ -13,6 +13,18 @@ _Nada todavía._
 
 ---
 
+## 1.0.36 — 11 dic 2026 · En inglés
+
+**Resumen**: la consola también está en **inglés**.
+
+**In English**: Consola is now available in English. It follows LuCI's language; change it in **Settings → Appearance → Language**.
+
+- **Idioma**: el tema sale en español o en inglés según el idioma de LuCI. Se elige en **Ajustes → Apariencia → Idioma**. En español no cambia nada; en cualquier otro idioma, las páginas del tema se ven en inglés.
+- **Al instalar ya no se cambia el idioma**: con el idioma en automático manda el del navegador.
+- **Para colaborar**: las traducciones están en `po/en.po`.
+
+---
+
 ## 1.0.35 — 11 dic 2026 · WiFi y Radios
 
 **Resumen**: páginas nuevas de **WiFi** y de **Radios**; las redes del router ya no se quedan apagadas al guardar un cambio de WiFi; y varias mejoras de seguridad al conectarse a otras redes. Reúne las versiones de desarrollo 1.0.31 a 1.0.35. **Conviene actualizar** si tu router recibe Internet por WiFi.

@@ -14,12 +14,12 @@
 var DEFAULT_ACCENT = '#4797ff';
 
 var SWATCHES = [
-	[ '#4797ff', 'Azul' ],
-	[ '#22b8cf', 'Cian' ],
-	[ '#3cc46b', 'Verde' ],
-	[ '#a374ff', 'Violeta' ],
-	[ '#ff8a3d', 'Naranja' ],
-	[ '#f0508c', 'Rosa' ]
+	[ '#4797ff', _('Azul') ],
+	[ '#22b8cf', _('Cian') ],
+	[ '#3cc46b', _('Verde') ],
+	[ '#a374ff', _('Violeta') ],
+	[ '#ff8a3d', _('Naranja') ],
+	[ '#f0508c', _('Rosa') ]
 ];
 
 function previewAccent(hex) {
@@ -52,16 +52,16 @@ function appCard() {
 	var installed = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 	var body = E('div');
 	var guides = {
-		iphone: [ 'iPhone y iPad', [
-			[ 'Abre ', E('b', {}, [ location.origin ]), ' en ', E('b', {}, [ 'Safari' ]), '.' ],
-			[ 'Toca ', E('b', {}, [ 'Compartir' ]), ' (en algunas versiones está dentro del menú «…»).' ],
-			[ 'Elige ', E('b', {}, [ 'Añadir a pantalla de inicio' ]), ' o ', E('b', {}, [ 'Agregar a inicio' ]), '.' ],
-			[ 'Si aparece ', E('b', {}, [ 'Abrir como app web' ]), ', déjalo activado, y toca ', E('b', {}, [ 'Añadir' ]), '.' ]
+		iphone: [ _('iPhone y iPad'), [
+			[ _('Abre') + ' ', E('b', {}, [ location.origin ]), ' ' + _('en') + ' ', E('b', {}, [ 'Safari' ]), '.' ],
+			[ _('Toca') + ' ', E('b', {}, [ _('Compartir') ]), ' ' + _('(en algunas versiones está dentro del menú «…»).') ],
+			[ _('Elige') + ' ', E('b', {}, [ _('Añadir a pantalla de inicio') ]), ' ' + _('o') + ' ', E('b', {}, [ _('Agregar a inicio') ]), '.' ],
+			[ _('Si aparece') + ' ', E('b', {}, [ _('Abrir como app web') ]), _(', déjalo activado, y toca') + ' ', E('b', {}, [ _('Añadir') ]), '.' ]
 		], null ],
 		android: [ 'Android', [
-			[ 'Abre ', E('b', {}, [ location.origin ]), ' en ', E('b', {}, [ 'Chrome' ]), '.' ],
-			[ 'Abre el menú ', E('b', {}, [ '⋮' ]), ' y elige ', E('b', {}, [ 'Añadir a pantalla de inicio' ]), '.' ]
-		], location.protocol === 'https:' ? null : 'Con una dirección http, Android crea un acceso directo que se abre dentro de Chrome.' ]
+			[ _('Abre') + ' ', E('b', {}, [ location.origin ]), ' ' + _('en') + ' ', E('b', {}, [ 'Chrome' ]), '.' ],
+			[ _('Abre el menú') + ' ', E('b', {}, [ '⋮' ]), ' ' + _('y elige') + ' ', E('b', {}, [ _('Añadir a pantalla de inicio') ]), '.' ]
+		], location.protocol === 'https:' ? null : _('Con una dirección http, Android crea un acceso directo que se abre dentro de Chrome.') ]
 	};
 	var tabs = Object.keys(guides).map(function(k) {
 		var b = E('button', { 'type': 'button', 'class': 'c-seg-opt' }, [ guides[k][0] ]);
@@ -82,14 +82,14 @@ function appCard() {
 	show(/Android/i.test(navigator.userAgent) ? 'android' : 'iphone');
 
 	return E('div', { 'class': 'cbi-section' }, [
-		E('h3', {}, [ 'App en el móvil' ]),
+		E('h3', {}, [ _('App en el móvil') ]),
 		E('div', { 'class': 'c-appcard' }, [
 			E('img', { 'class': 'c-appcard-ico', 'src': L.env.media + '/img/icono-180.png', 'alt': '' }),
-			E('h4', {}, [ installed ? 'Ya estás usando la consola como app' : 'Pon la consola en la pantalla de inicio' ]),
+			E('h4', {}, [ installed ? _('Ya estás usando la consola como app') : _('Pon la consola en la pantalla de inicio') ]),
 			E('p', {}, [ installed
-				? 'Funciona mientras el móvil esté en una red desde la que se llega a este router.'
-				: 'Tendrá su propio icono y se abrirá a pantalla completa. No hay que instalar nada ni caduca, y funciona mientras el móvil esté en una red desde la que se llega a este router.' ]),
-			installed ? '' : E('div', { 'class': 'c-seg', 'role': 'group', 'aria-label': 'Tipo de móvil' }, tabs),
+				? _('Funciona mientras el móvil esté en una red desde la que se llega a este router.')
+				: _('Tendrá su propio icono y se abrirá a pantalla completa. No hay que instalar nada ni caduca, y funciona mientras el móvil esté en una red desde la que se llega a este router.') ]),
+			installed ? '' : E('div', { 'class': 'c-seg', 'role': 'group', 'aria-label': _('Tipo de móvil') }, tabs),
 			installed ? '' : body
 		])
 	]);
@@ -106,45 +106,54 @@ return view.extend({
 	render: function() {
 		var m, s, o;
 
-		m = new form.Map('luci', 'Apariencia',
-			'Ajusta el aspecto de la consola. El modo y el color se previsualizan al momento; «Guardar y aplicar» los guarda para todas las páginas.');
+		m = new form.Map('luci', _('Apariencia'),
+			_('Ajusta el aspecto de la consola. El modo y el color se previsualizan al momento; «Guardar y aplicar» los guarda para todas las páginas.'));
 
 		/* ------------------------------------------------ tema activo */
-		s = m.section(form.NamedSection, 'main', 'core', 'Tema de la interfaz');
+		s = m.section(form.NamedSection, 'main', 'core', _('Tema de la interfaz'));
 		s.anonymous = true;
 
-		o = s.option(form.ListValue, 'mediaurlbase', 'Tema',
-			'Cambia el aspecto de toda la interfaz web. Si eliges otro tema, esta página pasará a verse con él; podrás volver desde Sistema → Sistema → Idioma y estilo.');
+		o = s.option(form.ListValue, 'mediaurlbase', _('Tema'),
+			_('Cambia el aspecto de toda la interfaz web. Si eliges otro tema, esta página pasará a verse con él; podrás volver desde Sistema → Sistema → Idioma y estilo.'));
 		var themes = uci.get('luci', 'themes') || {};
 		Object.keys(themes).filter(function(k) { return k.charAt(0) !== '.'; }).sort(function(a, b) {
 			return a === 'Consola' ? -1 : b === 'Consola' ? 1 : a.localeCompare(b);
 		}).forEach(function(k) {
-			o.value(themes[k], k === 'Consola' ? 'Consola (este tema)' : k);
+			o.value(themes[k], k === 'Consola' ? _('Consola (este tema)') : k);
 		});
 		o.rmempty = false;
 
+		/* idioma: el mismo ajuste que Sistema → Sistema → Idioma y estilo */
+		o = s.option(form.ListValue, 'lang', _('Idioma'),
+			_('La consola está en español y en inglés. Los textos propios de LuCI necesitan además su paquete de idioma (luci-i18n).'));
+		var langs = Object.assign({}, uci.get('luci', 'languages'), { es: 'Español', en: 'English' });
+		o.value('auto', _('Automático (según el navegador)'));
+		Object.keys(langs).filter(function(k) { return k.charAt(0) !== '.'; }).forEach(function(k) { o.value(k, langs[k]); });
+		o.default = 'auto';
+		o.rmempty = false;
+
 		/* ------------------------------------------------ modo */
-		s = m.section(form.NamedSection, 'consola', 'internal', 'Modo');
+		s = m.section(form.NamedSection, 'consola', 'internal', _('Modo'));
 		s.anonymous = true;
 
-		o = s.option(form.ListValue, 'mode', 'Modo de color',
-			'«Automático» sigue la preferencia clara u oscura del sistema operativo de cada equipo desde el que entres.');
-		o.value('dark', 'Oscuro');
-		o.value('light', 'Claro');
-		o.value('auto', 'Automático (según el sistema)');
+		o = s.option(form.ListValue, 'mode', _('Modo de color'),
+			_('«Automático» sigue la preferencia clara u oscura del sistema operativo de cada equipo desde el que entres.'));
+		o.value('dark', _('Oscuro'));
+		o.value('light', _('Claro'));
+		o.value('auto', _('Automático (según el sistema)'));
 		o.default = 'dark';
 		o.onchange = function(ev, section_id, value) { previewMode(value); };
 
 		/* ------------------------------------------------ color */
-		s = m.section(form.NamedSection, 'consola', 'internal', 'Color de acento',
-			'Se usa en enlaces, elementos activos, selecciones y botones principales.');
+		s = m.section(form.NamedSection, 'consola', 'internal', _('Color de acento'),
+			_('Se usa en enlaces, elementos activos, selecciones y botones principales.'));
 		s.anonymous = true;
 
-		o = s.option(form.Value, 'accent', 'Acento');
+		o = s.option(form.Value, 'accent', _('Acento'));
 		o.default = DEFAULT_ACCENT;
 		o.placeholder = DEFAULT_ACCENT;
 		o.validate = function(id, v) {
-			return (!v || /^#[0-9a-fA-F]{6}$/.test(v)) ? true : 'Indica un color con el formato #RRGGBB';
+			return (!v || /^#[0-9a-fA-F]{6}$/.test(v)) ? true : _('Indica un color con el formato #RRGGBB');
 		};
 		o.renderWidget = function(section_id, option_index, cfgvalue) {
 			var el = form.Value.prototype.renderWidget.apply(this, arguments);
@@ -165,7 +174,7 @@ return view.extend({
 				mark();
 				input.dispatchEvent(new Event('blur'));      /* avisa al formulario del cambio */
 			};
-			var row = E('div', { 'class': 'c-swatches', 'role': 'radiogroup', 'aria-label': 'Colores predefinidos' }, SWATCHES.map(function(sw) {
+			var row = E('div', { 'class': 'c-swatches', 'role': 'radiogroup', 'aria-label': _('Colores predefinidos') }, SWATCHES.map(function(sw) {
 				var b = E('button', {
 					'type': 'button', 'class': 'c-swatch', 'data-color': sw[0],
 					'title': sw[1], 'aria-label': sw[1], 'style': 'background:' + sw[0]
@@ -176,39 +185,39 @@ return view.extend({
 			input.addEventListener('input', function() { previewAccent(input.value); mark(); });
 			input.addEventListener('change', function() { input.dispatchEvent(new Event('blur')); });
 
-			var reset = E('button', { 'type': 'button', 'class': 'btn cbi-button c-swatch-reset' }, [ 'Restablecer' ]);
+			var reset = E('button', { 'type': 'button', 'class': 'btn cbi-button c-swatch-reset' }, [ _('Restablecer') ]);
 			reset.addEventListener('click', function() { pick(DEFAULT_ACCENT); });
 
 			mark();
-			return E('div', { 'class': 'c-accent-pick' }, [ row, E('div', { 'class': 'c-accent-custom' }, [ el, E('span', { 'class': 'c-muted' }, [ 'Personalizado' ]), reset ]) ]);
+			return E('div', { 'class': 'c-accent-pick' }, [ row, E('div', { 'class': 'c-accent-custom' }, [ el, E('span', { 'class': 'c-muted' }, [ _('Personalizado') ]), reset ]) ]);
 		};
 
 		/* ------------------------------------------------ disposición */
-		s = m.section(form.NamedSection, 'consola', 'internal', 'Disposición');
+		s = m.section(form.NamedSection, 'consola', 'internal', _('Disposición'));
 		s.anonymous = true;
 
-		o = s.option(form.ListValue, 'density', 'Densidad',
-			'«Compacta» reduce el espacio vertical de tablas, listas y formularios para ver más filas a la vez.');
+		o = s.option(form.ListValue, 'density', _('Densidad'),
+			_('«Compacta» reduce el espacio vertical de tablas, listas y formularios para ver más filas a la vez.'));
 		o.value('normal', 'Normal');
-		o.value('compact', 'Compacta');
+		o.value('compact', _('Compacta'));
 		o.default = 'normal';
 
-		o = s.option(form.ListValue, 'motion', 'Animaciones',
-			'«Reducidas» quita las transiciones del menú, los paneles y los botones.');
-		o.value('auto', 'Normales');
-		o.value('reduced', 'Reducidas');
+		o = s.option(form.ListValue, 'motion', _('Animaciones'),
+			_('«Reducidas» quita las transiciones del menú, los paneles y los botones.'));
+		o.value('auto', _('Normales'));
+		o.value('reduced', _('Reducidas'));
 		o.default = 'auto';
 
 		/* ------------------------------------------------ datos en vivo */
-		s = m.section(form.NamedSection, 'consola', 'internal', 'Datos en vivo');
+		s = m.section(form.NamedSection, 'consola', 'internal', _('Datos en vivo'));
 		s.anonymous = true;
 
-		o = s.option(form.ListValue, 'refresh', 'Actualizar cada',
-			'Cada cuánto piden datos al router las vistas Dispositivos, Clientes y Puertos mientras están abiertas. Un intervalo mayor descarga al router.');
-		o.value('3', '3 segundos');
-		o.value('5', '5 segundos');
-		o.value('10', '10 segundos');
-		o.value('30', '30 segundos');
+		o = s.option(form.ListValue, 'refresh', _('Actualizar cada'),
+			_('Cada cuánto piden datos al router las vistas Dispositivos, Clientes y Puertos mientras están abiertas. Un intervalo mayor descarga al router.'));
+		o.value('3', _('3 segundos'));
+		o.value('5', _('5 segundos'));
+		o.value('10', _('10 segundos'));
+		o.value('30', _('30 segundos'));
 		o.default = '5';
 
 		return m.render().then(function(node) {

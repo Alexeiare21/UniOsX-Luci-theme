@@ -30,16 +30,16 @@ function short(name) {
 }
 
 function speedTxt(p) {
-	if (!p.up) return 'Sin enlace';
-	if (!(p.speed > 0)) return 'Conectado';
+	if (!p.up) return _('Sin enlace');
+	if (!(p.speed > 0)) return _('Conectado');
 	return p.speed >= 1000 ? (p.speed / 1000) + ' Gbps' : p.speed + ' Mbps';
 }
 
 /* [texto, clase] de la etiqueta de estado */
 function pillOf(p) {
-	if (!p.up) return [ 'Sin enlace', '' ];
+	if (!p.up) return [ _('Sin enlace'), '' ];
 	var half = p.duplex === 'half';
-	return [ speedTxt(p) + (half ? ' (semidúplex)' : ''), half || (p.speed > 0 && p.speed < 1000) ? 'warn' : 'ok' ];
+	return [ speedTxt(p) + (half ? (' ' + _('(semidúplex)')) : ''), half || (p.speed > 0 && p.speed < 1000) ? 'warn' : 'ok' ];
 }
 
 function speedCls(p) {
@@ -150,7 +150,7 @@ return view.extend({
 					downs: l.down_count, ups: l.up_count,
 					mac: d.mac, bridge: bridge, parent: d.parent,
 					native: native, tagged: tagged, addr: firstNet ? nets.addr[firstNet] : null,
-					profile: n === 'wan' ? 'Internet' : (tagged.length ? 'Troncal' : 'Acceso'),
+					profile: n === 'wan' ? 'Internet' : (tagged.length ? _('Troncal') : _('Acceso')),
 					st: st,
 					rx: st.rx_bytes, tx: st.tx_bytes,
 					rxNow: self.rate(n + ':rx', st.rx_bytes, t),
@@ -168,20 +168,20 @@ return view.extend({
 		var h = p.hosts || [];
 		if (!h.length) return E('span', { 'class': 'c-muted' }, [ '–' ]);
 		var who = function(x) { return x.name || x.ip || x.mac; };
-		if (h[0].gw) return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ E('span', { 'class': 'c-tag c-tag-up' }, [ 'Red superior' ]), ' ' + h.length + ' equipo' + (h.length === 1 ? '' : 's') ]);
+		if (h[0].gw) return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ E('span', { 'class': 'c-tag c-tag-up' }, [ _('Red superior') ]), ' ' + _('%s equipo%s').format(h.length, h.length === 1 ? '' : 's') ]);
 		if (h.length === 1) return E('span', { 'class': 'c-hosts', 'title': h[0].mac }, [ who(h[0]) ]);
-		return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ h.length + ' equipos' ]);
+		return E('span', { 'class': 'c-hosts', 'title': h.map(who).join(', ') }, [ _('%s equipos').format(h.length) ]);
 	},
 
 	vlanTxt: function(v) {
 		if (!v) return '–';
-		return (v.vid != null ? 'VLAN ' + v.vid : 'Sin VLAN') + (v.net ? ' · ' + v.net : '');
+		return (v.vid != null ? 'VLAN ' + v.vid : _('Sin VLAN')) + (v.net ? ' · ' + v.net : '');
 	},
 
 	tags: function(list) {
 		if (!list.length) return E('span', { 'class': 'c-muted' }, [ '–' ]);
 		return E('span', { 'class': 'c-tags' }, list.map(function(v) {
-			return E('span', { 'class': 'c-tag', 'title': v.net ? 'Red ' + v.net : '' }, [ String(v.vid) + (v.net ? ' · ' + v.net : '') ]);
+			return E('span', { 'class': 'c-tag', 'title': v.net ? _('Red %s').format(v.net) : '' }, [ String(v.vid) + (v.net ? ' · ' + v.net : '') ]);
 		}));
 	},
 
@@ -214,14 +214,14 @@ return view.extend({
 		this.frontEl.innerHTML = '';
 		[ group('Internet', wan), group('LAN', lans),
 		  E('div', { 'class': 'c-front-stats' }, [
-			E('div', { 'class': 'c-stat' }, [ E('strong', {}, [ count.up + ' / ' + count.all ]), E('span', {}, [ 'Puertos con enlace' ]) ]),
-			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-down' }, [ haveRate ? cui.fmtRate(rxAll) : '–' ]), E('span', {}, [ '↓ Recibido ahora' ]) ]),
-			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-up' }, [ haveRate ? cui.fmtRate(txAll) : '–' ]), E('span', {}, [ '↑ Enviado ahora' ]) ])
+			E('div', { 'class': 'c-stat' }, [ E('strong', {}, [ count.up + ' / ' + count.all ]), E('span', {}, [ _('Puertos con enlace') ]) ]),
+			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-down' }, [ haveRate ? cui.fmtRate(rxAll) : '–' ]), E('span', {}, [ _('↓ Recibido ahora') ]) ]),
+			E('div', { 'class': 'c-stat' }, [ E('strong', { 'class': 'c-up' }, [ haveRate ? cui.fmtRate(txAll) : '–' ]), E('span', {}, [ _('↑ Enviado ahora') ]) ])
 		  ]),
 		  E('div', { 'class': 'c-legend' }, [
 			E('span', {}, [ E('i', { 'class': 'g1' }), '1 GbE' ]),
 			E('span', {}, [ E('i', { 'class': 'slow' }), '10/100 Mbps' ]),
-			E('span', {}, [ E('i'), 'Sin enlace' ])
+			E('span', {}, [ E('i'), _('Sin enlace') ])
 		  ])
 		].forEach(function(n) { if (n) self.frontEl.appendChild(n); });
 
@@ -232,7 +232,7 @@ return view.extend({
 		cui.fillTiles(this.bodyEl, ports.length ? [
 			tiles(ports.filter(function(p) { return p.up; })),
 			tiles(ports.filter(function(p) { return !p.up; }))
-		] : [ E('p', { 'class': 'c-tiles-empty' }, [ this.ports.length ? 'Ningún puerto coincide con el filtro.' : 'No se encontraron puertos físicos.' ]) ]);
+		] : [ E('p', { 'class': 'c-tiles-empty' }, [ this.ports.length ? _('Ningún puerto coincide con el filtro.') : _('No se encontraron puertos físicos.') ]) ]);
 
 		this.paintPanel();
 	},
@@ -246,15 +246,15 @@ return view.extend({
 				p.hosts.length ? this.hostsTxt(p) : null,
 				p.profile,
 				p.native && p.native.vid != null ? 'VLAN ' + p.native.vid + (net ? ' (' + net + ')' : '') : net,
-				p.tagged.length ? E('span', {}, [ 'Etiquetadas: ', this.tags(p.tagged) ]) : null
+				p.tagged.length ? E('span', {}, [ _('Etiquetadas:') + ' ', this.tags(p.tagged) ]) : null
 			] : [ p.profile, p.native && p.native.vid != null ? 'VLAN ' + p.native.vid : net ],
 			met: p.up ? [
-				[ '↓ Ahora', E('span', { 'class': 'c-down' }, [ cui.fmtRate(p.rxNow) ]), true ],
-				[ '↑ Ahora', E('span', { 'class': 'c-up' }, [ cui.fmtRate(p.txNow) ]), true ],
-				[ 'Recibido', cui.fmtBytes(p.rx) ],
-				[ 'Enviado', cui.fmtBytes(p.tx) ],
-				[ 'Errores', E('span', { 'class': p.errors ? 'c-state-off' : '' }, [ String(p.errors) ]) ],
-				[ 'Caídas', p.downs != null ? String(p.downs) : null ]
+				[ _('↓ Ahora'), E('span', { 'class': 'c-down' }, [ cui.fmtRate(p.rxNow) ]), true ],
+				[ _('↑ Ahora'), E('span', { 'class': 'c-up' }, [ cui.fmtRate(p.txNow) ]), true ],
+				[ _('Recibido'), cui.fmtBytes(p.rx) ],
+				[ _('Enviado'), cui.fmtBytes(p.tx) ],
+				[ _('Errores'), E('span', { 'class': p.errors ? 'c-state-off' : '' }, [ String(p.errors) ]) ],
+				[ _('Caídas'), p.downs != null ? String(p.downs) : null ]
 			] : [],
 			onClick: function() { self.select(p.name); }
 		});
@@ -267,7 +267,7 @@ return view.extend({
 		var el = E('div', {
 			'class': 'c-fport' + speedCls(p) + (this.selected === p.name ? ' selected' : ''),
 			'role': 'button', 'tabindex': '0',
-			'title': p.label + ' · ' + speedTxt(p) + (p.hosts && p.hosts.length ? ' · ' + p.hosts.length + ' equipo' + (p.hosts.length === 1 ? '' : 's') : '')
+			'title': p.label + ' · ' + speedTxt(p) + (p.hosts && p.hosts.length ? (' ' + _('· %s equipo%s').format(p.hosts.length, p.hosts.length === 1 ? '' : 's')) : '')
 		}, [
 			box,
 			E('span', { 'class': 'c-fport-n' }, [ short(p.name) ]),
@@ -288,47 +288,47 @@ return view.extend({
 		for (var i = 0; i < this.ports.length; i++) if (this.ports[i].name === this.selected) p = this.ports[i];
 		if (!p) return cui.fillPanel(this.panelEl, null);
 		var st = p.st;
-		var sub = p.up ? speedTxt(p) + (p.duplex && p.duplex !== 'unknown' ? ' · ' + (p.duplex === 'full' ? 'dúplex completo' : 'semidúplex') : '') : 'Sin enlace';
+		var sub = p.up ? speedTxt(p) + (p.duplex && p.duplex !== 'unknown' ? ' · ' + (p.duplex === 'full' ? _('dúplex completo') : _('semidúplex')) : '') : _('Sin enlace');
 
-		var profileNote = p.profile === 'Troncal'
-			? 'Lleva varias VLAN etiquetadas: úsalo hacia un switch o punto de acceso que las entienda.'
+		var profileNote = p.profile === _('Troncal')
+			? _('Lleva varias VLAN etiquetadas: úsalo hacia un switch o punto de acceso que las entienda.')
 			: p.profile === 'Internet'
-				? (p.up ? 'Puerto de Internet del router.' : 'Sin cable: este router no usa el puerto WAN para salir a Internet.')
-				: 'Puerto de acceso: el equipo conectado queda en la red nativa sin necesidad de etiquetar.';
+				? (p.up ? _('Puerto de Internet del router.') : _('Sin cable: este router no usa el puerto WAN para salir a Internet.'))
+				: _('Puerto de acceso: el equipo conectado queda en la red nativa sin necesidad de etiquetar.');
 
 		cui.fillPanel(this.panelEl, [
 			cui.panelHead('port', p.label, sub, function() { self.select(null); }),
-			s('Enlace', [
-				k('Estado', p.up ? 'Conectado' : 'Desconectado'),
-				k('Velocidad', p.up && p.speed > 0 ? speedTxt(p) : null),
-				k('Dúplex', p.up && p.duplex && p.duplex !== 'unknown' ? (p.duplex === 'full' ? 'Completo' : 'Semidúplex') : null),
-				k('Conexiones / caídas', p.ups != null ? p.ups + ' / ' + (p.downs || 0) : null),
-				k('Dispositivo', p.name + (p.parent ? ' (vía ' + p.parent + ')' : '')),
-				k('Puente', p.bridge),
-				k('Dirección MAC', p.mac ? String(p.mac).toUpperCase() : null)
+			s(_('Enlace'), [
+				k(_('Estado'), p.up ? _('Conectado') : _('Desconectado')),
+				k(_('Velocidad'), p.up && p.speed > 0 ? speedTxt(p) : null),
+				k(_('Dúplex'), p.up && p.duplex && p.duplex !== 'unknown' ? (p.duplex === 'full' ? _('Completo') : _('Semidúplex')) : null),
+				k(_('Conexiones / caídas'), p.ups != null ? p.ups + ' / ' + (p.downs || 0) : null),
+				k(_('Dispositivo'), p.name + (p.parent ? (' ' + _('(vía %s)').format(p.parent)) : '')),
+				k(_('Puente'), p.bridge),
+				k(_('Dirección MAC'), p.mac ? String(p.mac).toUpperCase() : null)
 			]),
-			p.hosts.length ? s('Equipos detrás de este puerto (' + p.hosts.length + ')', p.hosts.slice(0, 40).map(function(h) {
-				return k(h.name || h.mac, (h.gw ? 'Puerta de enlace · ' : '') + (h.ip || (h.name ? h.mac : 'Sin IP conocida')));
+			p.hosts.length ? s(_('Equipos detrás de este puerto (%s)').format(p.hosts.length), p.hosts.slice(0, 40).map(function(h) {
+				return k(h.name || h.mac, (h.gw ? (_('Puerta de enlace ·') + ' ') : '') + (h.ip || (h.name ? h.mac : _('Sin IP conocida'))));
 			}).concat([ E('p', { 'class': 'c-muted c-note' }, [ p.hosts[0].gw
-				? 'Por este puerto se llega a la puerta de enlace: es la conexión con la red superior, así que aquí aparecen también sus switches y puntos de acceso.'
-				: 'Equipos que el router ha visto enviar tráfico por este puerto. Uno que lleve tiempo callado puede no aparecer.' ]) ])) : null,
-			s('Perfil y VLAN', [
-				k('Perfil', p.profile),
-				k('Red nativa', this.vlanTxt(p.native)),
-				k('Dirección del router', p.addr),
-				k('VLAN etiquetadas', p.tagged.length ? p.tagged.map(function(v) { return v.vid + (v.net ? ' (' + v.net + ')' : ''); }).join(', ') : 'Ninguna'),
+				? _('Por este puerto se llega a la puerta de enlace: es la conexión con la red superior, así que aquí aparecen también sus switches y puntos de acceso.')
+				: _('Equipos que el router ha visto enviar tráfico por este puerto. Uno que lleve tiempo callado puede no aparecer.') ]) ])) : null,
+			s(_('Perfil y VLAN'), [
+				k(_('Perfil'), p.profile),
+				k(_('Red nativa'), this.vlanTxt(p.native)),
+				k(_('Dirección del router'), p.addr),
+				k(_('VLAN etiquetadas'), p.tagged.length ? p.tagged.map(function(v) { return v.vid + (v.net ? ' (' + v.net + ')' : ''); }).join(', ') : _('Ninguna')),
 				E('p', { 'class': 'c-muted c-note' }, [ profileNote ])
 			]),
-			s('Tráfico', [
-				k('↓ Recibido ahora', cui.fmtRate(p.rxNow)),
-				k('↑ Enviado ahora', cui.fmtRate(p.txNow)),
-				k('Recibido desde el arranque', cui.fmtBytes(p.rx) + ' · ' + (st.rx_packets || 0).toLocaleString() + ' paq.'),
-				k('Enviado desde el arranque', cui.fmtBytes(p.tx) + ' · ' + (st.tx_packets || 0).toLocaleString() + ' paq.'),
-				k('Errores (rx / tx)', (st.rx_errors || 0) + ' / ' + (st.tx_errors || 0)),
-				k('Descartados (rx / tx)', (st.rx_dropped || 0) + ' / ' + (st.tx_dropped || 0))
+			s(_('Tráfico'), [
+				k(_('↓ Recibido ahora'), cui.fmtRate(p.rxNow)),
+				k(_('↑ Enviado ahora'), cui.fmtRate(p.txNow)),
+				k(_('Recibido desde el arranque'), _('%s · %s paq.').format(cui.fmtBytes(p.rx), (st.rx_packets || 0).toLocaleString())),
+				k(_('Enviado desde el arranque'), _('%s · %s paq.').format(cui.fmtBytes(p.tx), (st.tx_packets || 0).toLocaleString())),
+				k(_('Errores (rx / tx)'), (st.rx_errors || 0) + ' / ' + (st.tx_errors || 0)),
+				k(_('Descartados (rx / tx)'), (st.rx_dropped || 0) + ' / ' + (st.tx_dropped || 0))
 			]),
 			s('', [
-				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ 'Configurar puentes y VLAN en Redes → Interfaces → Dispositivos' ])
+				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ _('Configurar puentes y VLAN en Redes → Interfaces → Dispositivos') ])
 			])
 		]);
 	},
@@ -337,19 +337,19 @@ return view.extend({
 		var self = this;
 
 		this.segEl = E('div', { 'class': 'c-seg' });
-		[ [ 'all', 'Todos' ], [ 'up', 'Con enlace' ], [ 'down', 'Sin enlace' ] ].forEach(function(f) {
+		[ [ 'all', _('Todos') ], [ 'up', _('Con enlace') ], [ 'down', _('Sin enlace') ] ].forEach(function(f) {
 			var a = E('a', { 'class': 'c-seg-opt', 'href': '#', 'data-f': f[0] }, [ f[1], E('span', { 'class': 'c-count' }, [ '' ]) ]);
 			a.addEventListener('click', function(ev) { ev.preventDefault(); self.filter = f[0]; self.paint(); });
 			self.segEl.appendChild(a);
 		});
 
-		this.frontEl = E('div', { 'class': 'c-front' }, [ E('span', { 'class': 'spinning' }, [ 'Cargando puertos…' ]) ]);
+		this.frontEl = E('div', { 'class': 'c-front' }, [ E('span', { 'class': 'spinning' }, [ _('Cargando puertos…') ]) ]);
 		this.bodyEl = E('div', { 'class': 'c-tilebox' });
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 
 		var root = E('div', { 'class': 'c-ports-view' }, [
 			this.frontEl,
-			E('div', { 'class': 'c-toolbar' }, [ this.segEl, E('span', { 'class': 'c-toolbar-spacer' }), E('span', { 'class': 'c-toolbar-note' }, [ 'Recibido/enviado desde el punto de vista del router' ]) ]),
+			E('div', { 'class': 'c-toolbar' }, [ this.segEl, E('span', { 'class': 'c-toolbar-spacer' }), E('span', { 'class': 'c-toolbar-note' }, [ _('Recibido/enviado desde el punto de vista del router') ]) ]),
 			this.bodyEl,
 			this.panelEl
 		]);

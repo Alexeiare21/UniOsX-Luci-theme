@@ -45,44 +45,44 @@ var ICONS = {
 
 /* Riel de iconos: parte superior (monitorización) */
 var RAIL_TOP = [
-	{ id: 'panel',        title: 'Panel',        icon: 'panel',   tabs: [ [ 'Panel', 'consola-dashboard' ] ] },
-	{ id: 'topologia',    title: 'Topología',    icon: 'topo',    tabs: [ [ 'Topología', 'consola-topology' ] ] },
-	{ id: 'dispositivos', title: 'Dispositivos', icon: 'devices', tabs: [ [ 'Dispositivos', 'consola-devices' ], [ 'Estado del router', 'status/overview' ] ] },
-	{ id: 'clientes',     title: 'Clientes',     icon: 'clients', tabs: [ [ 'Clientes', 'consola-clients' ] ] },
-	{ id: 'puertos',      title: 'Puertos',      icon: 'ports',   tabs: [ [ 'Puertos', 'consola-ports' ], [ 'Switch', 'network/switch' ] ] },
+	{ id: 'panel',        title: _('Panel'),        icon: 'panel',   tabs: [ [ _('Panel'), 'consola-dashboard' ] ] },
+	{ id: 'topologia',    title: _('Topología'),    icon: 'topo',    tabs: [ [ _('Topología'), 'consola-topology' ] ] },
+	{ id: 'dispositivos', title: _('Dispositivos'), icon: 'devices', tabs: [ [ _('Dispositivos'), 'consola-devices' ], [ _('Estado del router'), 'status/overview' ] ] },
+	{ id: 'clientes',     title: _('Clientes'),     icon: 'clients', tabs: [ [ _('Clientes'), 'consola-clients' ] ] },
+	{ id: 'puertos',      title: _('Puertos'),      icon: 'ports',   tabs: [ [ _('Puertos'), 'consola-ports' ], [ 'Switch', 'network/switch' ] ] },
 	/* covers: páginas de LuCI que esta entrada sustituye y que no deben aparecer en «Otros» */
 	{ id: 'radios',       title: 'Radios',       icon: 'radios',  tabs: [ [ 'Radios', 'consola-radios' ] ], covers: [ 'status/channel_analysis' ] },
-	{ id: 'trafico',      title: 'Tráfico',      icon: 'traffic', tabs: [ [ 'Ancho de banda', 'status/realtime/bandwidth' ], [ 'Señal WiFi', 'status/realtime/wireless' ], [ 'Conexiones', 'status/realtime/connections' ], [ 'Carga', 'status/realtime/load' ], [ 'Cortafuegos', 'status/nftables' ], [ 'Cortafuegos (iptables)', 'status/iptables' ] ] }
+	{ id: 'trafico',      title: _('Tráfico'),      icon: 'traffic', tabs: [ [ _('Ancho de banda'), 'status/realtime/bandwidth' ], [ _('Señal WiFi'), 'status/realtime/wireless' ], [ _('Conexiones'), 'status/realtime/connections' ], [ _('Carga'), 'status/realtime/load' ], [ _('Cortafuegos'), 'status/nftables' ], [ _('Cortafuegos (iptables)'), 'status/iptables' ] ] }
 ];
 
 /* Riel de iconos: parte inferior */
 var RAIL_BOTTOM = [
-	{ id: 'ajustes',  title: 'Ajustes',  icon: 'settings', settings: true },
-	{ id: 'registro', title: 'Registro', icon: 'log', tabs: [ [ 'Sistema', 'status/logs/syslog' ], [ 'Kernel', 'status/logs/dmesg' ], [ 'Procesos', 'status/processes' ] ] }
+	{ id: 'ajustes',  title: _('Ajustes'),  icon: 'settings', settings: true },
+	{ id: 'registro', title: _('Registro'), icon: 'log', tabs: [ [ _('Sistema'), 'status/logs/syslog' ], [ 'Kernel', 'status/logs/dmesg' ], [ _('Procesos'), 'status/processes' ] ] }
 ];
 
 /* Menú secundario de Ajustes */
 var SETTINGS = [
-	{ group: 'Red', items: [
+	{ group: _('Red'), items: [
 		{ id: 'internet', title: 'Internet', icon: 'internet', tabs: [ [ 'Internet', 'network/internet' ] ] },
-		{ id: 'wifi',  title: 'WiFi',  icon: 'wifi',  tabs: [ [ 'WiFi', 'network/consola-wifi' ], [ 'Avanzado', 'network/wireless' ] ] },
-		{ id: 'redes', title: 'Redes', icon: 'globe', tabs: [ [ 'Interfaces', 'network/network' ], [ 'DHCP', 'network/dhcp' ], [ 'DNS', 'network/dns' ], [ 'Switch', 'network/switch' ] ] }
+		{ id: 'wifi',  title: 'WiFi',  icon: 'wifi',  tabs: [ [ 'WiFi', 'network/consola-wifi' ], [ _('Avanzado'), 'network/wireless' ] ] },
+		{ id: 'redes', title: _('Redes'), icon: 'globe', tabs: [ [ 'Interfaces', 'network/network' ], [ 'DHCP', 'network/dhcp' ], [ 'DNS', 'network/dns' ], [ 'Switch', 'network/switch' ] ] }
 	] },
-	{ group: 'Seguridad y rutas', items: [
-		{ id: 'vpn',       title: 'VPN',          icon: 'lock',   node: 'vpn', tabs: [ [ 'Estado WireGuard', 'status/wireguard' ] ] },
-		{ id: 'seguridad', title: 'Seguridad',    icon: 'shield', tabs: [ [ 'Zonas', 'network/firewall/consola' ], [ 'Zonas (avanzado)', 'network/firewall/zones' ], [ 'Reenvío de puertos', 'network/firewall/forwards' ], [ 'Reglas de tráfico', 'network/firewall/rules' ], [ 'NAT', 'network/firewall/snats' ], [ 'Conjuntos IP', 'network/firewall/ipsets' ], [ 'Reglas personalizadas', 'network/firewall/custom' ] ] },
-		{ id: 'rutas',     title: 'Enrutamiento', icon: 'route',  tabs: [ [ 'Rutas estáticas', 'network/routes' ], [ 'Rutas por directiva', 'services/pbr' ], [ 'Tabla de rutas', 'status/routes' ], [ 'Diagnóstico', 'network/diagnostics' ] ] },
-		{ id: 'perfiles',  title: 'Perfiles',     icon: 'profiles', tabs: [ [ 'Límite de velocidad', 'network/consola-velocidad' ] ] }
+	{ group: _('Seguridad y rutas'), items: [
+		{ id: 'vpn',       title: 'VPN',          icon: 'lock',   node: 'vpn', tabs: [ [ _('Estado WireGuard'), 'status/wireguard' ] ] },
+		{ id: 'seguridad', title: _('Seguridad'),    icon: 'shield', tabs: [ [ _('Zonas'), 'network/firewall/consola' ], [ _('Zonas (avanzado)'), 'network/firewall/zones' ], [ _('Reenvío de puertos'), 'network/firewall/forwards' ], [ _('Reglas de tráfico'), 'network/firewall/rules' ], [ 'NAT', 'network/firewall/snats' ], [ _('Conjuntos IP'), 'network/firewall/ipsets' ], [ _('Reglas personalizadas'), 'network/firewall/custom' ] ] },
+		{ id: 'rutas',     title: _('Enrutamiento'), icon: 'route',  tabs: [ [ _('Rutas estáticas'), 'network/routes' ], [ _('Rutas por directiva'), 'services/pbr' ], [ _('Tabla de rutas'), 'status/routes' ], [ _('Diagnóstico'), 'network/diagnostics' ] ] },
+		{ id: 'perfiles',  title: _('Perfiles'),     icon: 'profiles', tabs: [ [ _('Límite de velocidad'), 'network/consola-velocidad' ] ] }
 	] },
-	{ group: 'Servicios', expand: 'services', items: [] },
-	{ group: 'Sistema', items: [
-		{ id: 'sistema',  title: 'Sistema',           icon: 'cpu',     tabs: [ [ 'General', 'system/system' ], [ 'Arranque', 'system/startup' ], [ 'Tareas programadas', 'system/crontab' ], [ 'LED', 'system/leds' ], [ 'Puntos de montaje', 'system/mounts' ] ] },
-		{ id: 'software', title: 'Software',          icon: 'pkg',     tabs: [ [ 'Paquetes', 'system/package-manager' ], [ 'Actualización asistida', 'system/attendedsysupgrade/overview' ], [ 'Configuración', 'system/attendedsysupgrade/configuration' ] ] },
-		{ id: 'firmware', title: 'Copias y firmware', icon: 'archive', tabs: [ [ 'Copia y firmware', 'system/flash' ], [ 'Reiniciar', 'system/reboot' ] ] }
+	{ group: _('Servicios'), expand: 'services', items: [] },
+	{ group: _('Sistema'), items: [
+		{ id: 'sistema',  title: _('Sistema'),           icon: 'cpu',     tabs: [ [ 'General', 'system/system' ], [ _('Arranque'), 'system/startup' ], [ _('Tareas programadas'), 'system/crontab' ], [ 'LED', 'system/leds' ], [ _('Puntos de montaje'), 'system/mounts' ] ] },
+		{ id: 'software', title: 'Software',          icon: 'pkg',     tabs: [ [ _('Paquetes'), 'system/package-manager' ], [ _('Actualización asistida'), 'system/attendedsysupgrade/overview' ], [ _('Configuración'), 'system/attendedsysupgrade/configuration' ] ] },
+		{ id: 'firmware', title: _('Copias y firmware'), icon: 'archive', tabs: [ [ _('Copia y firmware'), 'system/flash' ], [ _('Reiniciar'), 'system/reboot' ] ] }
 	] },
-	{ group: 'Administración', items: [
-		{ id: 'acceso',     title: 'Acceso',     icon: 'key',     tabs: [ [ 'Contraseña', 'system/admin/password' ], [ 'SSH', 'system/admin/dropbear' ], [ 'Claves SSH', 'system/admin/sshkeys' ], [ 'HTTP(S)', 'system/admin/uhttpd' ], [ 'Claves del repositorio', 'system/admin/repokeys' ] ] },
-		{ id: 'apariencia', title: 'Apariencia', icon: 'palette', tabs: [ [ 'Tema', 'system/consola' ], [ 'UniWRT', 'system/uniwrt' ] ] }
+	{ group: _('Administración'), items: [
+		{ id: 'acceso',     title: _('Acceso'),     icon: 'key',     tabs: [ [ _('Contraseña'), 'system/admin/password' ], [ 'SSH', 'system/admin/dropbear' ], [ _('Claves SSH'), 'system/admin/sshkeys' ], [ 'HTTP(S)', 'system/admin/uhttpd' ], [ _('Claves del repositorio'), 'system/admin/repokeys' ] ] },
+		{ id: 'apariencia', title: _('Apariencia'), icon: 'palette', tabs: [ [ _('Tema'), 'system/consola' ], [ 'UniWRT', 'system/uniwrt' ] ] }
 	] }
 ];
 
@@ -264,7 +264,7 @@ return baseclass.extend({
 			covered.push(path);
 			extra.push({ id: 'x-' + path.replace(/\W/g, '-'), title: _(node.title), icon: 'more', tabs: [ { title: _(node.title), path: path } ] });
 		}
-		if (extra.length) this.groups.push({ group: 'Otros', items: extra });
+		if (extra.length) this.groups.push({ group: _('Otros'), items: extra });
 
 		this.settingsItems = [];
 		this.groups.forEach(function(gr) { self.settingsItems = self.settingsItems.concat(gr.items); });
@@ -340,7 +340,7 @@ return baseclass.extend({
 
 		var title = document.getElementById('c-title');
 		if (title && here) {
-			title.textContent = here.area === 'settings' ? 'Ajustes · ' + here.item.title : here.item.title;
+			title.textContent = here.area === 'settings' ? _('Ajustes · %s').format(here.item.title) : here.item.title;
 			var host = document.querySelector('.c-site-name');
 			document.title = here.item.title + (host ? ' · ' + host.textContent : '');
 		}

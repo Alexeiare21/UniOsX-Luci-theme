@@ -78,10 +78,10 @@ var IC = {
 
 /* tipos de equipo que se pueden elegir como icono (el valor se guarda en /etc/config/consola) */
 var TYPES = [
-	[ 'phone', 'Teléfono' ], [ 'tablet', 'Tableta' ], [ 'laptop', 'Laptop' ], [ 'host', 'Computadora' ],
-	[ 'tv', 'TV / reproductor' ], [ 'camera', 'Cámara' ], [ 'smart', 'Dispositivo inteligente' ], [ 'speaker', 'Altavoz' ],
-	[ 'printer', 'Impresora' ], [ 'console', 'Consola de juegos' ], [ 'server', 'Servidor / NAS' ], [ 'ap', 'Punto de acceso / switch' ],
-	[ 'watch', 'Reloj' ], [ 'more', 'Otro' ]
+	[ 'phone', _('Teléfono') ], [ 'tablet', _('Tableta') ], [ 'laptop', 'Laptop' ], [ 'host', _('Computadora') ],
+	[ 'tv', _('TV / reproductor') ], [ 'camera', _('Cámara') ], [ 'smart', _('Dispositivo inteligente') ], [ 'speaker', _('Altavoz') ],
+	[ 'printer', _('Impresora') ], [ 'console', _('Consola de juegos') ], [ 'server', _('Servidor / NAS') ], [ 'ap', _('Punto de acceso / switch') ],
+	[ 'watch', _('Reloj') ], [ 'more', _('Otro') ]
 ];
 var TYPE_NAME = {};
 TYPES.forEach(function(t) { TYPE_NAME[t[0]] = t[1]; });
@@ -304,11 +304,11 @@ return view.extend({
 		var uplinkPort = gwMac ? d.where[gwMac] : null;
 		if (d.ent && devs.wan) uplinkPort = 'wan';
 
-		var inet = add(0, { id: 'inet', kind: 'inet', title: 'Internet', sub: gwIp ? 'Ruta por ' + gwIp : 'Sin ruta por defecto', ok: !!gwIp, icon: 'cloud' });
+		var inet = add(0, { id: 'inet', kind: 'inet', title: 'Internet', sub: gwIp ? _('Ruta por %s').format(gwIp) : _('Sin ruta por defecto'), ok: !!gwIp, icon: 'cloud' });
 
 		var gw = null;
 		if (gwIp) {
-			gw = add(1, { id: 'gw', kind: 'gw', title: (gwMac && hint(gwMac).name) || 'Puerta de enlace', sub: gwIps.length > 1 ? gwIps.join(' · ') : gwIp, ok: true, icon: 'gw', mac: gwMac, ips: gwIps.length ? gwIps : [ gwIp ] });
+			gw = add(1, { id: 'gw', kind: 'gw', title: (gwMac && hint(gwMac).name) || _('Puerta de enlace'), sub: gwIps.length > 1 ? gwIps.join(' · ') : gwIp, ok: true, icon: 'gw', mac: gwMac, ips: gwIps.length ? gwIps : [ gwIp ] });
 			link('inet', 'gw', { kind: 'wan' });
 		}
 
@@ -325,8 +325,8 @@ return view.extend({
 			var upHosts = uplinkPort ? (byPort[uplinkPort] || []) : [];
 			upNode = add(2, {
 				id: 'upnet', kind: 'upnet', icon: 'sw',
-				title: 'Red cableada superior',
-				sub: upHosts.length ? plural(upHosts.length, 'equipo más', 'equipos más') : ('Por cable · ' + (d.ent ? 'puerto WAN' : gwIface.interface)),
+				title: _('Red cableada superior'),
+				sub: upHosts.length ? plural(upHosts.length, _('equipo más'), _('equipos más')) : (_('Por cable · %s').format(d.ent ? _('puerto WAN') : gwIface.interface)),
 				ok: true, hosts: upHosts, port: uplinkPort, iface: gwIface.interface
 			});
 			link('gw', 'upnet', { kind: 'net' });
@@ -345,7 +345,7 @@ return view.extend({
 		upAps.forEach(function(g) {
 			add(2, {
 				id: g.id, kind: 'upap', icon: 'ap', ok: g.links.some(function(l) { return l.ap; }),
-				title: 'Punto de acceso superior',
+				title: _('Punto de acceso superior'),
 				sub: g.links.map(function(l) { return l.sta.ssid; }).join(' · '),
 				links: g.links
 			});
@@ -371,7 +371,7 @@ return view.extend({
 				gr.push(r);
 				toRouter(g.id, {
 					kind: 'wifi', off: i - (g.links.length - 1) / 2, down: !l.ap, ssid: true,
-					label: l.sta.ssid + (l.ap ? ' · ' + (l.ap.signal ? l.ap.signal + ' dBm' : cui.band(l.sta.iw.channel)) : ' · sin conexión'),
+					label: l.sta.ssid + (l.ap ? ' · ' + (l.ap.signal ? l.ap.signal + ' dBm' : cui.band(l.sta.iw.channel)) : (' ' + _('· sin conexión'))),
 					rate: r
 				});
 			});
@@ -387,7 +387,7 @@ return view.extend({
 		/* aguas abajo */
 		var hostNode = function(col, mac, extra) {
 			var h = hint(mac), ip = (h.ipaddrs || [])[0], cu = custom[mac] || {};
-			var name = h.name || (cui.privateMac(mac) ? 'Equipo (MAC privada)' : mac);
+			var name = h.name || (cui.privateMac(mac) ? _('Equipo (MAC privada)') : mac);
 			return add(col, Object.assign({
 				id: 'h:' + mac, kind: 'host', title: name, sub: ip || mac, ok: true, mac: mac, ips: h.ipaddrs || [],
 				net: netOf(ip), icon: cu.icon && IC[cu.icon] ? cu.icon : guessType(h.name, mac), iconSet: !!cu.icon, alias: cu.name || null
@@ -410,7 +410,7 @@ return view.extend({
 				link(parent.id, 'h:' + mac, e.edge);
 			});
 			if (vis.length > MAX_KIDS) {
-				add(col, { id: 'more:' + parent.id, kind: 'more', icon: 'more', title: '+' + (vis.length - MAX_KIDS) + ' equipos más', sub: 'Ver la lista en Clientes', ok: true, href: L.url('admin/consola-clients') });
+				add(col, { id: 'more:' + parent.id, kind: 'more', icon: 'more', title: _('+%s equipos más').format(vis.length - MAX_KIDS), sub: _('Ver la lista en Clientes'), ok: true, href: L.url('admin/consola-clients') });
 				link(parent.id, 'more:' + parent.id, { kind: 'wired' });
 			}
 			parent.kids = Math.min(vis.length, MAX_KIDS + 1);
@@ -427,7 +427,7 @@ return view.extend({
 				link('router', 'h:' + macs[0], { kind: 'wired', label: label, port: true, rate: pr });
 			}
 			else {
-				var swn = add(4, { id: 'sw:' + p, kind: 'sw', icon: 'sw', title: 'Switch en ' + portLabel(p), sub: plural(macs.length, 'equipo', 'equipos'), ok: true, port: p, hosts: macs, rate: pr });
+				var swn = add(4, { id: 'sw:' + p, kind: 'sw', icon: 'sw', title: _('Switch en %s').format(portLabel(p)), sub: plural(macs.length, _('equipo'), _('equipos')), ok: true, port: p, hosts: macs, rate: pr });
 				link('router', 'sw:' + p, { kind: 'wired', label: label, port: true, rate: pr });
 				kidsOf(swn, 5, macs, function() { return { kind: 'wired', node: { port: p, wired: true }, edge: { kind: 'wired' } }; });
 			}
@@ -446,7 +446,7 @@ return view.extend({
 			var s = ssids[k], id = 'ssid:' + idx, byMac = {};
 			s.stations.forEach(function(x) { byMac[String(x.st.mac).toUpperCase()] = x; });
 			var sr = sumRates(Object.keys(byMac).map(function(m) { return d.rates.sta[m]; }));
-			var sn = add(4, { id: id, kind: 'ssid', icon: 'wifi', title: s.ssid, sub: (s.bands.join(' + ') || 'WiFi') + ' · ' + plural(Object.keys(byMac).length, 'cliente', 'clientes'), ok: true, network: s.network, bands: s.bands, stations: s.stations, ifaces: s.ifaces, rate: sr });
+			var sn = add(4, { id: id, kind: 'ssid', icon: 'wifi', title: s.ssid, sub: (s.bands.join(' + ') || 'WiFi') + ' · ' + plural(Object.keys(byMac).length, _('cliente'), _('clientes')), ok: true, network: s.network, bands: s.bands, stations: s.stations, ifaces: s.ifaces, rate: sr });
 			link('router', id, { kind: 'wifi', rate: sr });
 			down.push(sr);
 			kidsOf(sn, 5, Object.keys(byMac), function(mac) {
@@ -535,10 +535,10 @@ return view.extend({
 			self.stageEl.classList.add('c-ready');
 			self.stageEl.classList.remove('c-failed');
 		}).catch(function(err) {
-			console.error('Topología:', err);
+			console.error(_('Topología:'), err);
 			if (!self.graph) {
 				self.stageEl.classList.add('c-failed');
-				self.waitEl.textContent = 'No se pudo dibujar la red. Se vuelve a intentar en unos segundos…';
+				self.waitEl.textContent = _('No se pudo dibujar la red. Se vuelve a intentar en unos segundos…');
 			}
 		}).then(function() { self.busy = null; });
 	},
@@ -651,7 +651,7 @@ return view.extend({
 		if (txt.lastChild.textContent !== (n.sub || '')) txt.lastChild.textContent = n.sub || '';
 		var exp = el.children[2];
 		exp.className = 'c-tnode-exp' + (n.exp ? ' c-exp-' + n.exp[1] : '');
-		exp.title = n.exp ? 'Experiencia: ' + n.exp[0] : '';
+		exp.title = n.exp ? _('Experiencia: %s').format(n.exp[0]) : '';
 		el.children[3].textContent = this.prefs.traffic ? rateTxt(n.rate) : '';
 
 		/* botón para plegar o desplegar la rama */
@@ -673,7 +673,7 @@ return view.extend({
 		if (fold) {
 			var folded = n.folded != null;
 			fold.textContent = folded ? '+' + n.folded : '−';
-			fold.title = folded ? 'Mostrar ' + plural(n.folded, 'equipo', 'equipos') : 'Ocultar los equipos de esta rama';
+			fold.title = folded ? _('Mostrar %s').format(plural(n.folded, _('equipo'), _('equipos'))) : _('Ocultar los equipos de esta rama');
 			fold.setAttribute('aria-label', fold.title);
 			fold.classList.toggle('folded', folded);
 		}
@@ -878,7 +878,7 @@ return view.extend({
 		box.dataset.key = key;
 		box.textContent = '';
 		list.forEach(function(n) {
-			var b = E('button', { 'type': 'button', 'class': 'c-tchip' + (self.netSel === n.name ? ' on' : ''), 'title': 'Ver los equipos de ' + cap(n.name) }, [ cap(n.name) ]);
+			var b = E('button', { 'type': 'button', 'class': 'c-tchip' + (self.netSel === n.name ? ' on' : ''), 'title': _('Ver los equipos de %s').format(cap(n.name)) }, [ cap(n.name) ]);
 			b.addEventListener('click', function() {
 				if (self.netSel === n.name) { self.netSel = null; self.closePanel(); }
 				else { self.netSel = n.name; self.panelMode = 'net'; self.sel = null; }
@@ -936,7 +936,7 @@ return view.extend({
 	},
 
 	head: function(ico, title, sub) {
-		var self = this, close = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': 'Cerrar' });
+		var self = this, close = E('button', { 'class': 'c-panel-close', 'type': 'button', 'aria-label': _('Cerrar') });
 		close.appendChild(cui.svg(cui.ICON.close));
 		close.addEventListener('click', function(ev) { ev.stopPropagation(); self.closePanel(); });
 		return E('div', { 'class': 'c-panel-head' }, [
@@ -953,56 +953,56 @@ return view.extend({
 		var hostList = function(macs) {
 			return macs.slice(0, 40).map(function(m) {
 				var h = self.hintCache[m] || {};
-				var row = h.name ? k(h.name, (h.ipaddrs || [])[0] || m) : k(m, (h.ipaddrs || [])[0] || 'Sin IP conocida');
+				var row = h.name ? k(h.name, (h.ipaddrs || [])[0] || m) : k(m, (h.ipaddrs || [])[0] || _('Sin IP conocida'));
 				if (row && g.nodes['h:' + m]) { row.classList.add('c-kv-link'); row.addEventListener('click', function() { self.select('h:' + m); }); }
 				return row;
 			});
 		};
 		var goto = function(txt, path) { return s('', [ E('a', { 'class': 'c-link', 'href': L.url(path) }, [ txt ]) ]); };
-		var rates = function(r) { return r && r.d != null ? k('Tráfico ahora', '↓ ' + cui.fmtRate(r.d) + '  ·  ↑ ' + cui.fmtRate(r.u)) : null; };
+		var rates = function(r) { return r && r.d != null ? k(_('Tráfico ahora'), '↓ ' + cui.fmtRate(r.d) + '  ·  ↑ ' + cui.fmtRate(r.u)) : null; };
 		var parentName = function() {
 			var e = g.edges.filter(function(e) { return e.to === n.id && e.tree; })[0];
 			return e && g.nodes[e.from] ? g.nodes[e.from].title : null;
 		};
 
 		if (n.kind === 'host') {
-			var tabs = this.tabs([ [ 'sum', 'eye', 'Resumen' ], [ 'stats', 'bars', 'Estadísticas' ], [ 'set', 'gear', 'Ajustes' ] ], this.ptab, function(t) { self.ptab = t; self.paintPanel(); });
+			var tabs = this.tabs([ [ 'sum', 'eye', _('Resumen') ], [ 'stats', 'bars', _('Estadísticas') ], [ 'set', 'gear', _('Ajustes') ] ], this.ptab, function(t) { self.ptab = t; self.paintPanel(); });
 			var body = this.ptab === 'stats' ? this.hostStats(n) : this.ptab === 'set' ? this.hostSettings(n) : this.hostSummary(n, parentName());
-			return [ this.head(n.icon, n.title, n.wifi ? 'WiFi · ' + n.ssid + (n.band ? ' · ' + n.band : '') : 'Cable' + (n.port ? ' · ' + portLabel(n.port) : '')), tabs ].concat(body);
+			return [ this.head(n.icon, n.title, n.wifi ? 'WiFi · ' + n.ssid + (n.band ? ' · ' + n.band : '') : _('Cable%s').format(n.port ? ' · ' + portLabel(n.port) : '')), tabs ].concat(body);
 		}
 
 		var ico = { inet: 'cloud', gw: 'gw', upnet: 'sw', upap: 'ap', router: 'router', ssid: 'wifi', sw: 'sw' }[n.kind] || 'host';
 		var body2 = [];
 		if (n.kind === 'inet')
-			body2 = [ s('Salida', [ k('Estado', n.ok ? 'Con ruta por defecto' : 'Sin ruta por defecto'), k('Siguiente salto', n.sub.replace(/^Ruta por /, '')), rates(n.rate) ]), goto('Probar la conexión en Ajustes → Internet', 'admin/network/internet') ];
+			body2 = [ s(_('Salida'), [ k(_('Estado'), n.ok ? _('Con ruta por defecto') : _('Sin ruta por defecto')), k(_('Siguiente salto'), n.sub.replace(/^Ruta por /, '')), rates(n.rate) ]), goto(_('Probar la conexión en Ajustes → Internet'), 'admin/network/internet') ];
 		else if (n.kind === 'gw')
-			body2 = [ s('Puerta de enlace', [ k('Direcciones IP', n.ips.join(', ')), k('Dirección MAC', n.mac), rates(n.rate) ]) ];
+			body2 = [ s(_('Puerta de enlace'), [ k(_('Direcciones IP'), n.ips.join(', ')), k(_('Dirección MAC'), n.mac), rates(n.rate) ]) ];
 		else if (n.kind === 'upnet')
 			body2 = [
-				s('Enlace', [ k('Puerto de este router', n.port ? portLabel(n.port) : 'Desconocido'), k('Interfaz', n.iface), rates(n.rate) ]),
-				n.hosts.length ? s('Equipos vistos detrás de ' + (n.port ? portLabel(n.port) : 'este enlace') + ' (' + n.hosts.length + ')', hostList(n.hosts)) : null,
-				s('', [ E('p', { 'class': 'c-muted c-note' }, [ 'Son los equipos cuyo tráfico ha pasado por este puerto hacia el router: switches, puntos de acceso y equipos de la red superior.' ]) ])
+				s(_('Enlace'), [ k(_('Puerto de este router'), n.port ? portLabel(n.port) : _('Desconocido')), k(_('Interfaz'), n.iface), rates(n.rate) ]),
+				n.hosts.length ? s(_('Equipos vistos detrás de %s (%s)').format(n.port ? portLabel(n.port) : _('este enlace'), n.hosts.length), hostList(n.hosts)) : null,
+				s('', [ E('p', { 'class': 'c-muted c-note' }, [ _('Son los equipos cuyo tráfico ha pasado por este puerto hacia el router: switches, puntos de acceso y equipos de la red superior.') ]) ])
 			];
 		else if (n.kind === 'upap')
 			body2 = n.links.map(function(l) {
 				return s(l.sta.ssid, [
-					k('Estado', l.ap ? 'Conectado' : 'Sin conexión'),
+					k(_('Estado'), l.ap ? _('Conectado') : _('Sin conexión')),
 					k('BSSID', l.ap ? String(l.ap.mac).toUpperCase() : null),
-					k('Señal', l.ap && l.ap.signal ? l.ap.signal + ' dBm' : null),
-					k('Canal', l.sta.iw.channel ? l.sta.iw.channel + ' · ' + cui.band(l.sta.iw.channel) : null),
-					k('Interfaz', l.sta.ifname + (l.sta.network ? ' (' + l.sta.network + ')' : ''))
+					k(_('Señal'), l.ap && l.ap.signal ? l.ap.signal + ' dBm' : null),
+					k(_('Canal'), l.sta.iw.channel ? l.sta.iw.channel + ' · ' + cui.band(l.sta.iw.channel) : null),
+					k(_('Interfaz'), l.sta.ifname + (l.sta.network ? ' (' + l.sta.network + ')' : ''))
 				]);
-			}).concat([ s('', [ rates(n.rate) ]), goto('Ver los enlaces en Dispositivos', 'admin/consola-devices') ]);
+			}).concat([ s('', [ rates(n.rate) ]), goto(_('Ver los enlaces en Dispositivos'), 'admin/consola-devices') ]);
 		else if (n.kind === 'router')
-			body2 = [ s('Este router', [ k('Modelo', n.sub), k('Firmware', (this.board.release || {}).description), rates(n.rate) ]), goto('Ver detalle en Dispositivos', 'admin/consola-devices'), goto('Ver los puertos', 'admin/consola-ports') ];
+			body2 = [ s(_('Este router'), [ k(_('Modelo'), n.sub), k('Firmware', (this.board.release || {}).description), rates(n.rate) ]), goto(_('Ver detalle en Dispositivos'), 'admin/consola-devices'), goto(_('Ver los puertos'), 'admin/consola-ports') ];
 		else if (n.kind === 'ssid')
 			body2 = [
-				s('Red WiFi', [ k('Nombre (SSID)', n.title), k('Bandas', n.bands.join(' + ') || null), k('Red', n.network ? cap(n.network) : null), k('Clientes', String(n.total || 0)), rates(n.rate) ]),
-				n.stations.length ? s('Clientes', hostList(n.stations.map(function(x) { return String(x.st.mac).toUpperCase(); }).filter(function(m, i, a) { return a.indexOf(m) === i; }))) : null,
-				goto('Ajustes de esta red WiFi', 'admin/network/consola-wifi')
+				s(_('Red WiFi'), [ k(_('Nombre (SSID)'), n.title), k(_('Bandas'), n.bands.join(' + ') || null), k(_('Red'), n.network ? cap(n.network) : null), k(_('Clientes'), String(n.total || 0)), rates(n.rate) ]),
+				n.stations.length ? s(_('Clientes'), hostList(n.stations.map(function(x) { return String(x.st.mac).toUpperCase(); }).filter(function(m, i, a) { return a.indexOf(m) === i; }))) : null,
+				goto(_('Ajustes de esta red WiFi'), 'admin/network/consola-wifi')
 			];
 		else if (n.kind === 'sw')
-			body2 = [ s('Equipos detrás de ' + portLabel(n.port) + ' (' + n.hosts.length + ')', hostList(n.hosts)), s('', [ rates(n.rate) ]), goto('Ver el puerto', 'admin/consola-ports') ];
+			body2 = [ s(_('Equipos detrás de %s (%s)').format(portLabel(n.port), n.hosts.length), hostList(n.hosts)), s('', [ rates(n.rate) ]), goto(_('Ver el puerto'), 'admin/consola-ports') ];
 
 		return [ this.head(ico, n.title, n.sub) ].concat(body2);
 	},
@@ -1015,20 +1015,20 @@ return view.extend({
 				E('div', { 'class': 'c-pcard-top' }, [
 					E('div', { 'class': 'c-tpic' }, [ icon(n.icon) ]),
 					E('div', {}, [
-						E('strong', {}, [ TYPE_NAME[n.icon] || 'Equipo' ]),
-						E('span', {}, [ 'Conectado a ' + (parent || 'este router') ])
+						E('strong', {}, [ TYPE_NAME[n.icon] || _('Equipo') ]),
+						E('span', {}, [ _('Conectado a %s').format(parent || _('este router')) ])
 					])
 				])
 			]),
 			E('div', { 'class': 'c-pcard' }, [
 				E('div', { 'class': 'c-pcard-row' }, [
-					E('strong', {}, [ n.wifi ? 'Experiencia WiFi' : 'Conexión por cable' ]),
+					E('strong', {}, [ n.wifi ? _('Experiencia WiFi') : _('Conexión por cable') ]),
 					n.wifi ? cui.expEl(n.exp) : E('span', { 'class': 'c-exp-ok' }, [ n.port ? portLabel(n.port) : 'Cable' ])
 				]),
 				E('div', { 'class': 'c-pcard-row c-muted' }, [
 					E('span', {}, r && r.d != null
 						? [ E('span', { 'class': 'c-arrow down' }, [ '↓ ' ]), cui.fmtRate(r.d), '   ', E('span', { 'class': 'c-arrow up' }, [ '↑ ' ]), cui.fmtRate(r.u) ]
-						: [ n.wired ? 'Varios equipos en este puerto: el tráfico no se separa' : 'Midiendo…' ]),
+						: [ n.wired ? _('Varios equipos en este puerto: el tráfico no se separa') : _('Midiendo…') ]),
 					E('span', {}, [ n.wifi ? cui.fmtDur(st.connected_time) : '' ])
 				]),
 				n.wifi ? E('div', { 'class': 'c-pcard-row' }, [
@@ -1037,21 +1037,21 @@ return view.extend({
 				]) : ''
 			]),
 			s('', [
-				k('Red', n.net ? cap(n.net) : null),
-				k('Dirección IP', n.ips.join(', ') || null),
-				k('Dirección MAC', n.mac + (cui.privateMac(n.mac) ? ' (aleatoria)' : '')),
-				k('Conexión', n.wifi ? n.ssid + (n.band ? ' · ' + n.band : '') : (n.port ? 'Cable · ' + portLabel(n.port) : 'Cable')),
-				n.wifi && tx.rate ? k('Tasa de enlace', '↓ ' + cui.fmtRate(tx.rate * 1000) + ' · ↑ ' + cui.fmtRate((rx.rate || 0) * 1000)) : null,
-				n.wifi && tx.bytes != null ? k('Datos desde que se conectó', '↓ ' + cui.fmtBytes(tx.bytes) + ' · ↑ ' + cui.fmtBytes(rx.bytes)) : null,
-				cui.privateMac(n.mac) ? E('p', { 'class': 'c-muted c-note' }, [ 'Usa una dirección MAC privada (aleatoria): puede cambiar con el tiempo.' ]) : null
+				k(_('Red'), n.net ? cap(n.net) : null),
+				k(_('Dirección IP'), n.ips.join(', ') || null),
+				k(_('Dirección MAC'), n.mac + (cui.privateMac(n.mac) ? (' ' + _('(aleatoria)')) : '')),
+				k(_('Conexión'), n.wifi ? n.ssid + (n.band ? ' · ' + n.band : '') : (n.port ? 'Cable · ' + portLabel(n.port) : 'Cable')),
+				n.wifi && tx.rate ? k(_('Tasa de enlace'), '↓ ' + cui.fmtRate(tx.rate * 1000) + ' · ↑ ' + cui.fmtRate((rx.rate || 0) * 1000)) : null,
+				n.wifi && tx.bytes != null ? k(_('Datos desde que se conectó'), '↓ ' + cui.fmtBytes(tx.bytes) + ' · ↑ ' + cui.fmtBytes(rx.bytes)) : null,
+				cui.privateMac(n.mac) ? E('p', { 'class': 'c-muted c-note' }, [ _('Usa una dirección MAC privada (aleatoria): puede cambiar con el tiempo.') ]) : null
 			]),
-			s('', [ E('a', { 'class': 'c-link', 'href': L.url('admin/consola-clients') + '#mac=' + n.mac }, [ 'Abrir en Clientes' ]) ])
+			s('', [ E('a', { 'class': 'c-link', 'href': L.url('admin/consola-clients') + '#mac=' + n.mac }, [ _('Abrir en Clientes') ]) ])
 		];
 	},
 
 	/* 24 h de uso y registro de conexiones, del colector consola-stats (se lee al abrir la pestaña) */
 	hostStats: function(n) {
-		var self = this, box = E('div', {}, [ E('div', { 'class': 'c-pcard' }, [ E('span', { 'class': 'spinning' }, [ 'Cargando…' ]) ]) ]);
+		var self = this, box = E('div', {}, [ E('div', { 'class': 'c-pcard' }, [ E('span', { 'class': 'spinning' }, [ _('Cargando…') ]) ]) ]);
 		var now = Date.now();
 		var get = this.histAt && now - this.histAt < 30000 ? Promise.resolve(this.hist)
 			: L.resolveDefault(callRead('/tmp/consola/clients.json'), '').then(function(t) {
@@ -1070,7 +1070,7 @@ return view.extend({
 			var ev = (c.ev || []).slice(-12).reverse();
 			box.textContent = '';
 			box.appendChild(E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ 'Actividad de tráfico' ]), E('span', { 'class': 'c-muted' }, [ 'Últimas 24 h' ]) ]),
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ _('Actividad de tráfico') ]), E('span', { 'class': 'c-muted' }, [ _('Últimas 24 h') ]) ]),
 				sd + su > 0 ? E('div', {}, [
 					E('div', { 'class': 'c-pcard-row' }, [
 						E('span', {}, [ E('span', { 'class': 'c-arrow down' }, [ '↓ ' ]), cui.fmtBytes(sd) ]),
@@ -1083,19 +1083,19 @@ return view.extend({
 							E('i', { 'class': 'down', 'style': 'height:' + (max ? v.d / max * 100 : 0).toFixed(1) + '%' })
 						]);
 					})),
-					E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ 'Hace 24 h' ]), E('span', {}, [ 'Hace 12 h' ]), E('span', {}, [ 'Ahora' ]) ])
-				]) : E('p', { 'class': 'c-muted' }, [ n.wifi ? 'Aún no hay datos de este equipo.' : 'Los equipos por cable solo se miden cuando están solos en un puerto.' ])
+					E('div', { 'class': 'c-tline-x' }, [ E('span', {}, [ _('Hace 24 h') ]), E('span', {}, [ _('Hace 12 h') ]), E('span', {}, [ _('Ahora') ]) ])
+				]) : E('p', { 'class': 'c-muted' }, [ n.wifi ? _('Aún no hay datos de este equipo.') : _('Los equipos por cable solo se miden cuando están solos en un puerto.') ])
 			]));
 			box.appendChild(E('div', { 'class': 'c-pcard' }, [
-				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ 'Registros de conexión' ]) ]),
+				E('div', { 'class': 'c-pcard-row' }, [ E('strong', {}, [ _('Registros de conexión') ]) ]),
 				ev.length ? E('ul', { 'class': 'c-evlog' }, ev.map(function(e) {
 					return E('li', { 'class': e.off ? 'off' : 'on' }, [
-						E('span', {}, [ (e.off ? 'Desconectado de ' : 'Conectado a ') + (e.at || '–') ]),
+						E('span', {}, [ (e.off ? (_('Desconectado de') + ' ') : (_('Conectado a') + ' ')) + (e.at || '–') ]),
 						E('span', { 'class': 'c-muted' }, [ e.t ? new Date(e.t * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' ])
 					]);
-				})) : E('p', { 'class': 'c-muted' }, [ 'Aún no hay conexiones registradas.' ])
+				})) : E('p', { 'class': 'c-muted' }, [ _('Aún no hay conexiones registradas.') ])
 			]));
-			box.appendChild(E('p', { 'class': 'c-muted c-note c-tnote' }, [ 'El historial lo guarda el servicio consola-stats cada 30 segundos.' ]));
+			box.appendChild(E('p', { 'class': 'c-muted c-note c-tnote' }, [ _('El historial lo guarda el servicio consola-stats cada 30 segundos.') ]));
 		});
 		return [ box ];
 	},
@@ -1111,7 +1111,7 @@ return view.extend({
 
 		/* identidad */
 		var name = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'value': cu.name || '', 'placeholder': hintName || mac, 'maxlength': '64' });
-		var note = E('textarea', { 'class': 'cbi-input-textarea', 'rows': '2', 'maxlength': '300', 'placeholder': 'Por ejemplo: dónde está o de quién es' }, [ cu.note || '' ]);
+		var note = E('textarea', { 'class': 'cbi-input-textarea', 'rows': '2', 'maxlength': '300', 'placeholder': _('Por ejemplo: dónde está o de quién es') }, [ cu.note || '' ]);
 		var auto = guessType(hintName, mac);
 		var iconSel = this.iconPicker(cu.icon || '', auto);
 
@@ -1121,9 +1121,9 @@ return view.extend({
 		(uci.sections('consola', 'velperfil') || []).forEach(function(p) {
 			if (L.toArray(p.mac).map(function(m) { return String(m).toUpperCase(); }).indexOf(mac) >= 0) curProf = p['.name'];
 		});
-		var fmtK = function(k) { return k ? (k >= 1000 ? (k / 1000) + ' Mbps' : k + ' Kbps') : 'sin límite'; };
-		var sel = E('select', { 'class': 'cbi-input-select' }, [ E('option', { 'value': '' }, [ 'Según su red' ]),
-			E('option', { 'value': 'vp_ilimitado' }, [ 'Ilimitado (aunque su red tenga límite)' ]) ]
+		var fmtK = function(k) { return k ? (k >= 1000 ? (k / 1000) + ' Mbps' : k + ' Kbps') : _('sin límite'); };
+		var sel = E('select', { 'class': 'cbi-input-select' }, [ E('option', { 'value': '' }, [ _('Según su red') ]),
+			E('option', { 'value': 'vp_ilimitado' }, [ _('Ilimitado (aunque su red tenga límite)') ]) ]
 			.concat(profs.map(function(p) { return E('option', { 'value': p['.name'] }, [ (p.nombre || p['.name']) + ' · ↓ ' + fmtK(+p.bajada) + ' ↑ ' + fmtK(+p.subida) ]); })));
 		sel.value = curProf;
 		var limitsOff = uci.get('consola', 'velocidad', 'activo') === '0';
@@ -1137,14 +1137,14 @@ return view.extend({
 		var syncIp = function() { fixIp.disabled = !fixOn.checked; dnsOn.disabled = !fixOn.checked; if (!fixOn.checked) dnsOn.checked = false; };
 		fixOn.addEventListener('change', syncIp); syncIp();
 		var ipCard = dhcp
-			? card('Configuración de IP', [
-				E('label', { 'class': 'c-pcheck' }, [ fixOn, E('span', {}, [ 'Dirección IP fija' ]) ]),
+			? card(_('Configuración de IP'), [
+				E('label', { 'class': 'c-pcheck' }, [ fixOn, E('span', {}, [ _('Dirección IP fija') ]) ]),
 				E('div', { 'class': 'c-pcheck-sub' }, [ fixIp ]),
-				E('label', { 'class': 'c-pcheck' }, [ dnsOn, E('span', {}, [ 'Registro DNS local' ]),
-					E('small', { 'class': 'c-muted' }, [ 'Los demás equipos lo encontrarán por su nombre (' + (this.dnsName(name.value || label) || 'nombre') + ').' ]) ])
+				E('label', { 'class': 'c-pcheck' }, [ dnsOn, E('span', {}, [ _('Registro DNS local') ]),
+					E('small', { 'class': 'c-muted' }, [ _('Los demás equipos lo encontrarán por su nombre (%s).').format(this.dnsName(name.value || label) || 'nombre') ]) ])
 			])
-			: card('Configuración de IP', [
-				E('p', { 'class': 'c-muted c-tnote' }, [ (ip ? 'La dirección ' + ip : 'Su dirección') + ' la reparte otro equipo (el router principal o la puerta de enlace). Para fijarla, resérvala allí.' ])
+			: card(_('Configuración de IP'), [
+				E('p', { 'class': 'c-muted c-tnote' }, [ _('%s la reparte otro equipo (el router principal o la puerta de enlace). Para fijarla, resérvala allí.').format(ip ? _('La dirección %s').format(ip) : _('Su dirección')) ])
 			]);
 
 		/* reglas de tráfico que ya mencionan este equipo y enlace para crear una */
@@ -1154,39 +1154,39 @@ return view.extend({
 		var zone = this.zoneOf(n.net);
 		var wan = (uci.sections('firewall', 'zone') || []).some(function(z) { return z.name === 'wan'; }) ? 'wan' : '';
 		var rulesUrl = L.url('admin/network/firewall/rules');
-		var ruleCard = card('Reglas de tráfico', [
-			E('p', { 'class': 'c-muted c-tnote' }, [ 'Limita lo que puede hacer ' + label + ': bloquear Internet a ciertas horas, impedir que llegue a otras redes, etc.' ]),
+		var ruleCard = card(_('Reglas de tráfico'), [
+			E('p', { 'class': 'c-muted c-tnote' }, [ _('Limita lo que puede hacer %s: bloquear Internet a ciertas horas, impedir que llegue a otras redes, etc.').format(label) ]),
 			rules.length ? E('ul', { 'class': 'c-tlist' }, rules.map(function(r) {
-				return E('li', {}, [ E('span', {}, [ r.name || 'Regla sin nombre' ]), E('span', { 'class': 'c-muted' }, [ r.enabled === '0' ? 'desactivada' : (r.target || 'ACCEPT') === 'ACCEPT' ? 'permite' : 'bloquea' ]) ]);
+				return E('li', {}, [ E('span', {}, [ r.name || _('Regla sin nombre') ]), E('span', { 'class': 'c-muted' }, [ r.enabled === '0' ? _('desactivada') : (r.target || 'ACCEPT') === 'ACCEPT' ? _('permite') : _('bloquea') ]) ]);
 			})) : '',
 			E('div', { 'class': 'c-pform-actions' }, [
-				rules.length ? E('a', { 'class': 'c-link', 'href': rulesUrl }, [ 'Ver todas las reglas' ]) : E('span'),
-				E('a', { 'class': 'btn cbi-button', 'href': rulesUrl + '#c-add=' + zone + ':' + wan + ':mac=' + mac }, [ 'Crear regla' ])
+				rules.length ? E('a', { 'class': 'c-link', 'href': rulesUrl }, [ _('Ver todas las reglas') ]) : E('span'),
+				E('a', { 'class': 'btn cbi-button', 'href': rulesUrl + '#c-add=' + zone + ':' + wan + ':mac=' + mac }, [ _('Crear regla') ])
 			])
 		]);
 
 		/* guardar */
-		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action' }, [ 'Guardar' ]);
+		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button cbi-button-action' }, [ _('Guardar') ]);
 		save.addEventListener('click', function() {
 			if (dhcp && fixOn.checked && !/^\d{1,3}(\.\d{1,3}){3}$/.test(fixIp.value.trim()))
-				return ui.addNotification(null, E('p', {}, [ 'Escribe una dirección IP válida, por ejemplo ' + (ip || '192.168.1.50') + '.' ]), 'warning');
-			save.disabled = true; save.textContent = 'Guardando…';
+				return ui.addNotification(null, E('p', {}, [ _('Escribe una dirección IP válida, por ejemplo %s.').format(ip || '192.168.1.50') ]), 'warning');
+			save.disabled = true; save.textContent = _('Guardando…');
 			self.saveHost(mac, {
 				name: name.value.trim(), note: note.value.trim(), icon: iconSel.value(), blocked: cu.blocked === '1',
 				oldProf: curProf, newProf: sel.value,
 				dhcp: dhcp ? { on: fixOn.checked, ip: fixIp.value.trim(), dns: dnsOn.checked, host: host, label: name.value.trim() || label } : null
 			}).then(function(ok) {
-				if (ok) ui.addNotification(null, E('p', {}, [ 'Guardado.' ]), 'info');
-			}).finally(function() { save.disabled = false; save.textContent = 'Guardar'; });
+				if (ok) ui.addNotification(null, E('p', {}, [ _('Guardado.') ]), 'info');
+			}).finally(function() { save.disabled = false; save.textContent = _('Guardar'); });
 		});
 
 		return [
 			card(null, [
-				E('label', {}, [ E('span', {}, [ 'Nombre' ]), name ]),
-				E('label', {}, [ E('span', {}, [ 'Nota' ]), note ]),
-				E('div', { 'class': 'c-pform-l' }, [ E('span', {}, [ 'Icono' ]), iconSel.el ]),
-				E('label', {}, [ E('span', {}, [ 'Límite de velocidad' ]), sel,
-					E('small', { 'class': 'c-muted' }, [ limitsOff ? 'Los límites están desactivados en Ajustes → Perfiles: se guarda, pero no se aplica hasta activarlos.' : 'Los perfiles se crean en Ajustes → Perfiles.' ]) ])
+				E('label', {}, [ E('span', {}, [ _('Nombre') ]), name ]),
+				E('label', {}, [ E('span', {}, [ _('Nota') ]), note ]),
+				E('div', { 'class': 'c-pform-l' }, [ E('span', {}, [ _('Icono') ]), iconSel.el ]),
+				E('label', {}, [ E('span', {}, [ _('Límite de velocidad') ]), sel,
+					E('small', { 'class': 'c-muted' }, [ limitsOff ? _('Los límites están desactivados en Ajustes → Perfiles: se guarda, pero no se aplica hasta activarlos.') : _('Los perfiles se crean en Ajustes → Perfiles.') ]) ])
 			]),
 			ipCard,
 			E('div', { 'class': 'c-psave' }, [ save ]),
@@ -1197,7 +1197,7 @@ return view.extend({
 
 	/* selector de icono desplegable: el icono elegido a la vista, la lista solo al abrirlo */
 	iconPicker: function(cur, auto) {
-		var picked = cur, opts = [ [ '', 'Automático (' + (TYPE_NAME[auto] || 'Otro').toLowerCase() + ')', auto ] ].concat(TYPES.map(function(t) { return [ t[0], t[1], t[0] ]; }));
+		var picked = cur, opts = [ [ '', _('Automático (%s)').format((TYPE_NAME[auto] || _('Otro')).toLowerCase()), auto ] ].concat(TYPES.map(function(t) { return [ t[0], t[1], t[0] ]; }));
 		var face = E('span', { 'class': 'c-tsel-face' });
 		var btn = E('button', { 'type': 'button', 'class': 'c-tsel-btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' }, [ face, E('span', { 'class': 'c-tsel-chev', 'aria-hidden': 'true' }, [ '▾' ]) ]);
 		var menu = E('div', { 'class': 'c-tsel-menu', 'role': 'listbox', 'tabindex': '-1', 'hidden': '' });
@@ -1242,27 +1242,27 @@ return view.extend({
 			return b;
 		};
 		var list = [];
-		if (wifi) list.push(row('Reconectar', '', 'Lo desconecta un momento para que vuelva a entrar.', function() {
-			return kick(0).then(function() { ui.addNotification(null, E('p', {}, [ label + ' se ha desconectado y volverá a conectarse enseguida.' ]), 'info'); });
+		if (wifi) list.push(row(_('Reconectar'), '', _('Lo desconecta un momento para que vuelva a entrar.'), function() {
+			return kick(0).then(function() { ui.addNotification(null, E('p', {}, [ _('%s se ha desconectado y volverá a conectarse enseguida.').format(label) ]), 'info'); });
 		}));
-		if (wifi || blocked) list.push(row(blocked ? 'Desbloquear' : 'Bloquear', blocked ? '' : 'danger',
-			blocked ? 'Podrá volver a conectarse en un minuto y medio como mucho.' : 'No podrá conectarse a ninguna red WiFi de este router.', function() {
-			if (!blocked && !confirm('¿Bloquear ' + label + '? El router lo desconectará de sus redes WiFi y no le dejará volver.')) return;
+		if (wifi || blocked) list.push(row(blocked ? _('Desbloquear') : _('Bloquear'), blocked ? '' : 'danger',
+			blocked ? _('Podrá volver a conectarse en un minuto y medio como mucho.') : _('No podrá conectarse a ninguna red WiFi de este router.'), function() {
+			if (!blocked && !confirm(_('¿Bloquear %s? El router lo desconectará de sus redes WiFi y no le dejará volver.').format(label))) return;
 			return self.saveHost(mac, { name: cu.name || '', note: cu.note || '', icon: cu.icon || '', blocked: !blocked, quiet: true })
 				.then(function(ok) { if (ok && !blocked) return kick(90000); });
 		}));
-		list.push(row('Eliminar', 'danger', 'Olvida su nombre, nota, icono, bloqueo y límite de velocidad.', function() {
-			if (!confirm('¿Eliminar los ajustes de ' + label + '? Se borran su nombre, nota, icono, bloqueo y límite de velocidad. Su historial y sus reglas de tráfico se conservan.')) return;
+		list.push(row(_('Eliminar'), 'danger', _('Olvida su nombre, nota, icono, bloqueo y límite de velocidad.'), function() {
+			if (!confirm(_('¿Eliminar los ajustes de %s? Se borran su nombre, nota, icono, bloqueo y límite de velocidad. Su historial y sus reglas de tráfico se conservan.').format(label))) return;
 			var prof = '';
 			(uci.sections('consola', 'velperfil') || []).forEach(function(p) {
 				if (L.toArray(p.mac).map(function(m) { return String(m).toUpperCase(); }).indexOf(mac) >= 0) prof = p['.name'];
 			});
 			return self.saveHost(mac, { name: '', note: '', icon: '', blocked: false, oldProf: prof, newProf: '' }).then(function(ok) {
-				if (ok && blocked && wifi) ui.addNotification(null, E('p', {}, [ 'Ajustes eliminados. ' + label + ' ya puede volver a conectarse.' ]), 'info');
+				if (ok && blocked && wifi) ui.addNotification(null, E('p', {}, [ _('Ajustes eliminados. %s ya puede volver a conectarse.').format(label) ]), 'info');
 			});
 		}));
 		return E('div', { 'class': 'c-pcard c-pactlist' }, list.concat(wifi ? [] : [
-			E('p', { 'class': 'c-muted c-tnote' }, [ n.wired ? 'Los equipos por cable no se pueden desconectar ni bloquear desde el router: hazlo en su puerto o con una regla de tráfico.' : 'Este equipo no está en una red WiFi de este router.' ])
+			E('p', { 'class': 'c-muted c-tnote' }, [ n.wired ? _('Los equipos por cable no se pueden desconectar ni bloquear desde el router: hazlo en su puerto o con una regla de tráfico.') : _('Este equipo no está en una red WiFi de este router.') ])
 		]));
 	},
 
@@ -1308,7 +1308,7 @@ return view.extend({
 			if (v.newProf) {
 				var lst = listOf(v.newProf).concat([ mac ]);
 				if (v.newProf === 'vp_ilimitado' && !uci.get('consola', 'vp_ilimitado'))
-					ops.push(function() { return callUciAdd('consola', 'velperfil', 'vp_ilimitado', { id: '1', nombre: 'Ilimitado', mac: lst }); });
+					ops.push(function() { return callUciAdd('consola', 'velperfil', 'vp_ilimitado', { id: '1', nombre: _('Ilimitado'), mac: lst }); });
 				else ops.push(function() { return callUciSet('consola', v.newProf, { mac: lst }); });
 			}
 		}
@@ -1338,12 +1338,12 @@ return view.extend({
 
 		var seq = ops.reduce(function(a, f) { return a.then(f); }, Promise.resolve());
 		return seq.then(function() { return Promise.all(cfgs.map(function(c) { return callCommit(c); })); })
-			.then(function() { if (profChanged) return callAplicar().then(function(r) { if (!r || r.ok === false) throw new Error((r && r.error) || 'el router no pudo aplicar el límite'); }); })
+			.then(function() { if (profChanged) return callAplicar().then(function(r) { if (!r || r.ok === false) throw new Error(r && r.error ? _(r.error) : _('el router no pudo aplicar el límite')); }); })
 			.then(function() { cfgs.forEach(function(c) { uci.unload(c); }); return Promise.all(cfgs.map(function(c) { return uci.load(c); })); })
 			.then(function() { self.cache = null; return self.refresh(); })
 			.then(function() { if (self.panelMode === 'node' && self.ptab === 'set') self.paintPanel(); return true; })
 			.catch(function(e) {
-				ui.addNotification(null, E('p', {}, [ 'No se pudo guardar: ' + (e && e.message || e) + '. Si acabas de actualizar el tema, cierra la sesión y vuelve a entrar.' ]), 'danger');
+				ui.addNotification(null, E('p', {}, [ _('No se pudo guardar: %s. Si acabas de actualizar el tema, cierra la sesión y vuelve a entrar.').format(e && e.message || e) ]), 'danger');
 				return false;
 			});
 	},
@@ -1362,19 +1362,19 @@ return view.extend({
 		var relay = net.proto === 'static' && (uci.sections('network', 'interface') || []).some(function(x) { return x.proto === 'relay' && L.toArray(x.network).indexOf(name) >= 0; });
 		return [
 			this.head('net', cap(name), net.addr + '/' + net.mask),
-			s('Red', [
-				k('Nombre', cap(name)),
-				k('Dirección del router', net.addr),
-				k('Subred', net.addr.replace(/\.\d+$/, '.0') + '/' + net.mask),
-				k('Tipo', relay ? 'Relé de la red superior' : net.proto === 'dhcp' ? 'Cliente DHCP' : net.proto === 'static' ? 'Dirección fija' : net.proto),
-				k('Dispositivo', net.dev),
-				k('Equipos en el mapa', String(hosts.length) + (g.counts.nets[name] > hosts.length ? ' (de ' + g.counts.nets[name] + ')' : ''))
+			s(_('Red'), [
+				k(_('Nombre'), cap(name)),
+				k(_('Dirección del router'), net.addr),
+				k(_('Subred'), net.addr.replace(/\.\d+$/, '.0') + '/' + net.mask),
+				k(_('Tipo'), relay ? _('Relé de la red superior') : net.proto === 'dhcp' ? _('Cliente DHCP') : net.proto === 'static' ? _('Dirección fija') : net.proto),
+				k(_('Dispositivo'), net.dev),
+				k(_('Equipos en el mapa'), String(hosts.length) + (g.counts.nets[name] > hosts.length ? (' ' + _('(de %s)').format(g.counts.nets[name])) : ''))
 			]),
-			rows.length ? s('Equipos', rows) : s('', [ E('p', { 'class': 'c-muted' }, [ 'No hay equipos de esta red en el mapa ahora mismo.' ]) ]),
+			rows.length ? s(_('Equipos'), rows) : s('', [ E('p', { 'class': 'c-muted' }, [ _('No hay equipos de esta red en el mapa ahora mismo.') ]) ]),
 			s('', [
-				E('p', { 'class': 'c-muted c-note' }, [ 'Los equipos de otras redes se atenúan en el mapa mientras este panel está abierto.' ]),
-				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ 'Editar la red en Ajustes → Redes' ]), E('br'),
-				E('a', { 'class': 'c-link', 'href': L.url('admin/network/firewall/consola') }, [ 'Ver su zona y qué puede hacer' ])
+				E('p', { 'class': 'c-muted c-note' }, [ _('Los equipos de otras redes se atenúan en el mapa mientras este panel está abierto.') ]),
+				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ _('Editar la red en Ajustes → Redes') ]), E('br'),
+				E('a', { 'class': 'c-link', 'href': L.url('admin/network/firewall/consola') }, [ _('Ver su zona y qué puede hacer') ])
 			])
 		];
 	},
@@ -1389,7 +1389,7 @@ return view.extend({
 		};
 		var group = function(title, items) { return E('div', { 'class': 'c-pcard c-optgroup' }, [ title ? E('h4', {}, [ title ]) : '' ].concat(items)); };
 		var nets = Object.keys(g.counts.nets).sort();
-		var reset = E('a', { 'href': '#', 'class': 'c-link c-opts-reset' }, [ 'Restaurar predeterminado' ]);
+		var reset = E('a', { 'href': '#', 'class': 'c-link c-opts-reset' }, [ _('Restaurar predeterminado') ]);
 		reset.addEventListener('click', function(ev) {
 			ev.preventDefault();
 			Object.assign(P, { kinds: {}, nets: {}, labels: {}, collapsed: {} });
@@ -1401,21 +1401,21 @@ return view.extend({
 			return a;
 		}));
 		return [
-			this.head('sliders', 'Opciones de visualización', 'Se guardan en este navegador'),
-			group('Clientes', [
-				check('WiFi de 2,4 GHz', P.kinds.w24 !== false, g.counts.kinds.w24, function(on) { P.kinds.w24 = on; }),
-				check('WiFi de 5 GHz', P.kinds.w5 !== false, g.counts.kinds.w5, function(on) { P.kinds.w5 = on; }),
-				check('Por cable', P.kinds.wired !== false, g.counts.kinds.wired, function(on) { P.kinds.wired = on; })
+			this.head('sliders', _('Opciones de visualización'), _('Se guardan en este navegador')),
+			group(_('Clientes'), [
+				check(_('WiFi de 2,4 GHz'), P.kinds.w24 !== false, g.counts.kinds.w24, function(on) { P.kinds.w24 = on; }),
+				check(_('WiFi de 5 GHz'), P.kinds.w5 !== false, g.counts.kinds.w5, function(on) { P.kinds.w5 = on; }),
+				check(_('Por cable'), P.kinds.wired !== false, g.counts.kinds.wired, function(on) { P.kinds.wired = on; })
 			]),
-			nets.length > 1 ? group('Redes', nets.map(function(nm) {
+			nets.length > 1 ? group(_('Redes'), nets.map(function(nm) {
 				return check(cap(nm), P.nets[nm] !== false, g.counts.nets[nm], function(on) { P.nets[nm] = on; });
 			})) : null,
-			group('Etiquetas de las líneas', [
-				check('Nombre de la red WiFi', this.labelOn('ssid'), null, function(on) { P.labels.ssid = on; }),
-				check('Señal WiFi (dBm)', this.labelOn('signal'), null, function(on) { P.labels.signal = on; }),
-				check('Puerto y velocidad del cable', this.labelOn('port'), null, function(on) { P.labels.port = on; })
+			group(_('Etiquetas de las líneas'), [
+				check(_('Nombre de la red WiFi'), this.labelOn('ssid'), null, function(on) { P.labels.ssid = on; }),
+				check(_('Señal WiFi (dBm)'), this.labelOn('signal'), null, function(on) { P.labels.signal = on; }),
+				check(_('Puerto y velocidad del cable'), this.labelOn('port'), null, function(on) { P.labels.port = on; })
 			]),
-			group('Orientación', [ orient ]),
+			group(_('Orientación'), [ orient ]),
 			E('div', { 'class': 'c-panel-sect' }, [ reset ])
 		].filter(Boolean);
 	},
@@ -1452,39 +1452,39 @@ return view.extend({
 		this.panelEl = E('aside', { 'class': 'c-panel' });
 		this.chipsEl = E('div', { 'class': 'c-tchips' });
 
-		this.trafficBtn = btn('flow', 'Mostrar u ocultar el tráfico en tiempo real', function() {
+		this.trafficBtn = btn('flow', _('Mostrar u ocultar el tráfico en tiempo real'), function() {
 			self.prefs.traffic = !self.prefs.traffic; self.savePrefs(); self.update();
 			if (self.graph) self.graph.order.forEach(function(id) { if (self.els[id]) self.fillNode(self.els[id], self.graph.nodes[id]); });
 		});
 		var bar = E('div', { 'class': 'c-tbar' }, [
 			E('div', { 'class': 'c-tbar-grp' }, [
-				btn('sliders', 'Opciones de visualización', function() {
+				btn('sliders', _('Opciones de visualización'), function() {
 					if (self.panelMode === 'opts') return self.closePanel();
 					self.panelMode = 'opts'; self.sel = null; self.netSel = null; self.update(); self.paintChips(); self.paintPanel();
 				}),
 				this.trafficBtn,
-				btn('rotate', 'Cambiar la orientación (horizontal o vertical)', function() { self.setOrient(self.orient() === 'v' ? 'h' : 'v'); })
+				btn('rotate', _('Cambiar la orientación (horizontal o vertical)'), function() { self.setOrient(self.orient() === 'v' ? 'h' : 'v'); })
 			]),
 			E('div', { 'class': 'c-tbar-grp' }, [
-				btn('plus', 'Crear una red', function() { location.href = L.url('admin/network/network') + '#c-add=static'; }),
+				btn('plus', _('Crear una red'), function() { location.href = L.url('admin/network/network') + '#c-add=static'; }),
 				this.chipsEl
 			])
 		]);
-		this.zoomIn = btn('plus', 'Acercar', function() { self.zoomAt(1.25, null, null, true); });
-		this.zoomOut = btn('minus', 'Alejar', function() { self.zoomAt(0.8, null, null, true); });
+		this.zoomIn = btn('plus', _('Acercar'), function() { self.zoomAt(1.25, null, null, true); });
+		this.zoomOut = btn('minus', _('Alejar'), function() { self.zoomAt(0.8, null, null, true); });
 		var zoom = E('div', { 'class': 'c-tzoom' }, [
-			btn('fit', 'Encuadrar toda la red', function() { self.fit(true); }),
+			btn('fit', _('Encuadrar toda la red'), function() { self.fit(true); }),
 			E('div', { 'class': 'c-tzoom-pm' }, [ this.zoomIn, this.zoomOut ])
 		]);
 		var legend = E('div', { 'class': 'c-tlegend' }, [
 			E('span', {}, [ E('i', { 'class': 'c-leg-wired' }), 'Cable' ]),
 			E('span', {}, [ E('i', { 'class': 'c-leg-wifi' }), 'WiFi' ]),
-			E('span', {}, [ E('i', { 'class': 'c-leg-net' }), 'A través de la red' ])
+			E('span', {}, [ E('i', { 'class': 'c-leg-net' }), _('A través de la red') ])
 		]);
 
-		var stage = this.stageEl = E('div', { 'class': 'c-topo-stage', 'tabindex': '0', 'aria-label': 'Mapa de la red. Usa + y − para el zoom, 0 para encuadrar y las flechas para moverte.' }, [
+		var stage = this.stageEl = E('div', { 'class': 'c-topo-stage', 'tabindex': '0', 'aria-label': _('Mapa de la red. Usa + y − para el zoom, 0 para encuadrar y las flechas para moverte.') }, [
 			this.worldEl, bar, zoom, legend,
-			this.waitEl = E('div', { 'class': 'c-topo-wait' }, [ E('span', { 'class': 'spinning' }, [ 'Dibujando la red…' ]) ])
+			this.waitEl = E('div', { 'class': 'c-topo-wait' }, [ E('span', { 'class': 'spinning' }, [ _('Dibujando la red…') ]) ])
 		]);
 		this.wrapEl = E('div', { 'class': 'c-topo' }, [ stage, this.panelEl ]);
 		this.bindCanvas();

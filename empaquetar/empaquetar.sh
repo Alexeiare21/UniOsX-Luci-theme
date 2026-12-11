@@ -107,7 +107,7 @@ fi
 $FAKE sh -c 'chown -R 0:0 "$0" && exec "$@"' "$ROOT" "$APK" mkpkg \
 	--info "name:$PKG" \
 	--info "version:$VER-r1" \
-	--info "description:Tema Consola para LuCI: panel, topología, clientes, zonas de seguridad y ayudas en español" \
+	--info "description:Tema Consola para LuCI: panel, topología, clientes, zonas de seguridad y ayudas (español e inglés)" \
 	--info "arch:noarch" \
 	--info "license:Apache-2.0" \
 	--info "origin:$PKG" \

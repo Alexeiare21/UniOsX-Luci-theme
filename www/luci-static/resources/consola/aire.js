@@ -49,7 +49,7 @@ function ic(n) {
 }
 /* [ texto, clase, barras ] */
 function exp(d) {
-	return d >= -60 ? [ 'Excelente', 'cw-x-ok', 4 ] : d >= -70 ? [ 'Buena', 'cw-x-good', 3 ] : d >= -78 ? [ 'Regular', 'cw-x-warn', 2 ] : [ 'Débil', 'cw-x-err', 1 ];
+	return d >= -60 ? [ _('Excelente'), 'cw-x-ok', 4 ] : d >= -70 ? [ _('Buena'), 'cw-x-good', 3 ] : d >= -78 ? [ _('Regular'), 'cw-x-warn', 2 ] : [ _('Débil'), 'cw-x-err', 1 ];
 }
 function sig(d) {
 	var n = d == null ? 0 : exp(d)[2];
@@ -57,24 +57,24 @@ function sig(d) {
 		return '<rect class="' + (i < n ? 'cw-a' : '') + '" x="' + (i * 5 + .5) + '" y="' + (13 - i * 4) + '" width="3.4" height="' + (4 + i * 4) + '" rx="1"/>';
 	}).join('') + '</svg>';
 }
-function banda(b) { return b === '2' ? '2,4 GHz' : b + ' GHz'; }
-function bandas(l) { return l.map(function(b) { return b === '2' ? '2,4' : b; }).join(' y ') + ' GHz'; }
+function banda(b) { return b === '2' ? _('2,4 GHz') : b + ' GHz'; }
+function bandas(l) { return l.map(function(b) { return b === '2' ? (window.C_EN ? '2.4' : '2,4') : b; }).join(' ' + _('y') + ' ') + ' GHz'; }
 function ancho(ht) { var m = /(\d+)(\+80)?$/.exec(ht || ''); return m ? (m[2] ? 160 : +m[1]) : 20; }
 function tipo(t) { return /\bbe\b/.test(t) ? 'WiFi 7' : /\bax\b/.test(t) ? 'WiFi 6' : /\bac\b/.test(t) ? 'WiFi 5' : /\bn\b/.test(t) ? 'WiFi 4' : '–'; }
-function mbps(k) { return k ? (k >= 1e4 ? Math.round(k / 1e3) : (k / 1e3).toFixed(1).replace('.', ',')) : null; }
+function mbps(k) { return k ? (k >= 1e4 ? Math.round(k / 1e3) : (k / 1e3).toFixed(1).replace('.', window.C_EN ? '.' : ',')) : null; }
 function canalDe(f) { return f >= 5955 ? (f - 5950) / 5 : f >= 5000 ? (f - 5000) / 5 : f === 2484 ? 14 : (f - 2407) / 5; }
 
 /* [ clave para el cliente en uci, texto, hace falta usuario, abierta ] a partir de lo que anuncia una red */
 function seguridad(e) {
-	if (!e || !e.enabled) return [ 'none', 'Abierta', false, true ];
+	if (!e || !e.enabled) return [ 'none', _('Abierta'), false, true ];
 	var w = e.wpa || [], a = e.authentication || [], tiene = function(x) { return a.indexOf(x) >= 0; }, v = function(n) { return w.indexOf(n) >= 0; };
 	if (!w.length) return [ null, 'WEP' ];
-	if (tiene('owe')) return [ 'owe', 'Abierta cifrada', false, true ];
-	if (tiene('802.1x')) return v(3) ? (v(2) ? [ 'wpa3-mixed', 'WPA2/WPA3 empresa', true ] : [ 'wpa3', 'WPA3 empresa', true ]) : [ 'wpa2', 'WPA2 empresa', true ];
+	if (tiene('owe')) return [ 'owe', _('Abierta cifrada'), false, true ];
+	if (tiene('802.1x')) return v(3) ? (v(2) ? [ 'wpa3-mixed', _('WPA2/WPA3 empresa'), true ] : [ 'wpa3', _('WPA3 empresa'), true ]) : [ 'wpa2', _('WPA2 empresa'), true ];
 	if (tiene('sae')) return tiene('psk') ? [ 'sae-mixed', 'WPA2/WPA3' ] : [ 'sae', 'WPA3' ];
 	return v(2) ? (v(1) ? [ 'psk-mixed', 'WPA/WPA2' ] : [ 'psk2', 'WPA2' ]) : [ 'psk', 'WPA' ];
 }
-var SEG = { none: 'Abierta', owe: 'Abierta cifrada', psk: 'WPA', psk2: 'WPA2', 'psk-mixed': 'WPA/WPA2', sae: 'WPA3', 'sae-mixed': 'WPA2/WPA3', wpa2: 'WPA2 empresa', wpa3: 'WPA3 empresa', 'wpa3-mixed': 'WPA2/WPA3 empresa' };
+var SEG = { none: _('Abierta'), owe: _('Abierta cifrada'), psk: 'WPA', psk2: 'WPA2', 'psk-mixed': 'WPA/WPA2', sae: 'WPA3', 'sae-mixed': 'WPA2/WPA3', wpa2: _('WPA2 empresa'), wpa3: _('WPA3 empresa'), 'wpa3-mixed': _('WPA2/WPA3 empresa') };
 function segTxt(e) { return SEG[String(e || 'none').replace(/\+.*$/, '')] || e; }
 
 /* de menos a más segura, para no bajar nunca sin avisar: cualquiera puede emitir una red con el mismo nombre */
@@ -106,7 +106,7 @@ function descarta(n) {
    siendo el aviso del último cambio guardado. */
 var vuelta = 0, PREV = 'consola-aplica-s';
 function cuentaAtras() {
-	var n = ++vuelta, s = 15, t0 = Date.now(), nodo = ui.cToast ? ui.cToast('Aplicando el cambio…', 'info', true) : null, tx = nodo && nodo.lastChild;
+	var n = ++vuelta, s = 15, t0 = Date.now(), nodo = ui.cToast ? ui.cToast(_('Aplicando el cambio…'), 'info', true) : null, tx = nodo && nodo.lastChild;
 	try { s = Math.min(45, Math.max(6, +localStorage.getItem(PREV) || 15)); } catch (e) {}
 	/* los segundos no se leen en voz alta uno a uno: el aviso es una zona que se anuncia sola */
 	var num = document.createElement('b'), barra = document.createElement('i');
@@ -114,7 +114,7 @@ function cuentaAtras() {
 	if (nodo) { nodo.classList.add('c-toast-cuenta'); tx.appendChild(num); nodo.appendChild(barra); }
 	var pinta = function() {
 		var q = Math.ceil(s - (Date.now() - t0) / 1e3);
-		num.textContent = q > 0 ? ' Listo en ' + q + ' s' : ' Un momento más';
+		num.textContent = q > 0 ? (' ' + _('Listo en %s s').format(q)) : (' ' + _('Un momento más'));
 		barra.style.transform = 'scaleX(' + Math.min(1, (Date.now() - t0) / 1e3 / s) + ')';
 	};
 	pinta();
@@ -164,8 +164,8 @@ return baseclass.extend({
 		var listo = function() {
 			/* con el panel abierto, el aviso de la barra superior quedaría tapado: se dice en el botón */
 			var tx = b && b.lastChild;
-			if (dr && dr.open && tx && tx.nodeType === 3) { tx.data = 'Copiada'; window.setTimeout(function() { tx.data = 'Copiar'; }, 1600); }
-			else self.toast('Dirección copiada');
+			if (dr && dr.open && tx && tx.nodeType === 3) { tx.data = _('Copiada'); window.setTimeout(function() { tx.data = _('Copiar'); }, 1600); }
+			else self.toast(_('Dirección copiada'));
 		};
 		/* sin HTTPS el navegador no deja usar el portapapeles: se copia a la antigua */
 		if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(listo, listo);
@@ -196,8 +196,7 @@ return baseclass.extend({
 			dr.addEventListener('click', function(e) { if (e.target.closest('[data-a=cerrar]')) self.cerrar(); });
 			document.body.appendChild(dr);
 		}
-		dr.innerHTML = '<div class="cw-dr-h"><div><h3 id="cw-dr-t">' + titulo + '</h3>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><button type="button" class="cw-dr-x" data-a="cerrar" aria-label="Cerrar">' + ic('x') + '</button></div>' +
-			(antes || '') + '<div class="cw-dr-b">' + cuerpo + '</div>' + (pie ? '<div class="cw-dr-f">' + pie + '</div>' : '');
+		dr.innerHTML = '<div class="cw-dr-h"><div><h3 id="cw-dr-t">' + titulo + '</h3>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><button type="button" class="cw-dr-x" data-a="cerrar" aria-label="' + _('Cerrar') + '">' + ic('x') + '</button></div>' + (antes || '') + '<div class="cw-dr-b">' + cuerpo + '</div>' + (pie ? '<div class="cw-dr-f">' + pie + '</div>' : '');
 		if (!dr.open) dr.showModal();
 		return dr;
 	},
@@ -212,7 +211,7 @@ return baseclass.extend({
 
 	confirma: function(titulo, texto, boton, fn) {
 		var self = this;
-		this.abrir(titulo, '', '<p>' + texto + '</p>', '<button type="button" class="cw-btn" data-a="cerrar">Cancelar</button><button type="button" class="cw-btn cw-pri" id="cw-si">' + boton + '</button>');
+		this.abrir(titulo, '', '<p>' + texto + '</p>', '<button type="button" class="cw-btn" data-a="cerrar">' + _('Cancelar') + '</button><button type="button" class="cw-btn cw-pri" id="cw-si">' + boton + '</button>');
 		dr.querySelector('#cw-si').onclick = function() { self.cerrar(); fn(); };
 	},
 
@@ -248,17 +247,17 @@ return baseclass.extend({
 		}).then(function(hecho) {
 			/* ya está guardado: se puede salir de la página aunque las redes sigan arrancando */
 			window.removeEventListener('beforeunload', salir);
-			if (!hecho) { if (para()) self.toast('No había nada que cambiar', 'info'); return self.recarga(); }
+			if (!hecho) { if (para()) self.toast(_('No había nada que cambiar'), 'info'); return self.recarga(); }
 			return self.recarga().then(function() { return emiten(t0); }).then(function(ok) {
 				if (!para(ok)) return;
-				if (ok) self.toast(txt || 'Guardado');
-				else self.toast('Guardado, pero alguna red todavía no emite', 'warn');
+				if (ok) self.toast(txt || _('Guardado'));
+				else self.toast(_('Guardado, pero alguna red todavía no emite'), 'warn');
 			});
 		}, function() {
 			/* el router vuelve atrás, pero el cambio sigue pendiente en la sesión: se descarta para
 			   que no se cuele en el siguiente guardado. Si ya había otros pendientes, no se tocan */
 			return (limpia ? descarta(5) : Promise.resolve(false)).then(function(ok) {
-				if (para()) self.toast(ok ? 'No se ha podido guardar. El router ha vuelto a como estaba.' : 'No se ha podido guardar. El cambio sigue pendiente: revísalo en los cambios sin guardar.', 'err');
+				if (para()) self.toast(ok ? _('No se ha podido guardar. El router ha vuelto a como estaba.') : _('No se ha podido guardar. El cambio sigue pendiente: revísalo en los cambios sin guardar.'), 'err');
 				window.removeEventListener('beforeunload', salir);
 				/* al acabar de esperar a las redes no se recarga: se perdería lo que se esté guardando entretanto */
 				return self.recarga();
@@ -431,10 +430,7 @@ return baseclass.extend({
 	rcard: function(R, on, act) {
 		var a = R.aire && R.aire.ahora, t = a ? Math.round(a[0] + a[1] + a[2]) : null;
 		var lee = function(i, n) { return '<span><i style="background:var(--g-' + i + ')"></i>' + n + '</span>'; };
-		return '<button type="button" class="cw-card cw-rc' + (on ? ' cw-on' : '') + '" data-rc="' + esc(R.id) + '" data-act="' + act + '"' + (act === 'sel' ? ' aria-pressed="' + !!on + '"' : '') + '><span class="cw-rc-t"><strong>' + R.t + '</strong><span>' + (R.off ? 'Apagada' : R.ch ? 'Canal ' + R.ch + ' · ' + R.w + ' MHz' : 'No emite ahora') + '</span><b class="cw-num">' + (t == null ? '' : t + ' % en uso') + '</b></span>' +
-			'<span class="cw-ub">' + (a ? [ 'mio', 'sup', 'otro' ].map(function(c, i) { return '<i style="width:' + a[i] + '%;background:var(--g-' + c + ')"></i>'; }).join('') : '') + '</span>' +
-			'<span class="cw-lg">' + lee('mio', 'Envía') + lee('sup', 'Recibe') + lee('otro', 'Redes vecinas') + '</span>' +
-			'<span class="cw-rc-s"><span>Equipos<br><b class="cw-num">' + R.cl.length + '</b></span><span>Reintentos<br><b class="cw-num">' + R.re + '</b></span><span>Señal media<br><b class="cw-num">' + R.media + '</b></span><span>Tipo<br><b>' + R.std + '</b></span></span></button>';
+		return '<button type="button" class="cw-card cw-rc' + (on ? ' cw-on' : '') + '" data-rc="' + esc(R.id) + '" data-act="' + act + '"' + (act === 'sel' ? ' aria-pressed="' + !!on + '"' : '') + '><span class="cw-rc-t"><strong>' + R.t + '</strong><span>' + (R.off ? _('Apagada') : R.ch ? _('Canal %s · %s MHz').format(R.ch, R.w) : _('No emite ahora')) + '</span><b class="cw-num">' + (t == null ? '' : _('%s %% en uso').format(t)) + '</b></span><span class="cw-ub">' + (a ? [ 'mio', 'sup', 'otro' ].map(function(c, i) { return '<i style="width:' + a[i] + '%;background:var(--g-' + c + ')"></i>'; }).join('') : '') + '</span><span class="cw-lg">' + lee('mio', _('Envía')) + lee('sup', _('Recibe')) + lee('otro', _('Redes vecinas')) + '</span><span class="cw-rc-s"><span>' + _('Equipos') + '<br><b class="cw-num">' + R.cl.length + '</b></span><span>' + _('Reintentos') + '<br><b class="cw-num">' + R.re + '</b></span><span>' + _('Señal media') + '<br><b class="cw-num">' + R.media + '</b></span><span>' + _('Tipo') + '<br><b>' + R.std + '</b></span></span></button>';
 	},
 
 	/* ------------------------------------------------------------ editor de una radio */
@@ -447,17 +443,12 @@ return baseclass.extend({
 			var mx = Math.max.apply(null, r[1].map(function(p) { return p.dbm; }).concat([ 0 ])) || 20;
 			var fam = (/^[A-Z]+/.exec(s.htmode || '') || [ 'HT' ])[0], wa = ancho(s.htmode);
 			var anchos = [ 20, 40, 80, 160 ].filter(function(x) { return (R.htmodes.indexOf(fam + x) >= 0 && (R.b !== '2' || x <= 40)) || x === wa; });
-			var pot = [ [ '', 'Automática' ], [ mx, 'Alta' ], [ mx - 6, 'Media' ], [ mx - 12, 'Baja' ] ], act = s.txpower ? +s.txpower : '';
+			var pot = [ [ '', _('Automática') ], [ mx, 'Alta' ], [ mx - 6, _('Media') ], [ mx - 12, _('Baja') ] ], act = s.txpower ? +s.txpower : '';
 			if (!pot.some(function(p) { return p[0] === act; })) pot.push([ act, act + ' dBm' ]);
 			var seg = function(id, l, v, u) { return '<div class="cw-seg" data-seg="' + id + '" data-v="' + v + '">' + l.map(function(x) { return '<button type="button" class="' + (x[0] === v ? 'cw-on' : '') + '" aria-pressed="' + (x[0] === v) + '" data-v="' + x[0] + '">' + x[1] + (u || '') + '</button>'; }).join('') + '</div>'; };
-			var d = self.abrir('Radio de ' + R.t, 'Este router',
-				(m ? '<div class="cw-note cw-info">' + ic('info') + '<div><strong>El canal lo marca «' + esc(m.ssid) + '»</strong>Mientras el router esté conectado a esa WiFi, esta radio usa su mismo canal.</div></div>' : '') +
-				'<div class="cw-fld"><span class="cw-l">Ancho de canal</span>' + seg('w', anchos.map(function(x) { return [ x, x ]; }), wa, ' MHz') + '<p class="cw-h">Más ancho es más rápido, pero choca con más redes vecinas.</p></div>' +
-				'<div class="cw-fld"><label for="cw-r-c">Canal</label><select class="cw-inp" id="cw-r-c"' + (m ? ' disabled' : '') + '>' + [ 'auto' ].concat(chs).map(function(x) { return '<option value="' + x + '"' + (String(x) === String(s.channel || 'auto') ? ' selected' : '') + '>' + (x === 'auto' ? 'Automático' : x) + '</option>'; }).join('') + '</select></div>' +
-				'<div class="cw-fld"><span class="cw-l">Potencia</span>' + seg('p', pot, act) + '<p class="cw-h">Al máximo son ' + mx + ' dBm.</p></div>' +
-				'<label class="cw-chk"><input type="checkbox" id="cw-r-on"' + (R.off ? '' : ' checked') + '><span>Radio encendida</span></label>' +
-				'<div class="cw-note">' + ic('info') + '<div>Al guardar, los equipos de esta banda se desconectan unos segundos.</div></div>',
-				'<button type="button" class="cw-btn" data-a="cerrar">Cancelar</button><button type="button" class="cw-btn cw-pri" id="cw-ok">Guardar</button>');
+			var d = self.abrir(_('Radio de %s').format(R.t), _('Este router'),
+				(m ? ('<div class="cw-note cw-info">' + ic('info') + '<div>' + _('<strong>El canal lo marca «%s»</strong>Mientras el router esté conectado a esa WiFi, esta radio usa su mismo canal.').format(esc(m.ssid)) + '</div></div>') : '') + '<div class="cw-fld"><span class="cw-l">' + _('Ancho de canal') + '</span>' + seg('w', anchos.map(function(x) { return [ x, x ]; }), wa, ' MHz') + '<p class="cw-h">' + _('Más ancho es más rápido, pero choca con más redes vecinas.') + '</p></div><div class="cw-fld"><label for="cw-r-c">' + _('Canal') + '</label><select class="cw-inp" id="cw-r-c"' + (m ? ' disabled' : '') + '>' + [ 'auto' ].concat(chs).map(function(x) { return '<option value="' + x + '"' + (String(x) === String(s.channel || 'auto') ? ' selected' : '') + '>' + (x === 'auto' ? _('Automático') : x) + '</option>'; }).join('') + '</select></div><div class="cw-fld"><span class="cw-l">' + _('Potencia') + '</span>' + seg('p', pot, act) + '<p class="cw-h">' + _('Al máximo son %s dBm.').format(mx) + '</p></div><label class="cw-chk"><input type="checkbox" id="cw-r-on"' + (R.off ? '' : ' checked') + '><span>' + _('Radio encendida') + '</span></label><div class="cw-note">' + ic('info') + '<div>' + _('Al guardar, los equipos de esta banda se desconectan unos segundos.') + '</div></div>',
+				'<button type="button" class="cw-btn" data-a="cerrar">' + _('Cancelar') + '</button><button type="button" class="cw-btn cw-pri" id="cw-ok">' + _('Guardar') + '</button>');
 			d.querySelectorAll('[data-seg] button').forEach(function(b) {
 				b.onclick = function() {
 					var g = b.parentNode; g.dataset.v = b.dataset.v;
@@ -472,7 +463,7 @@ return baseclass.extend({
 				cambia('txpower', v('p'));
 				if (d.querySelector('#cw-r-on').checked === R.off) cambia('disabled', R.off ? '0' : '1');
 				self.cerrar();
-				self.aplica('Radio guardada').then(fin);
+				self.aplica(_('Radio guardada')).then(fin);
 			};
 		});
 	}

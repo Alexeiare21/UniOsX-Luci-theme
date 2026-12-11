@@ -36,23 +36,23 @@ function model() {
 		var n = s['.name'], r = relayOf[n], vm = /\.(\d+)$/.exec(s.device || ''), bits = [];
 		if (s.proto === 'relay') {
 			var rl = relayOf[list(s.network)[0]] || {};
-			info[n] = { aux: true, text: 'Relé: une ' + (rl.local || []).join(', ') + ' con el enlace ' + (rl.up || '?') + (s.gateway ? ' · puerta de enlace ' + s.gateway : '') };
+			info[n] = { aux: true, text: _('Relé: une %s con el enlace %s%s').format((rl.local || []).join(', '), rl.up || '?', s.gateway ? (' ' + _('· puerta de enlace %s').format(s.gateway)) : '') };
 			return;
 		}
 		if (r && r.up === n) {
-			info[n] = { aux: true, text: 'Enlace WiFi cliente hacia «' + staOf[n] + '» · lo usa ' + r.relay + ' para extender ' + r.local.join(', ') };
+			info[n] = { aux: true, text: _('Enlace WiFi cliente hacia «%s» · lo usa %s para extender %s').format(staOf[n], r.relay, r.local.join(', ')) };
 			return;
 		}
 		if (n !== 'wan' && wanDev && s.device === wanDev) {
-			info[n] = { aux: true, text: 'Misma conexión que wan, para ' + (s.proto === 'dhcpv6' ? 'IPv6' : s.proto) };
+			info[n] = { aux: true, text: _('Misma conexión que wan, para %s').format(s.proto === 'dhcpv6' ? 'IPv6' : s.proto) };
 			return;
 		}
-		if (staOf[n]) bits.push('Enlace WiFi cliente hacia «' + staOf[n] + '»');
+		if (staOf[n]) bits.push(_('Enlace WiFi cliente hacia «%s»').format(staOf[n]));
 		if (vm) bits.push('VLAN ' + vm[1]);
-		if (r) bits.push('Extendida por relé desde «' + (staOf[r.up] || r.up) + '»');
+		if (r) bits.push(_('Extendida por relé desde «%s»').format(staOf[r.up] || r.up));
 		if (apOf[n]) bits.push('WiFi: ' + apOf[n].join(', '));
-		if (n === 'wan') bits.push('Puerto de Internet por cable');
-		else if (s.gateway) bits.push('Gestión del router · puerta de enlace ' + s.gateway);
+		if (n === 'wan') bits.push(_('Puerto de Internet por cable'));
+		else if (s.gateway) bits.push(_('Gestión del router · puerta de enlace %s').format(s.gateway));
 		info[n] = { aux: false, text: bits.join(' · ') };
 	});
 	return info;
@@ -88,8 +88,8 @@ return baseclass.extend({
 		var head = host.querySelector('.c-if-group');
 		if (aux && !head)
 			host.appendChild(E('div', { 'class': 'c-if-group' }, [
-				E('strong', {}, [ 'Interfaces auxiliares' ]),
-				E('span', {}, [ 'Relés, enlaces WiFi cliente y conexiones IPv6 que dan servicio a las redes de arriba. Normalmente no hace falta tocarlas.' ])
+				E('strong', {}, [ _('Interfaces auxiliares') ]),
+				E('span', {}, [ _('Relés, enlaces WiFi cliente y conexiones IPv6 que dan servicio a las redes de arriba. Normalmente no hace falta tocarlas.') ])
 			]));
 		else if (!aux && head)
 			head.remove();

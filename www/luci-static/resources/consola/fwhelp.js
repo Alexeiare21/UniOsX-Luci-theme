@@ -39,16 +39,16 @@ var callCounters = rpc.declare({ object: 'consola.fw', method: 'counters', expec
 
 /* reglas que trae OpenWrt por defecto, con lo que hacen en lenguaje sencillo */
 var BUILTIN = {
-	'Allow-DHCP-Renew': 'Deja que tu proveedor de Internet renueve la dirección de este router.',
-	'Allow-Ping': 'Este router responde al ping que llega desde Internet.',
-	'Allow-IGMP': 'Deja entrar la multidifusión IPv4 (por ejemplo, IPTV del proveedor).',
-	'Allow-DHCPv6': 'Deja que tu proveedor asigne direcciones IPv6 a este router.',
-	'Allow-MLD': 'Multidifusión IPv6: necesaria para que IPv6 funcione bien.',
-	'Allow-ICMPv6-Input': 'Mensajes de control IPv6 hacia este router. Si los bloqueas, IPv6 falla.',
-	'Allow-ICMPv6-Forward': 'Mensajes de control IPv6 hacia tus equipos. Si los bloqueas, IPv6 falla.',
-	'Allow-IPSec-ESP': 'Deja pasar VPN IPsec iniciadas desde Internet hacia la red lan.',
-	'Allow-ISAKMP': 'Negociación de VPN IPsec desde Internet hacia la red lan.',
-	'Support-UDP-Traceroute': 'Este router responde a traceroute desde Internet.'
+	'Allow-DHCP-Renew': _('Deja que tu proveedor de Internet renueve la dirección de este router.'),
+	'Allow-Ping': _('Este router responde al ping que llega desde Internet.'),
+	'Allow-IGMP': _('Deja entrar la multidifusión IPv4 (por ejemplo, IPTV del proveedor).'),
+	'Allow-DHCPv6': _('Deja que tu proveedor asigne direcciones IPv6 a este router.'),
+	'Allow-MLD': _('Multidifusión IPv6: necesaria para que IPv6 funcione bien.'),
+	'Allow-ICMPv6-Input': _('Mensajes de control IPv6 hacia este router. Si los bloqueas, IPv6 falla.'),
+	'Allow-ICMPv6-Forward': _('Mensajes de control IPv6 hacia tus equipos. Si los bloqueas, IPv6 falla.'),
+	'Allow-IPSec-ESP': _('Deja pasar VPN IPsec iniciadas desde Internet hacia la red lan.'),
+	'Allow-ISAKMP': _('Negociación de VPN IPsec desde Internet hacia la red lan.'),
+	'Support-UDP-Traceroute': _('Este router responde a traceroute desde Internet.')
 };
 
 var ACRO = { lan: 'LAN', iot: 'IoT', vpn: 'VPN', dmz: 'DMZ', wg: 'WireGuard' };
@@ -60,8 +60,8 @@ function nice(n) {
 function arr(v) { return v == null || v === '' ? [] : Array.isArray(v) ? v : String(v).split(/\s+/).filter(Boolean); }
 
 function zoneLabel(name) {
-	if (name == null || name === '') return 'Este router';
-	if (name === '*') return 'Cualquier zona';
+	if (name == null || name === '') return _('Este router');
+	if (name === '*') return _('Cualquier zona');
 	var z = (uci.sections('firewall', 'zone') || []).filter(function(s) { return s.name === name; })[0];
 	if (!z) return name;
 	var nets = arr(z.network);
@@ -72,204 +72,204 @@ function zoneLabel(name) {
 
 function fmtNum(n) {
 	if (n < 1000) return String(n);
-	if (n < 1e6) return (n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace('.', ',') + ' mil';
-	if (n < 1e9) return (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ',') + ' M';
-	return (n / 1e9).toFixed(1).replace('.', ',') + ' mil M';
+	if (n < 1e6) return _('%s mil').format((n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace('.', window.C_EN ? '.' : ','));
+	if (n < 1e9) return (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', window.C_EN ? '.' : ',') + ' M';
+	return _('%s mil M').format((n / 1e9).toFixed(1).replace('.', window.C_EN ? '.' : ','));
 }
-function fmtBytes(b) { return '%1024.1mB'.format(b).replace('.', ','); }
+function fmtBytes(b) { return '%1024.1mB'.format(b).replace('.', window.C_EN ? '.' : ','); }
 function fmtAgo(sec) {
 	sec = Math.round(sec);
-	if (sec < 60) return 'hace ' + sec + ' s';
-	if (sec < 3600) return 'hace ' + Math.round(sec / 60) + ' min';
-	if (sec < 86400) return 'hace ' + Math.floor(sec / 3600) + ' h ' + Math.round((sec % 3600) / 60) + ' min';
-	return 'hace ' + Math.floor(sec / 86400) + ' d';
+	if (sec < 60) return _('hace %s s').format(sec);
+	if (sec < 3600) return _('hace %s min').format(Math.round(sec / 60));
+	if (sec < 86400) return _('hace %s h %s min').format(Math.floor(sec / 3600), Math.round((sec % 3600) / 60));
+	return _('hace %s d').format(Math.floor(sec / 86400));
 }
 
 var ACT = {
-	ACCEPT: [ 'ok', 'Permitir' ], DROP: [ 'no', 'Descartar' ], REJECT: [ 're', 'Rechazar' ],
-	NOTRACK: [ 'mk', 'Sin seguimiento' ], HELPER: [ 'mk', 'Ayudante' ], MARK_SET: [ 'mk', 'Marcar' ],
-	MARK_XOR: [ 'mk', 'Marcar' ], DSCP: [ 'mk', 'Prioridad DSCP' ]
+	ACCEPT: [ 'ok', _('Permitir') ], DROP: [ 'no', _('Descartar') ], REJECT: [ 're', _('Rechazar') ],
+	NOTRACK: [ 'mk', _('Sin seguimiento') ], HELPER: [ 'mk', _('Ayudante') ], MARK_SET: [ 'mk', _('Marcar') ],
+	MARK_XOR: [ 'mk', _('Marcar') ], DSCP: [ 'mk', _('Prioridad DSCP') ]
 };
 
 var FILTERS = [
-	[ 'all', 'Todas' ], [ 'allow', 'Permitir' ], [ 'block', 'Bloquear' ],
-	[ 'builtin', 'Integradas' ], [ 'custom', 'Personalizadas' ], [ 'off', 'Desactivadas' ]
+	[ 'all', _('Todas') ], [ 'allow', _('Permitir') ], [ 'block', _('Bloquear') ],
+	[ 'builtin', _('Integradas') ], [ 'custom', _('Personalizadas') ], [ 'off', _('Desactivadas') ]
 ];
 
 /* --- ventana de la regla ------------------------------------------------------------------ */
 
 var SUB = {
-	name: 'Para reconocerla en la lista. También aparece en el registro si activas «registro».',
-	proto: 'Qué tipo de tráfico. TCP y UDP cubren casi todo (web, juegos, llamadas). «Cualquiera» incluye también ping (ICMP).',
-	src: 'De dónde sale el tráfico. «Este router» es para tráfico que genera el propio router.',
-	src_ip: 'Solo los equipos o redes de esta lista. Vacío = todos los de la zona de origen.',
-	src_port: 'Puerto desde el que sale. Casi siempre se deja vacío: los programas eligen uno al azar.',
-	dest: 'Adónde va. «Este router» (dispositivo) es para el tráfico dirigido al propio router: su página, DNS, SSH…',
-	dest_ip: 'Solo hacia estas direcciones. Vacío = cualquier equipo de la zona de destino.',
-	dest_port: 'El servicio al que se conecta: 443 = web segura, 53 = DNS, 22 = SSH. Puedes poner varios separados por espacios o un rango 1000-2000.',
-	target: 'Qué hacer con el tráfico que cumpla todo lo anterior.',
-	direction: 'Avanzado: limitar la regla a una interfaz concreta de entrada o salida. Normalmente basta con las zonas.',
-	device: 'Nombre de la interfaz física (por ejemplo br-lan.20).',
-	family: 'IPv4, IPv6 o las dos. Si pones direcciones IP, se deduce sola.',
-	icmp_type: 'Solo ciertos mensajes ICMP, por ejemplo echo-request (ping).',
-	ipset: 'Usar un conjunto de direcciones definido en «Conjuntos IP» en lugar de una lista fija.',
-	src_mac: 'Identifica al equipo por su dirección física, aunque cambie de IP. Solo funciona con equipos de la misma red.',
-	helper: 'Solo tráfico que use un ayudante de conexión concreto (FTP, SIP…). Casi nunca hace falta.',
-	mark: 'Solo paquetes con una marca puesta por otra regla. Uso avanzado.',
-	dscp: 'Solo paquetes con esta etiqueta de prioridad.',
-	limit: 'Aplica la regla como mucho tantas veces por segundo/minuto. Útil para el ping o para frenar intentos repetidos.',
-	limit_burst: 'Cuántas veces seguidas se permite antes de empezar a limitar.',
-	log: 'Anota en el registro del sistema cada vez que la regla actúa. Útil para comprobar si funciona; desactívalo después.',
-	log_limit: 'Máximo de anotaciones en el registro, para no llenarlo.',
-	weekdays: 'La regla solo actúa estos días. Vacío = todos los días.',
-	monthdays: 'Solo estos días del mes (1-31). Casi nunca hace falta.',
-	start_time: 'Desde qué hora actúa. Puede ser mayor que la de fin (por ejemplo 22:00 a 07:00): cruza la medianoche.',
-	stop_time: 'Hasta qué hora actúa.',
-	start_date: 'A partir de qué fecha. Vacío = desde ya.',
-	stop_date: 'Hasta qué fecha. Vacío = sin final.',
-	utc_time: 'Interpretar las horas en UTC en lugar de la hora del router.'
+	name: _('Para reconocerla en la lista. También aparece en el registro si activas «registro».'),
+	proto: _('Qué tipo de tráfico. TCP y UDP cubren casi todo (web, juegos, llamadas). «Cualquiera» incluye también ping (ICMP).'),
+	src: _('De dónde sale el tráfico. «Este router» es para tráfico que genera el propio router.'),
+	src_ip: _('Solo los equipos o redes de esta lista. Vacío = todos los de la zona de origen.'),
+	src_port: _('Puerto desde el que sale. Casi siempre se deja vacío: los programas eligen uno al azar.'),
+	dest: _('Adónde va. «Este router» (dispositivo) es para el tráfico dirigido al propio router: su página, DNS, SSH…'),
+	dest_ip: _('Solo hacia estas direcciones. Vacío = cualquier equipo de la zona de destino.'),
+	dest_port: _('El servicio al que se conecta: 443 = web segura, 53 = DNS, 22 = SSH. Puedes poner varios separados por espacios o un rango 1000-2000.'),
+	target: _('Qué hacer con el tráfico que cumpla todo lo anterior.'),
+	direction: _('Avanzado: limitar la regla a una interfaz concreta de entrada o salida. Normalmente basta con las zonas.'),
+	device: _('Nombre de la interfaz física (por ejemplo br-lan.20).'),
+	family: _('IPv4, IPv6 o las dos. Si pones direcciones IP, se deduce sola.'),
+	icmp_type: _('Solo ciertos mensajes ICMP, por ejemplo echo-request (ping).'),
+	ipset: _('Usar un conjunto de direcciones definido en «Conjuntos IP» en lugar de una lista fija.'),
+	src_mac: _('Identifica al equipo por su dirección física, aunque cambie de IP. Solo funciona con equipos de la misma red.'),
+	helper: _('Solo tráfico que use un ayudante de conexión concreto (FTP, SIP…). Casi nunca hace falta.'),
+	mark: _('Solo paquetes con una marca puesta por otra regla. Uso avanzado.'),
+	dscp: _('Solo paquetes con esta etiqueta de prioridad.'),
+	limit: _('Aplica la regla como mucho tantas veces por segundo/minuto. Útil para el ping o para frenar intentos repetidos.'),
+	limit_burst: _('Cuántas veces seguidas se permite antes de empezar a limitar.'),
+	log: _('Anota en el registro del sistema cada vez que la regla actúa. Útil para comprobar si funciona; desactívalo después.'),
+	log_limit: _('Máximo de anotaciones en el registro, para no llenarlo.'),
+	weekdays: _('La regla solo actúa estos días. Vacío = todos los días.'),
+	monthdays: _('Solo estos días del mes (1-31). Casi nunca hace falta.'),
+	start_time: _('Desde qué hora actúa. Puede ser mayor que la de fin (por ejemplo 22:00 a 07:00): cruza la medianoche.'),
+	stop_time: _('Hasta qué hora actúa.'),
+	start_date: _('A partir de qué fecha. Vacío = desde ya.'),
+	stop_date: _('Hasta qué fecha. Vacío = sin final.'),
+	utc_time: _('Interpretar las horas en UTC en lugar de la hora del router.')
 };
 
 var TARGET = {
-	ACCEPT: { name: 'Aceptar', tag: 'Permitir', what: 'Deja pasar el tráfico.', when: 'Para abrir algo que la zona bloquea por defecto (un puerto hacia el router, un equipo concreto…).' },
-	DROP: { name: 'Descartar', tag: 'Bloquear sin avisar', what: 'Tira el paquete sin responder. Quien lo envía espera hasta que se cansa.', when: 'Para tráfico desde Internet: no da pistas a quien explora tu red.' },
-	REJECT: { name: 'Rechazar', tag: 'Bloquear avisando', what: 'Bloquea y responde «no disponible». El programa se entera al momento y no se queda esperando.', when: 'Dentro de casa: los equipos bloqueados fallan rápido en vez de quedarse colgados.' },
-	NOTRACK: { name: 'No seguir', tag: 'Avanzado', what: 'El cortafuegos no sigue estas conexiones. Ahorra memoria con mucho tráfico, pero las respuestas ya no pasan solas.' },
-	HELPER: { name: 'Asignar ayudante', tag: 'Avanzado', what: 'Asigna un ayudante de conexión (FTP, SIP…) a este tráfico.' },
-	MARK_SET: { name: 'Marcar', tag: 'Avanzado', what: 'Pone una marca a los paquetes para que otra regla o una ruta la use.' },
-	MARK_XOR: { name: 'Marca XOR', tag: 'Avanzado', what: 'Cambia bits de la marca de los paquetes.' },
-	DSCP: { name: 'Prioridad DSCP', tag: 'Avanzado', what: 'Pone una etiqueta de prioridad a los paquetes (calidad de servicio).' }
+	ACCEPT: { name: _('Aceptar'), tag: _('Permitir'), what: _('Deja pasar el tráfico.'), when: _('Para abrir algo que la zona bloquea por defecto (un puerto hacia el router, un equipo concreto…).') },
+	DROP: { name: _('Descartar'), tag: _('Bloquear sin avisar'), what: _('Tira el paquete sin responder. Quien lo envía espera hasta que se cansa.'), when: _('Para tráfico desde Internet: no da pistas a quien explora tu red.') },
+	REJECT: { name: _('Rechazar'), tag: _('Bloquear avisando'), what: _('Bloquea y responde «no disponible». El programa se entera al momento y no se queda esperando.'), when: _('Dentro de casa: los equipos bloqueados fallan rápido en vez de quedarse colgados.') },
+	NOTRACK: { name: _('No seguir'), tag: _('Avanzado'), what: _('El cortafuegos no sigue estas conexiones. Ahorra memoria con mucho tráfico, pero las respuestas ya no pasan solas.') },
+	HELPER: { name: _('Asignar ayudante'), tag: _('Avanzado'), what: _('Asigna un ayudante de conexión (FTP, SIP…) a este tráfico.') },
+	MARK_SET: { name: _('Marcar'), tag: _('Avanzado'), what: _('Pone una marca a los paquetes para que otra regla o una ruta la use.') },
+	MARK_XOR: { name: _('Marca XOR'), tag: _('Avanzado'), what: _('Cambia bits de la marca de los paquetes.') },
+	DSCP: { name: _('Prioridad DSCP'), tag: _('Avanzado'), what: _('Pone una etiqueta de prioridad a los paquetes (calidad de servicio).') }
 };
 
 var DAYS = { Mon: 'L', Tue: 'M', Wed: 'X', Thu: 'J', Fri: 'V', Sat: 'S', Sun: 'D' };
 var PRESETS = [
-	{ label: 'Noches (22:00 a 07:00)', days: [], start: '22:00:00', stop: '07:00:00' },
-	{ label: 'Horario escolar (L-V, 08:00 a 15:00)', days: [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri' ], start: '08:00:00', stop: '15:00:00' },
-	{ label: 'Fines de semana', days: [ 'Sat', 'Sun' ], start: '', stop: '' },
-	{ label: 'Quitar horario', days: [], start: '', stop: '', clear: true }
+	{ label: _('Noches (22:00 a 07:00)'), days: [], start: '22:00:00', stop: '07:00:00' },
+	{ label: _('Horario escolar (L-V, 08:00 a 15:00)'), days: [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri' ], start: '08:00:00', stop: '15:00:00' },
+	{ label: _('Fines de semana'), days: [ 'Sat', 'Sun' ], start: '', stop: '' },
+	{ label: _('Quitar horario'), days: [], start: '', stop: '', clear: true }
 ];
 
 /* --- Reenvío de puertos, NAT, Conjuntos IP y Zonas (avanzado) ----------------------------- */
 
 var SUB_FWD = {
-	name: 'Para reconocerlo en la lista, por ejemplo «Cámara» o «Servidor de juegos».',
-	family: 'Casi siempre «automático». Los reenvíos de puertos son de IPv4: en IPv6 cada equipo tiene su propia dirección pública y basta con una regla de tráfico.',
-	proto: 'El tipo de tráfico del servicio. Si no lo sabes, TCP y UDP.',
-	src: 'De dónde llegan las conexiones. Normalmente Internet (wan).',
-	src_dport: 'El puerto que se abre hacia fuera. Es el que escribirá quien se conecte desde Internet. Puede ser un rango: 27015-27030.',
-	dest: 'La zona donde está el equipo que recibe las conexiones.',
-	dest_ip: 'El equipo de tu red que recibe las conexiones. Debe tener siempre la misma dirección (reserva de DHCP en el router que reparte las direcciones).',
-	dest_port: 'El puerto en ese equipo. Vacío = el mismo que el externo. Sirve para, por ejemplo, abrir el 8080 hacia fuera y llevarlo al 80 del equipo.',
-	ipset: 'Solo para las direcciones de origen de un conjunto de «Conjuntos IP».',
-	src_mac: 'Solo desde esta dirección física. Desde Internet no se ven las MAC, así que casi nunca sirve aquí.',
-	src_ip: 'Solo desde estas direcciones de Internet (tu trabajo, un amigo…). Muy recomendable: así el puerto no queda abierto a todo el mundo.',
-	src_port: 'Puerto de origen de quien se conecta. Casi siempre vacío.',
-	src_dip: 'Si el router tiene varias direcciones públicas, solo las conexiones a esta.',
-	reflection: 'Permite usar la dirección pública también desde dentro de casa (bucle de retorno). Útil si te conectas a tu servidor por su nombre de Internet estando en casa.',
-	reflection_src: 'Qué dirección ve el equipo interno en esas conexiones de bucle. La interna funciona casi siempre.',
-	reflection_zone: 'Desde qué zonas funciona el bucle de retorno. Vacío = desde la zona de destino.',
-	helper: 'Solo tráfico de un ayudante de conexión (FTP, SIP…). Casi nunca hace falta.',
-	mark: 'Solo paquetes con una marca puesta por otra regla. Uso avanzado.',
-	limit: 'Acepta como mucho tantas conexiones por segundo/minuto. Frena intentos repetidos de acceso.',
-	limit_burst: 'Cuántas seguidas antes de empezar a limitar.',
-	log: 'Anota en el registro cada conexión reenviada. Útil para comprobar que funciona.',
-	log_limit: 'Máximo de anotaciones en el registro.'
+	name: _('Para reconocerlo en la lista, por ejemplo «Cámara» o «Servidor de juegos».'),
+	family: _('Casi siempre «automático». Los reenvíos de puertos son de IPv4: en IPv6 cada equipo tiene su propia dirección pública y basta con una regla de tráfico.'),
+	proto: _('El tipo de tráfico del servicio. Si no lo sabes, TCP y UDP.'),
+	src: _('De dónde llegan las conexiones. Normalmente Internet (wan).'),
+	src_dport: _('El puerto que se abre hacia fuera. Es el que escribirá quien se conecte desde Internet. Puede ser un rango: 27015-27030.'),
+	dest: _('La zona donde está el equipo que recibe las conexiones.'),
+	dest_ip: _('El equipo de tu red que recibe las conexiones. Debe tener siempre la misma dirección (reserva de DHCP en el router que reparte las direcciones).'),
+	dest_port: _('El puerto en ese equipo. Vacío = el mismo que el externo. Sirve para, por ejemplo, abrir el 8080 hacia fuera y llevarlo al 80 del equipo.'),
+	ipset: _('Solo para las direcciones de origen de un conjunto de «Conjuntos IP».'),
+	src_mac: _('Solo desde esta dirección física. Desde Internet no se ven las MAC, así que casi nunca sirve aquí.'),
+	src_ip: _('Solo desde estas direcciones de Internet (tu trabajo, un amigo…). Muy recomendable: así el puerto no queda abierto a todo el mundo.'),
+	src_port: _('Puerto de origen de quien se conecta. Casi siempre vacío.'),
+	src_dip: _('Si el router tiene varias direcciones públicas, solo las conexiones a esta.'),
+	reflection: _('Permite usar la dirección pública también desde dentro de casa (bucle de retorno). Útil si te conectas a tu servidor por su nombre de Internet estando en casa.'),
+	reflection_src: _('Qué dirección ve el equipo interno en esas conexiones de bucle. La interna funciona casi siempre.'),
+	reflection_zone: _('Desde qué zonas funciona el bucle de retorno. Vacío = desde la zona de destino.'),
+	helper: _('Solo tráfico de un ayudante de conexión (FTP, SIP…). Casi nunca hace falta.'),
+	mark: _('Solo paquetes con una marca puesta por otra regla. Uso avanzado.'),
+	limit: _('Acepta como mucho tantas conexiones por segundo/minuto. Frena intentos repetidos de acceso.'),
+	limit_burst: _('Cuántas seguidas antes de empezar a limitar.'),
+	log: _('Anota en el registro cada conexión reenviada. Útil para comprobar que funciona.'),
+	log_limit: _('Máximo de anotaciones en el registro.')
 };
 
 var SUB_NAT = {
-	name: 'Para reconocerla en la lista.',
-	family: 'IPv4, IPv6 o las dos. Si pones direcciones, se deduce sola.',
-	proto: 'Qué tipo de tráfico. «Cualquiera» si no importa.',
-	src: 'La zona por la que SALE el tráfico (por ejemplo Internet). OpenWrt la llama «origen», pero es la de salida.',
-	src_ip: 'Solo el tráfico de estos equipos o redes. Vacío = todos.',
-	src_port: 'Solo desde este puerto de origen. Casi siempre vacío.',
-	dest_ip: 'Solo el tráfico que va a estas direcciones. Vacío = cualquier destino.',
-	dest_port: 'Solo hacia este puerto.',
-	target: 'Con qué dirección sale el tráfico.',
-	snat_ip: 'La dirección con la que saldrá el tráfico. Tiene que ser una de este router en esa zona.',
-	snat_port: 'Puerto de origen con el que saldrá. Normalmente vacío.',
-	device: 'Solo el tráfico que sale por esta interfaz física.',
-	mark: 'Solo paquetes con una marca puesta por otra regla.',
-	limit: 'Aplica la regla como mucho tantas veces por segundo/minuto.',
-	limit_burst: 'Cuántas veces seguidas antes de limitar.',
-	log: 'Anota en el registro cada vez que la regla actúa.'
+	name: _('Para reconocerla en la lista.'),
+	family: _('IPv4, IPv6 o las dos. Si pones direcciones, se deduce sola.'),
+	proto: _('Qué tipo de tráfico. «Cualquiera» si no importa.'),
+	src: _('La zona por la que SALE el tráfico (por ejemplo Internet). OpenWrt la llama «origen», pero es la de salida.'),
+	src_ip: _('Solo el tráfico de estos equipos o redes. Vacío = todos.'),
+	src_port: _('Solo desde este puerto de origen. Casi siempre vacío.'),
+	dest_ip: _('Solo el tráfico que va a estas direcciones. Vacío = cualquier destino.'),
+	dest_port: _('Solo hacia este puerto.'),
+	target: _('Con qué dirección sale el tráfico.'),
+	snat_ip: _('La dirección con la que saldrá el tráfico. Tiene que ser una de este router en esa zona.'),
+	snat_port: _('Puerto de origen con el que saldrá. Normalmente vacío.'),
+	device: _('Solo el tráfico que sale por esta interfaz física.'),
+	mark: _('Solo paquetes con una marca puesta por otra regla.'),
+	limit: _('Aplica la regla como mucho tantas veces por segundo/minuto.'),
+	limit_burst: _('Cuántas veces seguidas antes de limitar.'),
+	log: _('Anota en el registro cada vez que la regla actúa.')
 };
 
 var NAT_TARGET = {
-	MASQUERADE: { name: 'Enmascarar', tag: 'Lo habitual', what: 'Sale con la dirección que tenga el router en esa zona, aunque cambie (DHCP).', when: 'Para dar salida a una red que la zona no enmascara, por ejemplo una VPN.' },
-	SNAT: { name: 'SNAT', tag: 'Dirección fija', what: 'Sale siempre con la dirección que pongas en «Reescribir dirección IP».', when: 'Si el router tiene varias direcciones fijas y quieres elegir cuál usa cada equipo.' },
-	ACCEPT: { name: 'Sin NAT', tag: 'Excepción', what: 'Sale con su dirección original, aunque la zona enmascare.', when: 'Para tráfico hacia otra red tuya (por ejemplo, por una VPN entre sedes) que debe ver la dirección real.' }
+	MASQUERADE: { name: _('Enmascarar'), tag: _('Lo habitual'), what: _('Sale con la dirección que tenga el router en esa zona, aunque cambie (DHCP).'), when: _('Para dar salida a una red que la zona no enmascara, por ejemplo una VPN.') },
+	SNAT: { name: 'SNAT', tag: _('Dirección fija'), what: _('Sale siempre con la dirección que pongas en «Reescribir dirección IP».'), when: _('Si el router tiene varias direcciones fijas y quieres elegir cuál usa cada equipo.') },
+	ACCEPT: { name: _('Sin NAT'), tag: _('Excepción'), what: _('Sale con su dirección original, aunque la zona enmascare.'), when: _('Para tráfico hacia otra red tuya (por ejemplo, por una VPN entre sedes) que debe ver la dirección real.') }
 };
 
 var SUB_SET = {
-	name: 'Nombre corto, sin espacios. Es el que eliges luego en «Usar ipset» de una regla.',
-	comment: 'Nota para ti: qué contiene y para qué lo usas.',
-	family: 'IPv4 o IPv6. Un conjunto solo puede tener una de las dos.',
-	match: 'Qué se compara con la lista: la dirección de origen, la de destino, la red, la MAC o el puerto. Por ejemplo «dirección de origen» para una lista de equipos.',
-	entry: 'Las direcciones, redes (192.168.1.0/24) o MAC de la lista, una por línea.',
-	maxelem: 'Tamaño máximo de la lista. Vacío = el predeterminado.',
-	loadfile: 'Archivo del router con más entradas, una por línea. Útil para listas largas (por ejemplo, de bloqueo).',
-	timeout: 'Segundos que dura cada entrada añadida automáticamente. 0 = para siempre.',
-	counters: 'Cuenta cuántas veces coincide cada entrada.'
+	name: _('Nombre corto, sin espacios. Es el que eliges luego en «Usar ipset» de una regla.'),
+	comment: _('Nota para ti: qué contiene y para qué lo usas.'),
+	family: _('IPv4 o IPv6. Un conjunto solo puede tener una de las dos.'),
+	match: _('Qué se compara con la lista: la dirección de origen, la de destino, la red, la MAC o el puerto. Por ejemplo «dirección de origen» para una lista de equipos.'),
+	entry: _('Las direcciones, redes (192.168.1.0/24) o MAC de la lista, una por línea.'),
+	maxelem: _('Tamaño máximo de la lista. Vacío = el predeterminado.'),
+	loadfile: _('Archivo del router con más entradas, una por línea. Útil para listas largas (por ejemplo, de bloqueo).'),
+	timeout: _('Segundos que dura cada entrada añadida automáticamente. 0 = para siempre.'),
+	counters: _('Cuenta cuántas veces coincide cada entrada.')
 };
 
 var SUB_ZONE = {
-	name: 'Nombre interno, corto y sin espacios. Las reglas lo usan, así que cambiarlo después da trabajo.',
-	input: 'Tráfico de esta zona hacia el propio router: su página, DNS, DHCP, SSH.',
-	output: 'Tráfico que el router inicia hacia esta zona. Casi siempre «aceptar».',
-	forward: 'Tráfico entre redes o equipos de esta misma zona que pasa por el router.',
-	masq: 'Oculta las direcciones internas tras la del router. Se activa en la zona de Internet; en las demás, no.',
-	mtu_fix: 'Ajusta el tamaño de los paquetes para evitar webs que no cargan con PPPoE o túneles. Se activa en la zona de Internet.',
-	network: 'Las redes que pertenecen a esta zona. Cada red solo puede estar en una zona.',
-	out: 'Zonas en las que esta puede abrir conexiones (las respuestas vuelven solas).',
-	'in': 'Zonas que pueden abrir conexiones hacia esta.',
-	device: 'Interfaces físicas que no son una red de OpenWrt (avanzado). Normalmente vacío.',
-	subnet: 'Incluir tráfico por dirección en lugar de por red (avanzado). Normalmente vacío.',
-	masq6: 'Enmascarar también IPv6. Normalmente no hace falta: en IPv6 cada equipo tiene dirección pública.',
-	family: 'Aplicar la zona solo a IPv4 o a IPv6.',
-	masq_src: 'Enmascarar solo el tráfico de estas subredes.',
-	masq_dest: 'Enmascarar solo el tráfico hacia estas subredes.',
-	log: 'Anota en el registro lo que la zona rechaza o descarta.',
-	log_limit: 'Máximo de anotaciones en el registro.',
-	masq_allow_invalid: 'Deja pasar paquetes que el cortafuegos no reconoce. Solo para casos raros; resta seguridad.',
-	auto_helper: 'Activa solos los ayudantes de conexión (FTP, SIP…) en esta zona.',
-	helper: 'Ayudantes de conexión concretos para esta zona.'
+	name: _('Nombre interno, corto y sin espacios. Las reglas lo usan, así que cambiarlo después da trabajo.'),
+	input: _('Tráfico de esta zona hacia el propio router: su página, DNS, DHCP, SSH.'),
+	output: _('Tráfico que el router inicia hacia esta zona. Casi siempre «aceptar».'),
+	forward: _('Tráfico entre redes o equipos de esta misma zona que pasa por el router.'),
+	masq: _('Oculta las direcciones internas tras la del router. Se activa en la zona de Internet; en las demás, no.'),
+	mtu_fix: _('Ajusta el tamaño de los paquetes para evitar webs que no cargan con PPPoE o túneles. Se activa en la zona de Internet.'),
+	network: _('Las redes que pertenecen a esta zona. Cada red solo puede estar en una zona.'),
+	out: _('Zonas en las que esta puede abrir conexiones (las respuestas vuelven solas).'),
+	'in': _('Zonas que pueden abrir conexiones hacia esta.'),
+	device: _('Interfaces físicas que no son una red de OpenWrt (avanzado). Normalmente vacío.'),
+	subnet: _('Incluir tráfico por dirección en lugar de por red (avanzado). Normalmente vacío.'),
+	masq6: _('Enmascarar también IPv6. Normalmente no hace falta: en IPv6 cada equipo tiene dirección pública.'),
+	family: _('Aplicar la zona solo a IPv4 o a IPv6.'),
+	masq_src: _('Enmascarar solo el tráfico de estas subredes.'),
+	masq_dest: _('Enmascarar solo el tráfico hacia estas subredes.'),
+	log: _('Anota en el registro lo que la zona rechaza o descarta.'),
+	log_limit: _('Máximo de anotaciones en el registro.'),
+	masq_allow_invalid: _('Deja pasar paquetes que el cortafuegos no reconoce. Solo para casos raros; resta seguridad.'),
+	auto_helper: _('Activa solos los ayudantes de conexión (FTP, SIP…) en esta zona.'),
+	helper: _('Ayudantes de conexión concretos para esta zona.')
 };
 
 var SUB_DEF = {
-	synflood_protect: 'Frena avalanchas de intentos de conexión (ataque SYN flood). Gasta poco: puedes dejarlo activado.',
-	drop_invalid: 'Tira los paquetes que no pertenecen a ninguna conexión. Más estricto; casi nunca hace falta.',
-	input: 'Tráfico hacia el router que no es de ninguna zona.',
-	output: 'Tráfico que inicia el router y no va a ninguna zona.',
-	forward: 'Qué pasa entre dos zonas sin permiso entre ellas. «Rechazar» es lo seguro: cada permiso se da en Seguridad → Zonas.',
-	offloading_type: 'Acelera el tráfico que el router enruta o enmascara, saltándose parte del cortafuegos para las conexiones ya aceptadas.'
+	synflood_protect: _('Frena avalanchas de intentos de conexión (ataque SYN flood). Gasta poco: puedes dejarlo activado.'),
+	drop_invalid: _('Tira los paquetes que no pertenecen a ninguna conexión. Más estricto; casi nunca hace falta.'),
+	input: _('Tráfico hacia el router que no es de ninguna zona.'),
+	output: _('Tráfico que inicia el router y no va a ninguna zona.'),
+	forward: _('Qué pasa entre dos zonas sin permiso entre ellas. «Rechazar» es lo seguro: cada permiso se da en Seguridad → Zonas.'),
+	offloading_type: _('Acelera el tráfico que el router enruta o enmascara, saltándose parte del cortafuegos para las conexiones ya aceptadas.')
 };
 
 function zpol(kind) {
 	var M = {
 		input: {
-			ACCEPT: { name: 'Aceptar', tag: 'Abierto', what: 'Los equipos de esta zona pueden usar todo el router: su página, DNS, DHCP y SSH.', when: 'Para tus redes de confianza.' },
-			REJECT: { name: 'Rechazar', tag: 'Cerrado, avisando', what: 'Bloquea las conexiones al router y responde «no disponible». Abre lo necesario (DHCP y DNS) con reglas.', when: 'Para invitados o IoT.' },
-			DROP: { name: 'Descartar', tag: 'Cerrado, en silencio', what: 'Bloquea sin responder.', when: 'Para Internet (wan).' }
+			ACCEPT: { name: _('Aceptar'), tag: _('Abierto'), what: _('Los equipos de esta zona pueden usar todo el router: su página, DNS, DHCP y SSH.'), when: _('Para tus redes de confianza.') },
+			REJECT: { name: _('Rechazar'), tag: _('Cerrado, avisando'), what: _('Bloquea las conexiones al router y responde «no disponible». Abre lo necesario (DHCP y DNS) con reglas.'), when: _('Para invitados o IoT.') },
+			DROP: { name: _('Descartar'), tag: _('Cerrado, en silencio'), what: _('Bloquea sin responder.'), when: _('Para Internet (wan).') }
 		},
 		output: {
-			ACCEPT: { name: 'Aceptar', tag: 'Lo normal', what: 'El router puede conectarse a los equipos de esta zona (DNS, hora, avisos…).' },
-			REJECT: { name: 'Rechazar', tag: 'Raro', what: 'El router no puede iniciar conexiones hacia esta zona. Puede romper servicios del propio router.' },
-			DROP: { name: 'Descartar', tag: 'Raro', what: 'Igual que rechazar, pero sin avisar.' }
+			ACCEPT: { name: _('Aceptar'), tag: _('Lo normal'), what: _('El router puede conectarse a los equipos de esta zona (DNS, hora, avisos…).') },
+			REJECT: { name: _('Rechazar'), tag: _('Raro'), what: _('El router no puede iniciar conexiones hacia esta zona. Puede romper servicios del propio router.') },
+			DROP: { name: _('Descartar'), tag: _('Raro'), what: _('Igual que rechazar, pero sin avisar.') }
 		},
 		forward: {
-			ACCEPT: { name: 'Aceptar', tag: 'Se ven entre sí', what: 'Las redes y equipos de esta zona pueden conectarse entre ellos a través del router.', when: 'Lo normal. Imprescindible en las zonas en relé.' },
-			REJECT: { name: 'Rechazar', tag: 'Aislados, avisando', what: 'Cada red de la zona queda separada de las demás de la misma zona.' },
-			DROP: { name: 'Descartar', tag: 'Aislados, en silencio', what: 'Igual que rechazar, sin avisar. Es lo habitual en la zona de Internet.' }
+			ACCEPT: { name: _('Aceptar'), tag: _('Se ven entre sí'), what: _('Las redes y equipos de esta zona pueden conectarse entre ellos a través del router.'), when: _('Lo normal. Imprescindible en las zonas en relé.') },
+			REJECT: { name: _('Rechazar'), tag: _('Aislados, avisando'), what: _('Cada red de la zona queda separada de las demás de la misma zona.') },
+			DROP: { name: _('Descartar'), tag: _('Aislados, en silencio'), what: _('Igual que rechazar, sin avisar. Es lo habitual en la zona de Internet.') }
 		}
 	};
 	return function(v) { return M[kind][v]; };
 }
 
 var OFFLOAD = {
-	none: { name: 'Ninguna', tag: 'Predeterminado', what: 'Todo el tráfico pasa por el cortafuegos completo.', when: 'Lo más compatible. Si este router no recibe Internet directamente (está detrás de otro), apenas notarás diferencia con las otras opciones.' },
-	software: { name: 'Software', tag: 'Más rápido', what: 'Las conexiones aceptadas siguen un atajo dentro del sistema. Menos uso de procesador.', when: 'Si enrutas o enmascaras mucho tráfico por este router.' },
-	hardware: { name: 'Hardware', tag: 'El más rápido', what: 'El chip de red mueve directamente las conexiones aceptadas. Los contadores y el control de tráfico dejan de verlas.', when: 'Para velocidades altas a través de este router. Puede dar problemas con algunas VPN.' }
+	none: { name: _('Ninguna'), tag: _('Predeterminado'), what: _('Todo el tráfico pasa por el cortafuegos completo.'), when: _('Lo más compatible. Si este router no recibe Internet directamente (está detrás de otro), apenas notarás diferencia con las otras opciones.') },
+	software: { name: 'Software', tag: _('Más rápido'), what: _('Las conexiones aceptadas siguen un atajo dentro del sistema. Menos uso de procesador.'), when: _('Si enrutas o enmascaras mucho tráfico por este router.') },
+	hardware: { name: 'Hardware', tag: _('El más rápido'), what: _('El chip de red mueve directamente las conexiones aceptadas. Los contadores y el control de tráfico dejan de verlas.'), when: _('Para velocidades altas a través de este router. Puede dar problemas con algunas VPN.') }
 };
 
 /* página por página: subtítulos, guías, apartados, resumen y equipos */
@@ -277,19 +277,19 @@ var PAGES = {
 	rules: {
 		is: function(m) { return m.querySelector('div[data-tab="general"] .cbi-value[data-name="target"]') && m.querySelector('.cbi-value[data-name="src"]') && !m.querySelector('.cbi-value[data-name="snat_ip"]'); },
 		sub: SUB, choice: { target: function(v) { return TARGET[v]; } },
-		groups: [ [ 'src', 'Origen', 'de dónde sale' ], [ 'dest', 'Destino', 'adónde va' ], [ 'target', 'Acción', 'qué se hace' ] ],
+		groups: [ [ 'src', _('Origen'), _('de dónde sale') ], [ 'dest', _('Destino'), _('adónde va') ], [ 'target', _('Acción'), _('qué se hace') ] ],
 		summary: 'summary', devs: { src_ip: 'ip', dest_ip: 'ip', src_mac: 'mac' }, timed: true
 	},
 	forwards: {
 		is: function(m) { return m.querySelector('.cbi-value[data-name="src_dport"]'); },
 		sub: SUB_FWD,
-		groups: [ [ 'src', 'Desde fuera', 'quién se conecta y a qué puerto' ], [ 'dest', 'Hacia tu red', 'qué equipo lo recibe' ] ],
+		groups: [ [ 'src', _('Desde fuera'), _('quién se conecta y a qué puerto') ], [ 'dest', _('Hacia tu red'), _('qué equipo lo recibe') ] ],
 		summary: 'summaryFwd', devs: { dest_ip: 'ip' }
 	},
 	snats: {
 		is: function(m) { return m.querySelector('.cbi-value[data-name="snat_ip"]'); },
 		sub: SUB_NAT, choice: { target: function(v) { return NAT_TARGET[v]; } },
-		groups: [ [ 'src', 'Tráfico', 'qué tráfico y por dónde sale' ], [ 'target', 'Acción', 'con qué dirección sale' ] ],
+		groups: [ [ 'src', _('Tráfico'), _('qué tráfico y por dónde sale') ], [ 'target', _('Acción'), _('con qué dirección sale') ] ],
 		summary: 'summaryNat', devs: { src_ip: 'ip' }, timed: true
 	},
 	ipsets: {
@@ -431,29 +431,29 @@ return baseclass.extend({
 
 		if (!map.querySelector('.c-fwpage')) {
 			var box = null;
-			if (P === 'forwards') box = H.intro('c-fwpage', 'Qué es un reenvío de puertos', [
-				'Hace que un equipo de tu red sea accesible desde Internet en un puerto concreto: un servidor de juegos, una cámara, un NAS.',
-				{ steps: [ [ 'Puerto externo', 'el que se abre hacia Internet.' ], [ 'Equipo y puerto interno', 'adónde se envían esas conexiones.' ] ] },
-				{ warn: 'Cada puerto abierto es una puerta: abre solo lo necesario y, si puedes, limítalo a direcciones de origen concretas (pestaña «Configuración avanzada»).' }
+			if (P === 'forwards') box = H.intro('c-fwpage', _('Qué es un reenvío de puertos'), [
+				_('Hace que un equipo de tu red sea accesible desde Internet en un puerto concreto: un servidor de juegos, una cámara, un NAS.'),
+				{ steps: [ [ _('Puerto externo'), _('el que se abre hacia Internet.') ], [ _('Equipo y puerto interno'), _('adónde se envían esas conexiones.') ] ] },
+				{ warn: _('Cada puerto abierto es una puerta: abre solo lo necesario y, si puedes, limítalo a direcciones de origen concretas (pestaña «Configuración avanzada»).') }
 			]);
-			else if (P === 'snats') box = H.intro('c-fwpage', 'Qué es NAT de origen', [
-				'Cambia la dirección con la que sale el tráfico. Para salir a Internet ya lo hace la opción «Enmascaramiento» de la zona wan, así que normalmente esta lista está vacía.',
-				{ steps: [ [ 'Enmascarar', 'sale con la dirección del router en esa zona.' ], [ 'SNAT', 'sale con una dirección fija que eliges.' ], [ 'Sin NAT', 'excepción: sale con su dirección real.' ] ] },
-				{ note: 'Úsalo para casos especiales: dar salida a una VPN, o elegir con qué dirección sale cada equipo si tienes varias.' }
+			else if (P === 'snats') box = H.intro('c-fwpage', _('Qué es NAT de origen'), [
+				_('Cambia la dirección con la que sale el tráfico. Para salir a Internet ya lo hace la opción «Enmascaramiento» de la zona wan, así que normalmente esta lista está vacía.'),
+				{ steps: [ [ _('Enmascarar'), _('sale con la dirección del router en esa zona.') ], [ 'SNAT', _('sale con una dirección fija que eliges.') ], [ _('Sin NAT'), _('excepción: sale con su dirección real.') ] ] },
+				{ note: _('Úsalo para casos especiales: dar salida a una VPN, o elegir con qué dirección sale cada equipo si tienes varias.') }
 			]);
-			else if (P === 'ipsets') box = H.intro('c-fwpage', 'Qué es un conjunto de IP', [
-				'Una lista con nombre de direcciones, redes o MAC. Una sola regla puede usar la lista entera en lugar de repetirse para cada dirección.',
-				{ steps: [ [ 'Crea el conjunto', 'aquí, con sus direcciones.' ], [ 'Úsalo en una regla', 'Reglas de tráfico → Editar → Configuración avanzada → «Usar ipset».' ] ] },
-				{ note: 'Los conjuntos por dominio (por ejemplo, todo lo de un servicio web) necesitan el paquete dnsmasq-full, que no está instalado.' }
+			else if (P === 'ipsets') box = H.intro('c-fwpage', _('Qué es un conjunto de IP'), [
+				_('Una lista con nombre de direcciones, redes o MAC. Una sola regla puede usar la lista entera en lugar de repetirse para cada dirección.'),
+				{ steps: [ [ _('Crea el conjunto'), _('aquí, con sus direcciones.') ], [ _('Úsalo en una regla'), _('Reglas de tráfico → Editar → Configuración avanzada → «Usar ipset».') ] ] },
+				{ note: _('Los conjuntos por dominio (por ejemplo, todo lo de un servicio web) necesitan el paquete dnsmasq-full, que no está instalado.') }
 			]);
-			else if (P === 'zones') box = H.intro('c-fwpage', 'Vista avanzada de las zonas', [
-				E('span', {}, [ 'La misma configuración que ', E('a', { 'href': L.url('admin/network/firewall/consola') }, [ 'Seguridad → Zonas' ]), ', en la tabla original de OpenWrt. Allí es más fácil de ver y cambiar.' ]),
+			else if (P === 'zones') box = H.intro('c-fwpage', _('Vista avanzada de las zonas'), [
+				E('span', {}, [ _('La misma configuración que') + ' ', E('a', { 'href': L.url('admin/network/firewall/consola') }, [ _('Seguridad → Zonas') ]), _(', en la tabla original de OpenWrt. Allí es más fácil de ver y cambiar.') ]),
 				{ steps: [
-					[ 'Zona ⇒ Reenvíos', 'a qué zonas puede abrir conexiones.' ],
-					[ 'Entrada', 'tráfico hacia el propio router.' ],
-					[ 'Salida', 'tráfico que inicia el router.' ],
-					[ 'Reenvío dentro de la zona', 'entre redes de la misma zona.' ],
-					[ 'Enmascaramiento', 'oculta las direcciones internas tras la del router (solo en la zona de Internet).' ]
+					[ _('Zona ⇒ Reenvíos'), _('a qué zonas puede abrir conexiones.') ],
+					[ _('Entrada'), _('tráfico hacia el propio router.') ],
+					[ _('Salida'), _('tráfico que inicia el router.') ],
+					[ _('Reenvío dentro de la zona'), _('entre redes de la misma zona.') ],
+					[ _('Enmascaramiento'), _('oculta las direcciones internas tras la del router (solo en la zona de Internet).') ]
 				] }
 			]);
 			if (box) map.insertBefore(box, first);
@@ -461,9 +461,7 @@ return baseclass.extend({
 
 		/* aviso: Internet no entra por el puerto wan de este router */
 		if (P === 'forwards' && this.wan && !this.wan.direct && !map.querySelector('.c-fwpage-warn')) {
-			var t = 'El puerto WAN de este router no da Internet ahora mismo: llega por la red ' + (this.wan.via || 'lan') +
-				(this.wan.gw ? ' desde el router principal (' + this.wan.gw + ')' : '') +
-				'. Las conexiones desde Internet llegan primero a ese router, así que un reenvío aquí no recibirá nada. Abre el puerto en el router principal.';
+			var t = _('El puerto WAN de este router no da Internet ahora mismo: llega por la red %s%s. Las conexiones desde Internet llegan primero a ese router, así que un reenvío aquí no recibirá nada. Abre el puerto en el router principal.').format(this.wan.via || 'lan', this.wan.gw ? (' ' + _('desde el router principal (%s)').format(this.wan.gw)) : '');
 			var w = E('p', { 'class': 'c-ifh-box c-ifh-warn c-fwpage-warn' }, [ t ]);
 			var intro = map.querySelector('.c-fwpage');
 			map.insertBefore(w, intro ? intro.nextSibling : first);
@@ -481,9 +479,9 @@ return baseclass.extend({
 					if (fld && !fld.querySelector('.c-fwoff')) fld.appendChild(E('p', { 'class': 'c-ifh-when c-fwoff' }, [ OFFLOAD.none.when ]));
 				}
 				else if (n === 'input' || n === 'output' || n === 'forward') H.choiceField(row, n === 'forward'
-					? function(v) { return { ACCEPT: { name: 'Aceptar', tag: 'Inseguro', what: 'Todas las zonas pueden conectarse entre sí aunque no tengan permiso. Anula la matriz de zonas.' },
-						REJECT: { name: 'Rechazar', tag: 'Recomendado', what: 'Entre zonas sin permiso no pasa nada; se avisa al que lo intenta.' },
-						DROP: { name: 'Descartar', tag: 'Seguro', what: 'Igual que rechazar, sin avisar.' } }[v]; }
+					? function(v) { return { ACCEPT: { name: _('Aceptar'), tag: _('Inseguro'), what: _('Todas las zonas pueden conectarse entre sí aunque no tengan permiso. Anula la matriz de zonas.') },
+						REJECT: { name: _('Rechazar'), tag: _('Recomendado'), what: _('Entre zonas sin permiso no pasa nada; se avisa al que lo intenta.') },
+						DROP: { name: _('Descartar'), tag: _('Seguro'), what: _('Igual que rechazar, sin avisar.') } }[v]; }
 					: zpol(n), SUB_DEF[n]);
 				else if (SUB_DEF[n]) H.subtitle(row, SUB_DEF[n]);
 			});
@@ -523,7 +521,7 @@ return baseclass.extend({
 	info: function(sid) {
 		var s = uci.get('firewall', sid) || {};
 		var name = s.name || '';
-		var zonas = /^Permitir (DHCP|DNS) \(/.test(name);
+		var zonas = /^(Permitir|Allow) (DHCP|DNS) \(/.test(name);
 		return {
 			s: s,
 			builtin: !!BUILTIN[name],
@@ -553,12 +551,12 @@ return baseclass.extend({
 				})),
 				E('div', { 'class': 'c-fwbar-note' }, [ '' ])
 			]);
-			var intro = H.intro('c-fw-intro', 'Cómo funcionan las reglas', [
-				'Las zonas deciden lo general (Seguridad → Zonas). Las reglas son excepciones: abren o cierran algo concreto.',
+			var intro = H.intro('c-fw-intro', _('Cómo funcionan las reglas'), [
+				_('Las zonas deciden lo general (Seguridad → Zonas). Las reglas son excepciones: abren o cierran algo concreto.'),
 				{ steps: [
-					[ 'Orden', 'se comprueban de arriba abajo y la primera que coincide decide. Arrastra ☰ para moverlas.' ],
-					[ 'Candado', 'reglas que trae OpenWrt. Puedes desactivarlas, pero casi todas son necesarias para Internet e IPv6.' ],
-					[ 'Coincidencias', 'paquetes que ha tocado cada regla desde que se cargó el cortafuegos. Una regla siempre en 0 puede que no reciba ese tráfico.' ]
+					[ _('Orden'), _('se comprueban de arriba abajo y la primera que coincide decide. Arrastra ☰ para moverlas.') ],
+					[ _('Candado'), _('reglas que trae OpenWrt. Puedes desactivarlas, pero casi todas son necesarias para Internet e IPv6.') ],
+					[ _('Coincidencias'), _('paquetes que ha tocado cada regla desde que se cargó el cortafuegos. Una regla siempre en 0 puede que no reciba ese tráfico.') ]
 				] }
 			]);
 			var anchor = table.parentNode === sec ? table : table.closest('.cbi-section-node') || table;
@@ -570,7 +568,7 @@ return baseclass.extend({
 		var titles = table.querySelector('tr.cbi-section-table-titles');
 		if (titles && !titles.querySelector('.c-fwhits-h')) {
 			var en = titles.children[titles.children.length - 2];
-			titles.insertBefore(E('th', { 'class': 'th cbi-section-table-cell c-fwhits-h' }, [ 'Coincidencias' ]), en);
+			titles.insertBefore(E('th', { 'class': 'th cbi-section-table-cell c-fwhits-h' }, [ _('Coincidencias') ]), en);
 		}
 		var descr = table.querySelector('tr.cbi-section-table-descr');
 		if (descr && !descr.querySelector('.c-fwhits-h')) {
@@ -586,10 +584,10 @@ return baseclass.extend({
 			var nameTd = tr.querySelector('td.cbi-section-table-titles') || tr.children[0];
 			nameTd.querySelectorAll('.c-fwmeta').forEach(function(n) { n.remove(); });
 			var tags = [];
-			if (inf.builtin) tags.push(E('span', { 'class': 'c-fwtag lock', 'title': 'Regla que trae OpenWrt' }, [ 'Integrada' ]));
-			if (inf.zonas) tags.push(E('span', { 'class': 'c-fwtag zon', 'title': 'Creada por Seguridad → Zonas' }, [ 'Zonas' ]));
-			if (inf.off) tags.push(E('span', { 'class': 'c-fwtag off' }, [ 'Desactivada' ]));
-			var desc = BUILTIN[s.name] || (inf.zonas ? 'Mantiene ' + (/DHCP/.test(s.name) ? 'las direcciones automáticas (DHCP)' : 'los nombres (DNS)') + ' de esa zona cuando no puede usar el router.' : null);
+			if (inf.builtin) tags.push(E('span', { 'class': 'c-fwtag lock', 'title': _('Regla que trae OpenWrt') }, [ _('Integrada') ]));
+			if (inf.zonas) tags.push(E('span', { 'class': 'c-fwtag zon', 'title': _('Creada por Seguridad → Zonas') }, [ _('Zonas') ]));
+			if (inf.off) tags.push(E('span', { 'class': 'c-fwtag off' }, [ _('Desactivada') ]));
+			var desc = BUILTIN[s.name] || (inf.zonas ? _('Mantiene %s de esa zona cuando no puede usar el router.').format(/DHCP/.test(s.name) ? _('las direcciones automáticas (DHCP)') : _('los nombres (DNS)')) : null);
 			nameTd.appendChild(E('div', { 'class': 'c-fwmeta' }, [
 				E('div', { 'class': 'c-fwflow' }, [
 					E('span', { 'class': 'c-fwz' }, [ zoneLabel(s.src) ]),
@@ -607,7 +605,7 @@ return baseclass.extend({
 
 			if (!tr.querySelector('.c-fwhits')) {
 				var enTd = tr.querySelector('td[data-name="enabled"]');
-				tr.insertBefore(E('td', { 'class': 'td cbi-value-field c-fwhits', 'data-title': 'Coincidencias' }), enTd || tr.lastElementChild);
+				tr.insertBefore(E('td', { 'class': 'td cbi-value-field c-fwhits', 'data-title': _('Coincidencias') }), enTd || tr.lastElementChild);
 			}
 		});
 
@@ -653,25 +651,25 @@ return baseclass.extend({
 		var self = this, r = this.hits;
 		var note = document.querySelector('#cbi-firewall-rule .c-fwbar-note');
 		if (note) {
-			var t = this.hitsErr === 'acl' ? 'Para ver las coincidencias, cierra sesión y vuelve a entrar (el permiso es nuevo).'
-				: this.hitsErr ? 'No se pudieron leer los contadores del cortafuegos.'
-				: r ? 'Coincidencias en directo · se actualiza cada 10 s' : 'Leyendo contadores…';
+			var t = this.hitsErr === 'acl' ? _('Para ver las coincidencias, cierra sesión y vuelve a entrar (el permiso es nuevo).')
+				: this.hitsErr ? _('No se pudieron leer los contadores del cortafuegos.')
+				: r ? _('Coincidencias en directo · se actualiza cada 10 s') : _('Leyendo contadores…');
 			if (note.textContent !== t) note.textContent = t;
 		}
 		document.querySelectorAll('#cbi-firewall-rule td.c-fwhits').forEach(function(td) {
 			var tr = td.parentNode, sid = tr.dataset.sid, s = uci.get('firewall', sid) || {};
 			var key = self.fwName(sid), c = r && r.rules ? r.rules[key] : null;
 			var out, cls;
-			if (s.enabled === '0') { out = [ E('span', { 'class': 'c-fwh-off' }, [ 'Desactivada' ]) ]; cls = 'off'; }
+			if (s.enabled === '0') { out = [ E('span', { 'class': 'c-fwh-off' }, [ _('Desactivada') ]) ]; cls = 'off'; }
 			else if (!r) { out = [ '—' ]; cls = 'na'; }
-			else if (!c) { out = [ E('span', { 'class': 'c-fwh-off', 'title': 'Aún no está en el cortafuegos: guarda y aplica los cambios.' }, [ 'Sin aplicar' ]) ]; cls = 'na'; }
-			else if (!c.packets) { out = [ E('span', { 'class': 'c-fwh-zero' }, [ '0' ]), E('small', {}, [ 'sin tráfico' ]) ]; cls = 'zero'; }
+			else if (!c) { out = [ E('span', { 'class': 'c-fwh-off', 'title': _('Aún no está en el cortafuegos: guarda y aplica los cambios.') }, [ _('Sin aplicar') ]) ]; cls = 'na'; }
+			else if (!c.packets) { out = [ E('span', { 'class': 'c-fwh-zero' }, [ '0' ]), E('small', {}, [ _('sin tráfico') ]) ]; cls = 'zero'; }
 			else {
 				var last = self.seen[key];
 				out = [
 					E('span', { 'class': 'c-fwh-n' }, [ fmtNum(c.packets) ]),
-					E('small', {}, [ 'paquetes · ' + fmtBytes(c.bytes) ]),
-					last ? E('small', { 'class': 'c-fwh-live' }, [ 'última ' + fmtAgo((Date.now() - last) / 1000) ]) : ''
+					E('small', {}, [ _('paquetes · %s').format(fmtBytes(c.bytes)) ]),
+					last ? E('small', { 'class': 'c-fwh-live' }, [ _('última %s').format(fmtAgo((Date.now() - last) / 1000)) ]) : ''
 				];
 				cls = 'hit';
 			}
@@ -711,12 +709,12 @@ return baseclass.extend({
 
 		if (this.page === 'zones' && !gen.querySelector('.c-fwzlink')) {
 			gen.insertBefore(E('p', { 'class': 'c-ifh-when c-fwzlink' }, [
-				'Más fácil en ', E('a', { 'href': L.url('admin/network/firewall/consola') }, [ 'Seguridad → Zonas' ]), ': mapa, matriz de permisos y asistente.'
+				_('Más fácil en') + ' ', E('a', { 'href': L.url('admin/network/firewall/consola') }, [ _('Seguridad → Zonas') ]), _(': mapa, matriz de permisos y asistente.')
 			]), gen.firstChild);
 		}
 
 		if (cfg.summary && !gen.querySelector('.c-fwsum')) {
-			var label = { forwards: 'Este reenvío', snats: 'Esta regla de NAT' }[this.page] || 'Esta regla';
+			var label = { forwards: _('Este reenvío'), snats: _('Esta regla de NAT') }[this.page] || _('Esta regla');
 			var sum = E('div', { 'class': 'c-fwsum' }, [ E('span', { 'class': 'c-fwsum-t' }, [ label ]), E('p', {}, [ '' ]) ]);
 			gen.insertBefore(sum, gen.firstChild);
 			var upd = function() { self[cfg.summary](modal, sum.querySelector('p')); };
@@ -738,24 +736,24 @@ return baseclass.extend({
 		this.devs.forEach(function(d) { if (d.name) { names[d.mac] = d.name; if (d.ip) names[d.ip] = d.name; } });
 		var who = function(list) { return list.map(function(x) { return names[String(x).toUpperCase()] || names[x] ? (names[String(x).toUpperCase()] || names[x]) + ' (' + x + ')' : x; }).join(', '); };
 
-		var verb = { ACCEPT: 'Permite', DROP: 'Bloquea sin avisar', REJECT: 'Bloquea avisando' }[target] || ('Aplica «' + ((TARGET[target] || {}).name || target) + '» a');
-		var what = !proto.length || proto.indexOf('all') >= 0 || proto.indexOf('any') >= 0 ? 'todo el tráfico'
-			: 'el tráfico ' + proto.map(function(x) { return x === 'icmp' ? 'ICMP (ping)' : x.toUpperCase(); }).join(' y ');
-		var from = src == null || src === '' ? 'el propio router' : (src === '*' ? 'cualquier zona' : 'la zona ' + zoneLabel(src));
-		if (sip.length || mac.length) from += ', solo ' + who(sip.concat(mac));
-		if (sport.length) from += ', puerto de origen ' + sport.join(', ');
-		var to = dest == null || dest === '' ? 'este router' : (dest === '*' ? 'cualquier zona' : 'la zona ' + zoneLabel(dest));
-		if (dip.length) to += ', solo ' + who(dip);
-		if (dport.length) to += ', puerto ' + dport.join(', ');
+		var verb = { ACCEPT: _('Permite'), DROP: _('Bloquea sin avisar'), REJECT: _('Bloquea avisando') }[target] || (_('Aplica «%s» a').format((TARGET[target] || {}).name || target));
+		var what = !proto.length || proto.indexOf('all') >= 0 || proto.indexOf('any') >= 0 ? _('todo el tráfico')
+			: _('el tráfico %s').format(proto.map(function(x) { return x === 'icmp' ? 'ICMP (ping)' : x.toUpperCase(); }).join(' ' + _('y') + ' '));
+		var from = src == null || src === '' ? _('el propio router') : (src === '*' ? _('cualquier zona') : _('la zona %s').format(zoneLabel(src)));
+		if (sip.length || mac.length) from += _(', solo %s').format(who(sip.concat(mac)));
+		if (sport.length) from += _(', puerto de origen %s').format(sport.join(', '));
+		var to = dest == null || dest === '' ? _('este router') : (dest === '*' ? _('cualquier zona') : _('la zona %s').format(zoneLabel(dest)));
+		if (dip.length) to += _(', solo %s').format(who(dip));
+		if (dport.length) to += _(', puerto %s').format(dport.join(', '));
 
-		var txt = verb + ' ' + what + ' que sale de ' + from + ' hacia ' + to + '.';
+		var txt = _('%s %s que sale de %s hacia %s.').format(verb, what, from, to);
 		var days = arr(val(modal, 'weekdays')), st = val(modal, 'start_time'), et = val(modal, 'stop_time');
 		if (days.length || st || et) {
-			var d = days.length ? days.map(function(x) { return DAYS[x] || x; }).join(' ') : 'todos los días';
-			var h = st || et ? ', ' + (st ? 'de ' + String(st).slice(0, 5) : 'desde las 00:00') + ' a ' + (et ? String(et).slice(0, 5) : '23:59') : '';
-			txt += ' Solo ' + d + h + ' (hora del router).';
+			var d = days.length ? days.map(function(x) { return DAYS[x] || x; }).join(' ') : _('todos los días');
+			var h = st || et ? ', ' + (st ? _('de %s').format(String(st).slice(0, 5)) : _('desde las 00:00')) + ' ' + _('a') + ' ' + (et ? String(et).slice(0, 5) : '23:59') : '';
+			txt += ' ' + _('Solo %s%s (hora del router).').format(d, h);
 		}
-		if (src === dest && src && src !== '*') txt += ' Es tráfico dentro de la misma zona.';
+		if (src === dest && src && src !== '*') txt += ' ' + _('Es tráfico dentro de la misma zona.');
 		if (p.textContent !== txt) p.textContent = txt;
 	},
 
@@ -769,7 +767,7 @@ return baseclass.extend({
 
 	protoText: function(proto) {
 		return !proto.length || proto.indexOf('all') >= 0 || proto.indexOf('any') >= 0 ? null
-			: proto.map(function(x) { return x === 'icmp' ? 'ICMP' : x.toUpperCase(); }).join(' y ');
+			: proto.map(function(x) { return x === 'icmp' ? 'ICMP' : x.toUpperCase(); }).join(' ' + _('y') + ' ');
 	},
 
 	summaryFwd: function(modal, p) {
@@ -778,14 +776,13 @@ return baseclass.extend({
 		var ext = arr(val(modal, 'src_dport')), dip = arr(val(modal, 'dest_ip')), dport = arr(val(modal, 'dest_port'));
 		var sip = arr(val(modal, 'src_ip')), pr = this.protoText(arr(val(modal, 'proto')));
 		var txt;
-		if (!ext.length) txt = 'Falta el puerto externo: el número que se abrirá hacia fuera.';
+		if (!ext.length) txt = _('Falta el puerto externo: el número que se abrirá hacia fuera.');
 		else {
-			txt = 'Las conexiones ' + (pr ? pr + ' ' : '') + 'que llegan desde ' + (src ? 'la zona ' + zoneLabel(src) : 'fuera') +
-				' al puerto ' + ext.join(', ') + (sip.length ? ' (solo desde ' + sip.join(', ') + ')' : '') + ' se envían a ';
-			txt += dip.length ? who(dip) + (dest ? ', en la zona ' + zoneLabel(dest) : '') : 'este mismo router';
-			txt += ', puerto ' + (dport.length ? dport.join(', ') : ext.join(', ')) + '.';
-			if (!dip.length) txt += ' Sin equipo interno solo redirige un puerto del propio router.';
-			if (!sip.length) txt += ' Cualquiera en Internet podrá intentar conectarse.';
+			txt = _('Las conexiones %sque llegan desde %s al puerto %s%s se envían a').format(pr ? pr + ' ' : '', src ? _('la zona %s').format(zoneLabel(src)) : 'fuera', ext.join(', '), sip.length ? (' ' + _('(solo desde %s)').format(sip.join(', '))) : '') + ' ';
+			txt += dip.length ? who(dip) + (dest ? _(', en la zona %s').format(zoneLabel(dest)) : '') : _('este mismo router');
+			txt += _(', puerto %s.').format(dport.length ? dport.join(', ') : ext.join(', '));
+			if (!dip.length) txt += ' ' + _('Sin equipo interno solo redirige un puerto del propio router.');
+			if (!sip.length) txt += ' ' + _('Cualquiera en Internet podrá intentar conectarse.');
 		}
 		if (p.textContent !== txt) p.textContent = txt;
 	},
@@ -795,12 +792,11 @@ return baseclass.extend({
 		var target = val(modal, 'target') || 'MASQUERADE', src = val(modal, 'src');
 		var sip = arr(val(modal, 'src_ip')), dip = arr(val(modal, 'dest_ip')), ip = val(modal, 'snat_ip'), port = val(modal, 'snat_port');
 		var pr = this.protoText(arr(val(modal, 'proto')));
-		var txt = 'El tráfico ' + (pr ? pr + ' ' : '') + (sip.length ? 'de ' + who(sip) : 'de cualquier equipo') +
-			' que sale por la zona ' + (src ? zoneLabel(src) : '(sin elegir)') + (dip.length ? ' hacia ' + who(dip) : '');
-		if (target === 'MASQUERADE') txt += ' sale con la dirección del router en esa zona (enmascarado).';
-		else if (target === 'SNAT') txt += ip ? ' sale con la dirección ' + ip + (port ? ', puerto ' + port : '') + '.' : ': falta «Reescribir dirección IP».';
-		else if (target === 'ACCEPT') txt += ' sale con su dirección real, sin NAT.';
-		else txt += ': acción «' + target + '».';
+		var txt = _('El tráfico %s%s que sale por la zona %s%s').format(pr ? pr + ' ' : '', sip.length ? _('de %s').format(who(sip)) : _('de cualquier equipo'), src ? zoneLabel(src) : _('(sin elegir)'), dip.length ? (' ' + _('hacia %s').format(who(dip))) : '');
+		if (target === 'MASQUERADE') txt += ' ' + _('sale con la dirección del router en esa zona (enmascarado).');
+		else if (target === 'SNAT') txt += ip ? (' ' + _('sale con la dirección %s%s.').format(ip, port ? _(', puerto %s').format(port) : '')) : _(': falta «Reescribir dirección IP».');
+		else if (target === 'ACCEPT') txt += ' ' + _('sale con su dirección real, sin NAT.');
+		else txt += _(': acción «%s».').format(target);
 		if (p.textContent !== txt) p.textContent = txt;
 	},
 
@@ -818,9 +814,9 @@ return baseclass.extend({
 			return { label: d.name, value: v, hint: d.name + ' · ' + v };
 		});
 		var pick = function(v) { fillValue(row, v); };
-		var box = H.chips(dl ? 'Añadir equipo:' : 'Elegir equipo:', items.slice(0, 8), pick);
+		var box = H.chips(dl ? _('Añadir equipo:') : _('Elegir equipo:'), items.slice(0, 8), pick);
 		if (items.length > 8) {
-			var more = E('button', { 'type': 'button', 'class': 'c-ifh-chip c-ifh-chip-more' }, [ '+' + (items.length - 8) + ' más' ]);
+			var more = E('button', { 'type': 'button', 'class': 'c-ifh-chip c-ifh-chip-more' }, [ _('+%s más').format(items.length - 8) ]);
 			more.addEventListener('click', function() {
 				more.remove();
 				items.slice(8).forEach(function(it) {
@@ -841,15 +837,15 @@ return baseclass.extend({
 		Promise.all([ L.resolveDefault(rpc.declare({ object: 'system', method: 'info' })(), {}), L.resolveDefault(uci.load('system'), null) ]).then(function(r) {
 			var info = r[0];
 			var tz = uci.get_first('system', 'system', 'zonename') || uci.get_first('system', 'system', 'timezone');
-			var parts = [ 'La regla solo actúa en estos días y horas. Fuera de ellos es como si no existiera.' ];
+			var parts = [ _('La regla solo actúa en estos días y horas. Fuera de ellos es como si no existiera.') ];
 			if (info && info.localtime) {
 				var d = new Date(info.localtime * 1000);
 				var hh = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
-				parts.push(E('p', { 'class': 'c-ifh-when' }, [ 'Hora del router ahora: ', E('strong', {}, [ hh ]), tz ? ' (' + tz + ')' : '' ]));
+				parts.push(E('p', { 'class': 'c-ifh-when' }, [ _('Hora del router ahora:') + ' ', E('strong', {}, [ hh ]), tz ? ' (' + tz + ')' : '' ]));
 			}
-			if (!tz || /^(UTC|GMT0?)$/.test(tz)) parts.push({ warn: 'La zona horaria del router es UTC, así que las horas de aquí son UTC y no tu hora local. Cámbiala en Sistema → Sistema → Zona horaria.' });
-			box.appendChild(H.intro('', 'Horario', parts));
-			box.appendChild(H.chips('Rápido:', PRESETS.map(function(p, i) { return { label: p.label, value: i }; }), function(i) {
+			if (!tz || /^(UTC|GMT0?)$/.test(tz)) parts.push({ warn: _('La zona horaria del router es UTC, así que las horas de aquí son UTC y no tu hora local. Cámbiala en Sistema → Sistema → Zona horaria.') });
+			box.appendChild(H.intro('', _('Horario'), parts));
+			box.appendChild(H.chips(_('Rápido:'), PRESETS.map(function(p, i) { return { label: p.label, value: i }; }), function(i) {
 				var p = PRESETS[i];
 				setVal(modal, 'weekdays', p.days);
 				setVal(modal, 'start_time', p.start);
@@ -885,7 +881,7 @@ return baseclass.extend({
 		if (macRow) fillValue(macRow, mac);
 		var name = modal.querySelector('.cbi-value[data-name="name"] input');
 		if (name && !name.value) {
-			name.value = mac ? 'Regla para ' + (dev && dev.name || mac) : 'Regla ' + zoneLabel(m[1]) + ' → ' + zoneLabel(m[2]);
+			name.value = mac ? _('Regla para %s').format(dev && dev.name || mac) : _('Regla %s → %s').format(zoneLabel(m[1]), zoneLabel(m[2]));
 			[ 'input', 'keyup', 'blur' ].forEach(function(t) { name.dispatchEvent(new Event(t, { bubbles: true })); });
 			name.select();
 		}

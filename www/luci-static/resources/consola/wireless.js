@@ -18,14 +18,14 @@
 
 var callWifi = rpc.declare({ object: 'luci-rpc', method: 'getWirelessDevices', expect: { '': {} } });
 
-var MODE = { Master: 'Punto de acceso', Client: 'Cliente (enlace)', 'Ad-Hoc': 'Ad hoc', Monitor: 'Monitor', 'Mesh Point': 'Malla' };
+var MODE = { Master: _('Punto de acceso'), Client: _('Cliente (enlace)'), 'Ad-Hoc': 'Ad hoc', Monitor: 'Monitor', 'Mesh Point': 'Malla' };
 
 function bandOf(dev) {
 	var b = uci.get('wireless', dev, 'band'), ch = +uci.get('wireless', dev, 'channel');
 	if (b) return b;
 	return ch > 14 ? '5g' : ch > 0 ? '2g' : '';
 }
-function bandLabel(b) { return b === '2g' ? '2,4 GHz' : b === '5g' ? '5 GHz' : b === '6g' ? '6 GHz' : b === '60g' ? '60 GHz' : 'Radio'; }
+function bandLabel(b) { return b === '2g' ? _('2,4 GHz') : b === '5g' ? '5 GHz' : b === '6g' ? '6 GHz' : b === '60g' ? '60 GHz' : 'Radio'; }
 
 return baseclass.extend({
 	__init__: function() {
@@ -101,8 +101,8 @@ return baseclass.extend({
 				var c = cards[dev];
 				if (!c) { table.appendChild(tr); return; }
 				var s = mode === 'sta'
-					? sub(c, 'sta', 'Enlace con la red superior', 'Este router se conecta como cliente a otra red WiFi para obtener conexión')
-					: sub(c, 'ap', 'Redes que emite', 'SSID que ven los equipos en esta banda');
+					? sub(c, 'sta', _('Enlace con la red superior'), _('Este router se conecta como cliente a otra red WiFi para obtener conexión'))
+					: sub(c, 'ap', _('Redes que emite'), _('SSID que ven los equipos en esta banda'));
 				s.table.appendChild(tr);
 				s.n++;
 				s.count.textContent = String(s.n);
@@ -113,12 +113,12 @@ return baseclass.extend({
 			var c = cards[sid];
 			[ 'ap', 'sta' ].forEach(function(k) { if (c.subs[k]) c.el.appendChild(c.subs[k].el); });
 			if (!c.subs.ap) {
-				var empty = sub(c, 'ap', 'Redes que emite');
-				empty.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ 'Esta radio no emite ninguna red. Usa «Añadir» para crear una.' ]) ]));
+				var empty = sub(c, 'ap', _('Redes que emite'));
+				empty.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ _('Esta radio no emite ninguna red. Usa «Añadir» para crear una.') ]) ]));
 				c.el.appendChild(empty.el);
 			}
-			var cl = sub(c, 'cl', 'Clientes conectados', 'Equipos conectados ahora a las redes de esta banda');
-			cl.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ E('em', { 'class': 'spinning' }, [ 'Cargando…' ]) ]) ]));
+			var cl = sub(c, 'cl', _('Clientes conectados'), _('Equipos conectados ahora a las redes de esta banda'));
+			cl.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ E('em', { 'class': 'spinning' }, [ _('Cargando…') ]) ]) ]));
 			c.el.appendChild(cl.el);
 			root.appendChild(c.el);
 		});
@@ -183,30 +183,30 @@ return baseclass.extend({
 			s.count.textContent = String(list.length);
 			s.table.innerHTML = '';
 			if (!list.length) {
-				s.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ 'No hay equipos conectados en esta banda.' ]) ]));
+				s.table.appendChild(E('tr', { 'class': 'tr' }, [ E('td', { 'class': 'td c-wl-empty' }, [ _('No hay equipos conectados en esta banda.') ]) ]));
 				return;
 			}
 			s.table.appendChild(E('tr', { 'class': 'tr table-titles' }, [
-				E('th', { 'class': 'th' }, [ 'Equipo' ]), E('th', { 'class': 'th' }, [ 'Red' ]), E('th', { 'class': 'th' }, [ 'Señal' ]),
-				E('th', { 'class': 'th hide-xs' }, [ 'Velocidad ↓ / ↑' ]), E('th', { 'class': 'th cbi-section-actions' }, [ '' ])
+				E('th', { 'class': 'th' }, [ _('Equipo') ]), E('th', { 'class': 'th' }, [ _('Red') ]), E('th', { 'class': 'th' }, [ _('Señal') ]),
+				E('th', { 'class': 'th hide-xs' }, [ _('Velocidad ↓ / ↑') ]), E('th', { 'class': 'th cbi-section-actions' }, [ '' ])
 			]));
 			list.forEach(function(c) {
 				var name = self.names[c.mac] || (/^[0-9.:a-f?]+$/i.test(c.host) ? null : c.host);
 				var exp = cui.experience(c.dbm);
-				var kick = E('button', { 'class': 'btn cbi-button cbi-button-negative', 'type': 'button' }, [ 'Desconectar' ]);
+				var kick = E('button', { 'class': 'btn cbi-button cbi-button-negative', 'type': 'button' }, [ _('Desconectar') ]);
 				kick.disabled = !c.btn || c.btn.disabled;
 				kick.addEventListener('click', function() { if (c.btn) c.btn.click(); kick.disabled = true; kick.classList.add('spinning'); });
 				s.table.appendChild(E('tr', { 'class': 'tr c-wl-client' }, [
-					E('td', { 'class': 'td', 'data-title': 'Equipo' }, [
+					E('td', { 'class': 'td', 'data-title': _('Equipo') }, [
 						E('a', { 'class': 'c-wl-cname', 'href': L.url('admin/consola-clients') }, [ name || c.mac ]),
 						E('div', { 'class': 'c-wl-cmeta' }, [ name ? c.mac : '', name && c.host && c.host !== '?' && c.host !== name ? ' · ' + c.host : (!name && c.host && c.host !== '?' ? c.host : '') ])
 					]),
-					E('td', { 'class': 'td', 'data-title': 'Red' }, [ c.ssid ]),
-					E('td', { 'class': 'td', 'data-title': 'Señal' }, [
+					E('td', { 'class': 'td', 'data-title': _('Red') }, [ c.ssid ]),
+					E('td', { 'class': 'td', 'data-title': _('Señal') }, [
 						c.dbm != null ? E('span', {}, [ c.dbm + ' dBm ' ]) : '–',
 						exp ? E('span', { 'class': 'c-exp c-exp-' + exp[1] }, [ exp[0] ]) : ''
 					]),
-					E('td', { 'class': 'td hide-xs', 'data-title': 'Velocidad' }, [ (c.rx || '–') + ' / ' + (c.tx || '–') ]),
+					E('td', { 'class': 'td hide-xs', 'data-title': _('Velocidad') }, [ (c.rx || '–') + ' / ' + (c.tx || '–') ]),
 					E('td', { 'class': 'td cbi-section-actions' }, [ kick ])
 				]));
 			});
