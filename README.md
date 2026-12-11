@@ -1,23 +1,23 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="112" alt="UniOsX logo">
+<img src="docs/logo.svg" width="112" alt="Consola logo">
 
-# UniOsX · Consola theme for LuCI
+# Consola · theme for LuCI
 
 **A dark and light theme with a live dashboard for LuCI, the OpenWrt web interface. Its look is inspired by UniFi OS.**
 
 Live dashboard · network map · clients with history · WiFi and radios · VPN · firewall zones · one package for any router
 
-[![Checks](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml)
-[![Release](https://img.shields.io/github/v/release/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=release)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Alexeiare21/UniOsX-Luci-theme/total?color=4797ff&label=downloads)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases)
-[![Stars](https://img.shields.io/github/stars/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=stars)](https://github.com/Alexeiare21/UniOsX-Luci-theme/stargazers)
-[![License](https://img.shields.io/github/license/Alexeiare21/UniOsX-Luci-theme?color=blue&label=license)](./LICENSE)
+[![Checks](https://github.com/Alexeiare21/luci-theme-consola/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/luci-theme-consola/actions/workflows/comprobar.yml)
+[![Release](https://img.shields.io/github/v/release/Alexeiare21/luci-theme-consola?color=4797ff&label=release)](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Alexeiare21/luci-theme-consola/total?color=4797ff&label=downloads)](https://github.com/Alexeiare21/luci-theme-consola/releases)
+[![Stars](https://img.shields.io/github/stars/Alexeiare21/luci-theme-consola?color=4797ff&label=stars)](https://github.com/Alexeiare21/luci-theme-consola/stargazers)
+[![License](https://img.shields.io/github/license/Alexeiare21/luci-theme-consola?color=blue&label=license)](./LICENSE)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-orange)
 
 **English** · [Español](README.es.md)
 
-[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [Configure](#configure) · [FAQ](#faq) · [Build](#build-from-source) · [Download](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [Configure](#configure) · [FAQ](#faq) · [Build](#build-from-source) · [Download](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
 
 <br>
 
@@ -26,14 +26,14 @@ Live dashboard · network map · clients with history · WiFi and radios · VPN 
 </div>
 
 > [!NOTE]
-> **The interface is in Spanish only for now.** The theme's own pages and help texts are not translated yet; LuCI's standard pages follow the language you choose. The changelog is also in Spanish. If you would like to help with an English version, [open an issue](https://github.com/Alexeiare21/UniOsX-Luci-theme/issues).
+> **The interface is in Spanish only for now.** The theme's own pages and help texts are not translated yet; LuCI's standard pages follow the language you choose. The changelog is also in Spanish. If you would like to help with an English version, [open an issue](https://github.com/Alexeiare21/luci-theme-consola/issues).
 
 ## Quick install
 
 Over SSH, on a router with **OpenWrt 25.12 or later**:
 
 ```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/luci-theme-consola/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
 ```
 
 Then reload LuCI in your browser. Not convinced? `apk del luci-theme-consola` takes you back to the default theme.
@@ -151,7 +151,7 @@ Then reload LuCI in your browser. Not convinced? `apk del luci-theme-consola` ta
 
 ### `.apk` package
 
-Use the [quick install](#quick-install) command. Without a terminal: download the `.apk` from [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest) and upload it in LuCI under **System → Software → Upload Package…**
+Use the [quick install](#quick-install) command. Without a terminal: download the `.apk` from [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest) and upload it in LuCI under **System → Software → Upload Package…**
 
 `--allow-untrusted` is needed because the package is not signed with OpenWrt's key; only official packages are. You can check the file against the `sha256sums.txt` of each release.
 
@@ -167,7 +167,7 @@ sh instalar.sh --desinstalar  # remove
 
 Clean OpenWrt with no configuration (192.168.1.1, no password, WiFi off). It starts with the theme active and **LuCI in Spanish**.
 
-- **Linksys EA7300 v1**: ready-made images in [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest). Use `factory.bin` from the stock firmware and `sysupgrade.bin` from OpenWrt.
+- **Linksys EA7300 v1**: ready-made images in [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest). Use `factory.bin` from the stock firmware and `sysupgrade.bin` from OpenWrt.
 - **Any other router**: find its target and profile in the [Firmware Selector](https://firmware-selector.openwrt.org), fork this repository and run **Actions → Construir firmware → Run workflow**. The images appear under “Artifacts” in about 2–5 minutes.
 
 > [!WARNING]

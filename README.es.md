@@ -1,24 +1,24 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="112" alt="Logotipo de UniOsX">
+<img src="docs/logo.svg" width="112" alt="Logotipo de Consola">
 
-# UniOsX · tema Consola para LuCI
+# Consola · tema para LuCI
 
 **Tema oscuro y claro para LuCI, la interfaz web de OpenWrt, inspirado en el estilo de consola de UniFi OS: una consola de red moderna con ayudas en español para quien no es experto.**
 
 Panel en vivo · topología · clientes con historial · VPN · zonas de seguridad · modo oscuro, claro y automático · un solo paquete para cualquier router
 
-[![Comprobar](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml)
-[![Versión](https://img.shields.io/github/v/release/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=versi%C3%B3n)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
-[![Descargas](https://img.shields.io/github/downloads/Alexeiare21/UniOsX-Luci-theme/total?color=4797ff&label=descargas)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases)
-[![Estrellas](https://img.shields.io/github/stars/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=estrellas)](https://github.com/Alexeiare21/UniOsX-Luci-theme/stargazers)
-[![Licencia](https://img.shields.io/github/license/Alexeiare21/UniOsX-Luci-theme?color=blue&label=licencia)](./LICENSE)
+[![Comprobar](https://github.com/Alexeiare21/luci-theme-consola/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/luci-theme-consola/actions/workflows/comprobar.yml)
+[![Versión](https://img.shields.io/github/v/release/Alexeiare21/luci-theme-consola?color=4797ff&label=versi%C3%B3n)](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/Alexeiare21/luci-theme-consola/total?color=4797ff&label=descargas)](https://github.com/Alexeiare21/luci-theme-consola/releases)
+[![Estrellas](https://img.shields.io/github/stars/Alexeiare21/luci-theme-consola?color=4797ff&label=estrellas)](https://github.com/Alexeiare21/luci-theme-consola/stargazers)
+[![Licencia](https://img.shields.io/github/license/Alexeiare21/luci-theme-consola?color=blue&label=licencia)](./LICENSE)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-orange)
 ![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol-red)
 
 [English](README.md) · **Español**
 
-[Capturas](#capturas) · [Instalar](#instalación) · [Configurar](#configuración) · [Tecnologías](#tecnologías) · [Preguntas](#preguntas-frecuentes) · [Compilar](#compilar-desde-el-código) · [Cambios](CHANGELOG.md) · [Descargas](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+[Capturas](#capturas) · [Instalar](#instalación) · [Configurar](#configuración) · [Tecnologías](#tecnologías) · [Preguntas](#preguntas-frecuentes) · [Compilar](#compilar-desde-el-código) · [Cambios](CHANGELOG.md) · [Descargas](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
 
 <br>
 
@@ -31,7 +31,7 @@ Panel en vivo · topología · clientes con historial · VPN · zonas de segurid
 Por SSH en un router con **OpenWrt 25.12 o posterior**:
 
 ```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/luci-theme-consola/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
 ```
 
 > 🧩 **Basado en [UniWRT Portal](https://github.com/ox1d3x3/uniwrt-luci)** de [ox1d3x3](https://github.com/ox1d3x3) (Apache-2.0).
@@ -197,11 +197,11 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
 ### Paquete `.apk`
 
 ```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/luci-theme-consola/releases/latest/download/luci-theme-consola.apk
 apk add --allow-untrusted /tmp/consola.apk
 ```
 
-Sin consola: descarga el `.apk` desde [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+Sin consola: descarga el `.apk` desde [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
 y súbelo en LuCI → **Sistema → Software → Subir paquete…**
 
 `--allow-untrusted` es necesario porque el paquete no está firmado con la clave de OpenWrt (solo lo están los
@@ -221,7 +221,7 @@ sh instalar.sh --desinstalar  # quitar
 
 OpenWrt limpio, sin ninguna configuración (192.168.1.1, sin contraseña, WiFi apagado), que arranca con el tema activo y en español.
 
-- **Linksys EA7300 v1**: imágenes listas en [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest).
+- **Linksys EA7300 v1**: imágenes listas en [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest).
   Usa `factory.bin` desde el firmware original y `sysupgrade.bin` desde OpenWrt.
 - **Cualquier otro router**: busca su *target* y *perfil* en el [Firmware Selector](https://firmware-selector.openwrt.org) y elige:
   - **en GitHub**: haz un *fork*, entra en **Actions → Construir firmware → Run workflow** y descarga el resultado
@@ -323,7 +323,7 @@ uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci
 <br>
 
 El router no llega a GitHub. Comprueba que tiene Internet y DNS (`ping -c 3 github.com`) y la hora correcta (`date`).
-Sin descargar nada en el router: baja el `.apk` en el PC desde [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+Sin descargar nada en el router: baja el `.apk` en el PC desde [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases/latest)
 y súbelo en **Sistema → Software → Subir paquete…**, o cópialo con `scp` a `/tmp`.
 </details>
 
@@ -381,7 +381,7 @@ herramientas/          comprobaciones automáticas
 ## Cambios
 
 Todo el trabajo, versión a versión, está en **[CHANGELOG.md](CHANGELOG.md)**. Las descargas de cada versión, en
-[Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases).
+[Releases](https://github.com/Alexeiare21/luci-theme-consola/releases).
 
 ## Créditos
 

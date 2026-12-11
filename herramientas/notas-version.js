@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BASE = 'https://raw.githubusercontent.com/Alexeiare21/UniOsX-Luci-theme/main/';
+const BASE = 'https://raw.githubusercontent.com/Alexeiare21/luci-theme-consola/main/';
 const RE_SRC = /(\bsrc=")(?!https?:|\/)([^"]+)"/g;
 const RE_LINK = /(\]\()(?!https?:|#|\/)([^)\s]+)\)/g;
 

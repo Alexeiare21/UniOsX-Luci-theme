@@ -6,8 +6,8 @@
 
 Thank you for your interest in Consola. You can write in English or Spanish.
 
-- **Questions and ideas**: use [Discussions](https://github.com/Alexeiare21/UniOsX-Luci-theme/discussions).
-- **Bugs**: [open an issue](https://github.com/Alexeiare21/UniOsX-Luci-theme/issues/new/choose) with your router model, OpenWrt version and theme version. Never post passwords, WiFi keys, public IP addresses or configuration backups.
+- **Questions and ideas**: use [Discussions](https://github.com/Alexeiare21/luci-theme-consola/discussions).
+- **Bugs**: [open an issue](https://github.com/Alexeiare21/luci-theme-consola/issues/new/choose) with your router model, OpenWrt version and theme version. Never post passwords, WiFi keys, public IP addresses or configuration backups.
 - **Translations**: the theme's texts are in Spanish inside the source files, and most of them do not go through a translation system yet. Please open a discussion before you start, so we can agree on how to do it.
 
 ### Changing the code
@@ -24,8 +24,8 @@ Please keep the theme free of external requests (fonts, CDN, analytics) and of o
 
 Gracias por tu interés en Consola. Puedes escribir en español o en inglés.
 
-- **Preguntas e ideas**: en [Discussions](https://github.com/Alexeiare21/UniOsX-Luci-theme/discussions).
-- **Errores**: [abre un aviso](https://github.com/Alexeiare21/UniOsX-Luci-theme/issues/new/choose) con el modelo del router, la versión de OpenWrt y la del tema. Nunca pongas contraseñas, claves WiFi, direcciones IP públicas ni copias de la configuración.
+- **Preguntas e ideas**: en [Discussions](https://github.com/Alexeiare21/luci-theme-consola/discussions).
+- **Errores**: [abre un aviso](https://github.com/Alexeiare21/luci-theme-consola/issues/new/choose) con el modelo del router, la versión de OpenWrt y la del tema. Nunca pongas contraseñas, claves WiFi, direcciones IP públicas ni copias de la configuración.
 - **Traducciones**: los textos del tema están en español dentro del código, y la mayoría no pasan todavía por un sistema de traducción. Abre una conversación antes de empezar, para acordar cómo hacerlo.
 
 ### Cambiar el código

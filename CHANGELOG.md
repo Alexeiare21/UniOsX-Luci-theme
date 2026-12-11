@@ -1,7 +1,7 @@
 # Registro de cambios
 
 Todas las versiones del tema **Consola** (`luci-theme-consola`). Las descargas de cada versión publicada
-están en [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases).
+están en [Releases](https://github.com/Alexeiare21/luci-theme-consola/releases).
 
 Formato: lo más reciente primero. Cada entrada agrupa las versiones de desarrollo que forman una misma mejora.
 
@@ -71,7 +71,7 @@ Antes de publicar se revisaron el código (10 fallos) y la seguridad (7 fallos, 
 **Para actualizar**, desde la consola del router:
 
 ```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/luci-theme-consola/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
 ```
 
 ---
@@ -89,7 +89,7 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
 **Para actualizar**, desde la consola del router:
 
 ```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/luci-theme-consola/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
 ```
 
 ---
