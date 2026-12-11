@@ -50,8 +50,9 @@ var RAIL_TOP = [
 	{ id: 'dispositivos', title: 'Dispositivos', icon: 'devices', tabs: [ [ 'Dispositivos', 'consola-devices' ], [ 'Estado del router', 'status/overview' ] ] },
 	{ id: 'clientes',     title: 'Clientes',     icon: 'clients', tabs: [ [ 'Clientes', 'consola-clients' ] ] },
 	{ id: 'puertos',      title: 'Puertos',      icon: 'ports',   tabs: [ [ 'Puertos', 'consola-ports' ], [ 'Switch', 'network/switch' ] ] },
-	{ id: 'radios',       title: 'Radios',       icon: 'radios',  tabs: [ [ 'Análisis de canales', 'status/channel_analysis' ], [ 'Señal en tiempo real', 'status/realtime/wireless' ] ] },
-	{ id: 'trafico',      title: 'Tráfico',      icon: 'traffic', tabs: [ [ 'Ancho de banda', 'status/realtime/bandwidth' ], [ 'Conexiones', 'status/realtime/connections' ], [ 'Carga', 'status/realtime/load' ], [ 'Cortafuegos', 'status/nftables' ], [ 'Cortafuegos (iptables)', 'status/iptables' ] ] }
+	/* covers: páginas de LuCI que esta entrada sustituye y que no deben aparecer en «Otros» */
+	{ id: 'radios',       title: 'Radios',       icon: 'radios',  tabs: [ [ 'Radios', 'consola-radios' ] ], covers: [ 'status/channel_analysis' ] },
+	{ id: 'trafico',      title: 'Tráfico',      icon: 'traffic', tabs: [ [ 'Ancho de banda', 'status/realtime/bandwidth' ], [ 'Señal WiFi', 'status/realtime/wireless' ], [ 'Conexiones', 'status/realtime/connections' ], [ 'Carga', 'status/realtime/load' ], [ 'Cortafuegos', 'status/nftables' ], [ 'Cortafuegos (iptables)', 'status/iptables' ] ] }
 ];
 
 /* Riel de iconos: parte inferior */
@@ -64,7 +65,7 @@ var RAIL_BOTTOM = [
 var SETTINGS = [
 	{ group: 'Red', items: [
 		{ id: 'internet', title: 'Internet', icon: 'internet', tabs: [ [ 'Internet', 'network/internet' ] ] },
-		{ id: 'wifi',  title: 'WiFi',  icon: 'wifi',  tabs: [ [ 'WiFi', 'network/wireless' ] ] },
+		{ id: 'wifi',  title: 'WiFi',  icon: 'wifi',  tabs: [ [ 'WiFi', 'network/consola-wifi' ], [ 'Avanzado', 'network/wireless' ] ] },
 		{ id: 'redes', title: 'Redes', icon: 'globe', tabs: [ [ 'Interfaces', 'network/network' ], [ 'DHCP', 'network/dhcp' ], [ 'DNS', 'network/dns' ], [ 'Switch', 'network/switch' ] ] }
 	] },
 	{ group: 'Seguridad y rutas', items: [
@@ -90,12 +91,13 @@ var HIDDEN = /^(logout|menu|translations|ubus|uci)(\/|$)/;
 
 /*
  * Avisos breves («Guardado.», «Desconectado…»): una píldora en el centro de la barra superior que se
- * va sola, en lugar del banner fijo de LuCI. ui.cToast(texto, 'ok' | 'warn' | 'err' | 'info').
+ * va sola, en lugar del banner fijo de LuCI. ui.cToast(texto, 'ok' | 'warn' | 'err' | 'info', fijo).
+ * Con «fijo» se queda hasta que lo sustituya otro aviso; devuelve el nodo, para ir cambiando su texto.
  * Los avisos 'info' y 'warning' cortos y sin botones que piden las páginas pasan por aquí;
  * los errores ('danger') y los avisos largos o con botones siguen siendo banners.
  */
 var toastBox = null;
-function toast(msg, kind) {
+function toast(msg, kind, fijo) {
 	if (!toastBox) {
 		toastBox = E('div', { 'class': 'c-toasts', 'role': 'status', 'aria-live': 'polite' });
 		document.body.appendChild(toastBox);
@@ -109,8 +111,9 @@ function toast(msg, kind) {
 	toastBox.appendChild(t);
 	document.body.classList.add('c-toasting');
 	var gone = function() { t.classList.remove('show'); window.setTimeout(function() { if (!t.parentNode) return; t.parentNode.removeChild(t); if (!toastBox.firstChild) document.body.classList.remove('c-toasting'); }, 250); };
-	t.addEventListener('click', gone);
 	window.requestAnimationFrame(function() { t.classList.add('show'); });
+	if (fijo) return t;
+	t.addEventListener('click', gone);
 	window.setTimeout(gone, kind === 'err' ? 6000 : kind === 'warn' ? 4500 : 2800);
 	return t;
 }
@@ -240,7 +243,7 @@ return baseclass.extend({
 
 		/* páginas que ningún mapa cubre → grupo "Otros" */
 		var covered = [];
-		var collect = function(items) { items.forEach(function(it) { (it.tabs || []).forEach(function(t) { covered.push(t.path); }); }); };
+		var collect = function(items) { items.forEach(function(it) { (it.tabs || []).forEach(function(t) { covered.push(t.path); }); covered.push.apply(covered, it.covers || []); }); };
 		collect(this.railTop); collect(this.railBottom);
 		this.groups.forEach(function(gr) { collect(gr.items); });
 

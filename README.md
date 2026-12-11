@@ -88,7 +88,7 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
   </tr>
   <tr>
     <td align="center"><sub><b>Interfaces</b> en tarjetas, con el papel de cada red</sub></td>
-    <td align="center"><sub><b>WiFi</b> por banda: redes que emite, enlace y clientes</sub></td>
+    <td align="center"><sub><b>WiFi → Avanzado</b>, por banda: redes que emite, enlace y clientes</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/capturas/perfiles.png" alt="Perfiles de velocidad"></td>
@@ -157,6 +157,8 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
   - bloqueo de clientes WiFi que se mantiene aunque el equipo se reconecte.
 - **Dispositivos** y **Puertos**: el router, sus enlaces y qué equipo hay detrás de cada puerto.
 - **Internet**: estado de la conexión con pruebas de ping y DNS.
+- **WiFi**: de qué red recibe el router y qué redes emite, por separado. Buscar y conectarse a otra red con un asistente que vuelve atrás si falla, y crear, editar, pausar u ocultar las propias.
+- **Radios**: uso de cada banda en 24 h, canal y potencia de cada radio, y las redes de alrededor sobre el espectro.
 - **Entrada de Internet automática** (apagada de fábrica): en un router que extiende una red por WiFi con `relayd`, pasa Internet al cable del puerto WAN al conectarlo y vuelve al WiFi al quitarlo. Cómo activarla: [registro de cambios](CHANGELOG.md).
 - **App en el móvil**: se añade a la pantalla de inicio del iPhone, el iPad o Android y se abre con su propio icono.
 - **VPN → Resumen**: servidores y clientes de WireGuard y OpenVPN, con asistentes para crearlos.
@@ -167,7 +169,7 @@ wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/
 
 ### Páginas de OpenWrt mejoradas
 - **Interfaces** en tarjetas, separando la red principal de las auxiliares (relés, enlaces WiFi cliente, wan6).
-- **WiFi** agrupado por radio: redes que emite, enlace con la red superior y clientes conectados.
+- **WiFi → Avanzado**, agrupado por radio: redes que emite, enlace con la red superior y clientes conectados.
 - **Reglas de tráfico**:
   - filtros y chips de flujo por zona;
   - reglas integradas marcadas;
@@ -260,11 +262,11 @@ Los nombres, notas y bloqueos de clientes se guardan en `/etc/config/consola`.
 |---|---|
 | **LuCI** (JavaScript del lado del navegador: `view`, `rpc`, `uci`, `poll`, `network`) | Vistas nuevas y mejoras de las páginas de OpenWrt, sin recargar la página |
 | **ucode** | Plantillas del tema (`header`, `footer`, inicio de sesión), plugin rpcd y colector de clientes |
-| **rpcd + ubus** | Plugin `consola.fw` (contadores del cortafuegos) y acceso controlado con ACL |
+| **rpcd + ubus** | Plugins `consola.fw` (contadores del cortafuegos) y `consola.wifi` (conexión a otras redes) y acceso controlado con ACL |
 | **UCI** | Configuración: `luci.consola` (apariencia) y `/etc/config/consola` (clientes) |
 | **nftables / fw4** (salida JSON) | Coincidencias en vivo de cada regla de tráfico |
 | **hostapd / iwinfo** | Clientes WiFi, señal y bloqueo |
-| **procd** | Servicio `consola-stats`, que guarda el historial de clientes cada 30 s, y `consola-entrada` (apagado de fábrica), que pasa Internet del WiFi al cable del puerto WAN y al revés |
+| **procd** | Servicio `consola-stats`, que lleva el historial de clientes y de las radios y vuelve a encender las redes que OpenWrt deja apagadas, y `consola-entrada` (apagado de fábrica), que pasa Internet del WiFi al cable del puerto WAN y al revés |
 | **CSS** con variables (*custom properties*) y `color-mix()` | Modo oscuro/claro y color de acento sin duplicar estilos |
 | **Node.js** (`build.js`) | Une `src/*.css` en el `cascade.css` final |
 | **apk-tools 3** e **Image Builder** de OpenWrt | Paquete `.apk` y firmware a medida |
@@ -345,8 +347,8 @@ rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 <summary><b>¿El tema cambia la configuración de mi red?</b></summary>
 <br>
 
-No. Instalarlo solo cambia el tema activo de LuCI (y el idioma a español si LuCI está en «automático» y el paquete de español está instalado) y crea `/etc/config/consola` (vacío). Las vistas y ayudas solo
-leen; los cambios los haces tú con los botones de siempre de LuCI (Guardar / Guardar y aplicar).
+No. Instalarlo solo cambia el tema activo de LuCI (y el idioma a español si LuCI está en «automático» y el paquete de español está instalado) y crea `/etc/config/consola` (vacío). Nada cambia
+hasta que tú lo guardas, con los botones de siempre de LuCI o los de las páginas del tema (Guardar, Conectar…).
 </details>
 
 ## Compilar desde el código

@@ -4,10 +4,12 @@
 //   - estaciones WiFi de sus puntos de acceso (iwinfo assoclist);
 //   - equipos por cable en sus puertos (tabla del puente), salvo el puerto de la red superior;
 //   - equipos vistos a través de la red superior (tabla ARP), sin tráfico propio.
+// También anota cuánto tiempo pasa ocupado el canal de cada radio (/tmp/consola/radios.json, vista Radios).
 // Guarda, por equipo: primera y última vez visto, IP, nombre por DNS inverso (a la puerta
 // de enlace), uso por horas de las últimas 24 h, señal por horas y las últimas conexiones.
 // Aplica también los bloqueos WiFi de /etc/config/consola (client.blocked=1) con la lista
-// de bloqueos de hostapd. El resultado queda en /tmp/consola/clients.json para la vista Clientes.
+// de bloqueos de hostapd, y vuelve a encender las redes que OpenWrt deja apagadas (ver despierta()).
+// El resultado queda en /tmp/consola/clients.json para la vista Clientes.
 
 import { readfile, writefile, rename, mkdir, popen, stat, lsdir } from 'fs';
 import { connect } from 'ubus';
@@ -128,6 +130,13 @@ function event(c, ev) {
 	while (length(c.ev) > MAX_EV) shift(c.ev);
 }
 
+function save() {
+	mkdir('/etc/consola');
+	writefile(SAVE + '.new', sprintf('%J', state));
+	rename(SAVE + '.new', SAVE);
+	savedAt = time();
+}
+
 function tick() {
 	let now = time(), seen = {};
 	let fdb = learned(), neigh = arp(), gw = defaultGw();
@@ -235,17 +244,93 @@ function tick() {
 	if (now - savedAt >= SAVE_EVERY) save();
 }
 
-function save() {
-	mkdir('/etc/consola');
-	writefile(SAVE + '.new', sprintf('%J', state));
-	rename(SAVE + '.new', SAVE);
-	savedAt = time();
+// --- aire: cuánto tiempo pasa ocupado el canal de cada radio, por tramos de 15 minutos (24 h, solo en RAM)
+const AIRE = '/tmp/consola/radios.json', TRAMO = 900, TRAMOS = 97;
+let aire = null, antes = {};
+try { aire = json(readfile(AIRE)); } catch (e) {}
+if (type(aire?.radios) != 'object') aire = { paso: TRAMO, radios: {} };
+
+// contadores acumulados (ms) del canal en uso: [ frecuencia, activa, ocupada, recibiendo de lo suyo, enviando ]
+function canal(dev) {
+	let p = popen('iw dev ' + dev + ' survey dump 2>/dev/null');
+	if (!p) return null;
+	let out = p.read('all') || ''; p.close();
+	for (let b in split(out, 'Survey data from')) {
+		if (index(b, '[in use]') < 0) continue;
+		let ms = (k) => { let m = match(b, regexp('channel ' + k + ' time:[ \t]+([0-9]+)')); return m ? +m[1] : null; };
+		let f = match(b, /frequency:[ \t]+([0-9]+)/), act = ms('active'), ocu = ms('busy'), tx = ms('transmit') ?? 0;
+		if (!f || act == null || ocu == null) return null;
+		// «receive» a secas incluye lo que llega de redes vecinas; si no hay otra cosa, se da por propio
+		let rx = ms('BSS receive') ?? ms('receive') ?? 0;
+		return [ +f[1], act, ocu, rx, tx ];
+	}
+	return null;
+}
+
+function radios() {
+	let st = bus.call('network.wireless', 'status') || {}, tr = int(time() / TRAMO), hay = false;
+	for (let rn, r in st) {
+		let dev = (filter(r.interfaces || [], i => i.ifname && i.config?.mode == 'ap')[0] ?? filter(r.interfaces || [], i => i.ifname)[0])?.ifname;
+		let n = dev && match(dev, /^[A-Za-z0-9_.-]+$/) ? canal(dev) : null, a = antes[rn];
+		antes[rn] = n;
+		let d = aire.radios[rn];
+		if (!n) { if (d) delete d.ahora; continue; }
+		hay = true;
+		d = aire.radios[rn] ??= { h: {} };
+		d.f = n[0];
+		// otro canal o contadores a cero: se empieza a contar de nuevo
+		if (!a || a[0] != n[0] || n[1] <= a[1] || n[2] < a[2] || n[3] < a[3] || n[4] < a[4]) continue;
+		let act = n[1] - a[1], ocu = min(act, n[2] - a[2]), tx = min(ocu, n[4] - a[4]), rx = min(ocu - tx, n[3] - a[3]);
+		let v = [ tx, rx, ocu - tx - rx, act ];
+		d.ahora = map(slice(v, 0, 3), x => int(x * 1000 / act) / 10.0);
+		let h = d.h['' + tr] ??= [ 0, 0, 0, 0 ];
+		for (let i = 0; i < 4; i++) h[i] += v[i];
+		for (let k in keys(d.h)) if (+k <= tr - TRAMOS || +k > tr) delete d.h[k];
+	}
+	if (!hay) return;
+	writefile(AIRE + '.new', sprintf('%J', aire));
+	rename(AIRE + '.new', AIRE);
+}
+
+// --- redes apagadas: con un enlace WiFi cliente en la misma radio, OpenWrt deja en espera cada red propia
+// que se añade o se cambia, y no la enciende hasta que el enlace conecta. Si ya estaba conectado, ese aviso
+// no llega nunca: hostapd da la red por activa, pero no se ve. Aquí se enciende solo esa red; ni el enlace
+// ni las demás redes se tocan.
+const VIGILA = 3;
+let apagadas = {};
+
+function despierta() {
+	let st = bus.call('network.wireless', 'status') || {}, ahora = {};
+	for (let rn, r in st) {
+		if (!r.up || r.pending || !length(filter(r.interfaces || [], i => i.config?.mode == 'sta'))) continue;
+		for (let i in r.interfaces) {
+			if (!i.ifname || i.config?.mode != 'ap' || trim(readfile('/sys/class/net/' + i.ifname + '/operstate') || '') != 'down') continue;
+			let n = ahora[i.ifname] = (apagadas[i.ifname] || 0) + 1;
+			// a la segunda mirada (un cambio a medio aplicar no cuenta); si no se deja, se insiste cada 5 minutos
+			if (n < 2 || (n > 4 && n % 100)) continue;
+			// sin enlace, OpenWrt apaga las redes a propósito mientras busca: eso se respeta
+			let q = { phy: trim(readfile('/sys/class/net/' + i.ifname + '/phy80211/name') || '') };
+			let m = match(i.ifname, /^phy[0-9]+\.([0-9]+)-/);   // radios que comparten chip
+			if (m) q.radio = +m[1];
+			if (bus.call('wpa_supplicant', 'phy_status', q)?.state != 'COMPLETED') continue;
+			if (bus.call('hostapd.' + i.ifname, 'get_status')?.status != 'ENABLED') continue;
+			warn('consola-stats: la red de ' + i.ifname + ' estaba apagada; se enciende\n');
+			bus.call('hostapd.' + i.ifname, 'update_beacon');
+		}
+	}
+	apagadas = ahora;
 }
 
 uloop.init();
+let vigia;
+vigia = uloop.timer(VIGILA * 1000, function() {
+	try { despierta(); }
+	catch (e) { warn('consola-stats: ' + e.message + '\n'); }
+	vigia.set(VIGILA * 1000);
+});
 let timer, fails = 0;
 timer = uloop.timer(1000, function() {
-	try { tick(); fails = 0; }
+	try { tick(); radios(); fails = 0; }
 	catch (e) {
 		let at = e.stacktrace?.[0];
 		warn('consola-stats: ' + e.message + (at ? ' (' + at.function + ', línea ' + at.line + ')' : '') + '\n');

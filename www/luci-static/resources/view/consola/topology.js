@@ -999,7 +999,7 @@ return view.extend({
 			body2 = [
 				s('Red WiFi', [ k('Nombre (SSID)', n.title), k('Bandas', n.bands.join(' + ') || null), k('Red', n.network ? cap(n.network) : null), k('Clientes', String(n.total || 0)), rates(n.rate) ]),
 				n.stations.length ? s('Clientes', hostList(n.stations.map(function(x) { return String(x.st.mac).toUpperCase(); }).filter(function(m, i, a) { return a.indexOf(m) === i; }))) : null,
-				goto('Ajustes de esta red WiFi', 'admin/network/wireless')
+				goto('Ajustes de esta red WiFi', 'admin/network/consola-wifi')
 			];
 		else if (n.kind === 'sw')
 			body2 = [ s('Equipos detrás de ' + portLabel(n.port) + ' (' + n.hosts.length + ')', hostList(n.hosts)), s('', [ rates(n.rate) ]), goto('Ver el puerto', 'admin/consola-ports') ];

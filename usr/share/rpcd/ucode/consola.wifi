@@ -1,0 +1,160 @@
+// luci-theme-consola — conexión a otras redes WiFi y datos de las radios (Ajustes → WiFi y Radios)
+//
+// ubus call consola.wifi estado     datos que LuCI no da: dirección MAC de cliente de cada radio y
+//                                   ocupación del canal (la guarda consola-stats)
+//                        sonda      pregunta a las antenas cercanas por una red oculta
+//                        conectar   prueba una red y, si funciona, la deja guardada (wifi.uc). Cambia
+//                                   también la red y el cortafuegos: de ahí su propio permiso de LuCI
+//                        progreso   cómo va esa prueba
+//                        cancelar   la detiene; el router vuelve a como estaba
+//                        reconectar repite la conexión de un enlace
+//
+// Aquí no se usa iwinfo: es un objeto del propio rpcd, que no puede llamarse a sí mismo.
+
+'use strict';
+
+import { popen, readfile, writefile, open, stat, lsdir, mkdir, unlink } from 'fs';
+import { connect } from 'ubus';
+
+const DIR = '/tmp/consola', PETICION = DIR + '/wifi-peticion.json', OUT = DIR + '/wifi.json', CANCELA = DIR + '/wifi-cancela';
+
+function lee(f) {
+	try { return json(readfile(f) ?? 'null'); } catch (e) { return null; }
+}
+function nombre(v) { return type(v) == 'string' && match(v, /^[A-Za-z0-9_.-]{1,32}$/) != null; }
+function redesDe(phy) {
+	return filter(lsdir('/sys/class/net') ?? [], n => trim(readfile(`/sys/class/net/${n}/phy80211/name`) ?? '') == phy);
+}
+
+// interfaces WiFi en marcha de verdad. Ni iwinfo ni netifd lo dicen: dan por encendida una red en espera
+function emiten() {
+	return filter(lsdir('/sys/class/net') ?? [], n => stat(`/sys/class/net/${n}/phy80211`) && trim(readfile(`/sys/class/net/${n}/operstate`) ?? '') == 'up');
+}
+
+// dirección con la que cada radio se presenta ante otra red: la de su enlace actual o, si no
+// tiene, la de la radio marcada como local y distinta de las que ya usa
+function macs() {
+	let out = {};
+	for (let phy in (lsdir('/sys/class/ieee80211') ?? [])) {
+		let base = trim(readfile(`/sys/class/ieee80211/${phy}/macaddress`) ?? '');
+		let m = match(base, /^([0-9a-f]{2})(:.*)$/), usadas = {}, sta = null;
+		if (!m) continue;
+		for (let n in redesDe(phy)) {
+			let a = trim(readfile(`/sys/class/net/${n}/address`) ?? '');
+			if (match(n, /-sta/)) sta = a;
+			else usadas[a] = true;
+		}
+		let mac = sta;
+		for (let i = 0; !mac && i < 8; i++) {
+			let c = sprintf('%02x', (hex(m[1]) | 2) ^ (i << 2)) + m[2];
+			if (!usadas[c]) mac = c;
+		}
+		out[phy] = uc(mac ?? base);
+	}
+	return out;
+}
+
+function viva(t) {
+	if (t?.estado != 'curso') return false;
+	// aún sin número de proceso: se le da un momento para arrancar
+	return t.pid ? stat(`/proc/${+t.pid}`) != null : time() - t.desde < 10;
+}
+
+function progreso() {
+	let t = lee(OUT);
+	if (!t) return { estado: 'nada' };
+	if (t.estado == 'curso' && !viva(t)) { t.estado = 'fallo'; t.causa = 'error'; unlink(PETICION); }
+	delete t.pid;
+	return t;
+}
+
+// el nombre tal como lo escribe «iw»: los acentos y los espacios de los extremos, como \xNN
+function comoIw(s) {
+	let o = '', n = length(s);
+	for (let i = 0; i < n; i++) {
+		let c = ord(s, i);
+		o += (c > 32 && c < 127 && c != 92) || (c == 32 && i && i < n - 1) ? chr(c) : sprintf('\\x%02x', c);
+	}
+	return o;
+}
+
+// busca una red por su nombre en todas las radios encendidas. Si solo responde a los equipos de una
+// lista, no contestará a la dirección del punto de acceso: se pregunta antes con la de cliente.
+function sonda(req) {
+	let ssid = req.args.ssid, out = [], mia = macs();
+	if (!length(ssid) || length(ssid) > 32) return { redes: [] };
+	let visto = comoIw(ssid), q = "'" + replace(ssid, /'/g, "'\\''") + "'";
+	let suya = match(req.args.mac ?? '', /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/) ? req.args.mac : null;
+	for (let phy in (lsdir('/sys/class/ieee80211') ?? [])) {
+		let ifn = filter(redesDe(phy), n => nombre(n) && match(readfile(`/sys/class/net/${n}/flags`) ?? '', /[13579bdf]\s*$/))[0];
+		if (!ifn) continue;
+		let hay = false;
+		for (let opc in [ `randomise=${lc(suya ?? mia[phy])}/ff:ff:ff:ff:ff:ff`, '' ]) {
+			let txt = '';
+			for (let i = 0; i < 3 && !match(txt, /(^|\n)BSS /); i++) {
+				if (i) system('sleep 1');
+				let p = popen(`iw dev ${ifn} scan ap-force ${opc} ssid ${q} 2>&1`);
+				txt = p ? p.read('all') ?? '' : '';
+				if (p) p.close();
+				if (index(txt, 'busy') < 0) break;   // solo se repite si la radio estaba ocupada
+			}
+			for (let b in split('\n' + txt, '\nBSS ')) {
+				let mac = match(b, /^([0-9a-f:]{17})/), s = match(b, /\n\tSSID: ([^\n]*)/);
+				if (!mac || !s || s[1] != visto) continue;
+				hay = true;
+				push(out, {
+					phy: phy, bssid: uc(mac[1]),
+					freq: +(match(b, /\n\tfreq: ([0-9]+)/)?.[1] ?? 0),
+					signal: +(match(b, /\n\tsignal: (-?[0-9]+)/)?.[1] ?? 0),
+					privada: (hex(match(b, /\n\tcapability: [^\n]*\(0x([0-9a-f]+)\)/)?.[1] ?? '0') & 16) != 0,
+					rsn: match(b, /\n\tRSN:/) != null, wpa: match(b, /\n\tWPA:/) != null,
+					claves: join(' ', map(match(b, /Authentication suites: ([^\n]*)/g) ?? [], x => x[1]))
+				});
+			}
+			if (hay) break;
+		}
+	}
+	return { redes: out };
+}
+
+function conectar(req) {
+	let a = req.args;
+	if (viva(lee(OUT))) return { ok: false, error: 'Ya hay otra conexión en marcha.' };
+	let empresa = match(a.seguridad ?? '', /^wpa/) != null;
+	if (!length(a.ssid) || length(a.ssid) > 32 || !nombre(a.radio) || !nombre(a.red) || (length(a.seccion) && !nombre(a.seccion)) ||
+	    (!(a.seguridad in [ 'none', 'owe', 'psk', 'psk-mixed', 'psk2', 'sae', 'sae-mixed', 'wpa2', 'wpa3', 'wpa3-mixed' ]) && !(a.seguridad == '' && length(a.seccion))) ||
+	    (length(a.dominio) && !match(a.dominio, /^([A-Za-z0-9-]+\.)+[A-Za-z0-9-]{2,}$/)) || length(a.dominio) > 253 ||
+	    (empresa && !length(a.seccion) && !length(a.dominio) && !a.sincert) ||
+	    (length(a.mac) && !match(a.mac, /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/)))
+		return { ok: false, error: 'Faltan datos de la red.' };
+	mkdir(DIR);
+	unlink(CANCELA); unlink(PETICION);
+	// lleva la contraseña: solo la lee root, y wifi.uc la borra en cuanto empieza
+	let f = open(PETICION, 'w', 0600);
+	if (!f) return { ok: false, error: 'No hay espacio libre en la memoria.' };
+	f.write(sprintf('%J', a)); f.close();
+	writefile(OUT, sprintf('%J', { id: a.id, estado: 'curso', etapa: 0, desde: time() }));
+	system('ucode /usr/share/consola/wifi.uc </dev/null >/dev/null 2>&1 &');
+	return { ok: true };
+}
+
+return {
+	'consola.wifi': {
+		estado: { call: () => ({ macs: macs(), emiten: emiten(), aire: lee(DIR + '/radios.json'), rele: stat('/usr/sbin/relayd') != null }) },
+		progreso: { call: progreso },
+		sonda: { args: { ssid: 'x', mac: 'x' }, call: sonda },
+		conectar: {
+			args: { id: 'x', ssid: 'x', radio: 'x', red: 'x', local: 'x', uso: 'x', seguridad: 'x', clave: 'x', usuario: 'x', seccion: 'x', mac: 'x', forzar: true, dominio: 'x', sincert: true },
+			call: conectar
+		},
+		cancelar: { call: () => { mkdir(DIR); writefile(CANCELA, '1'); return { ok: true }; } },
+		reconectar: {
+			args: { dev: 'x' },
+			call: (req) => {
+				if (!nombre(req.args.dev)) return { ok: false };
+				let r = connect()?.call('wpa_supplicant.' + req.args.dev, 'control', { command: 'REASSOCIATE' });
+				return { ok: trim(r?.result ?? '') == 'OK' };
+			}
+		}
+	}
+};

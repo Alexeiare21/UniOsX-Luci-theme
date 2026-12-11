@@ -312,7 +312,7 @@ return view.extend({
 				t && t.loss != null ? k('Paquetes perdidos', t.loss + ' %') : null
 			]) : null,
 			s('', [
-				E('a', { 'class': 'c-link', 'href': L.url(r.kind === 'wifi' ? 'admin/network/wireless' : 'admin/network/network') }, [ r.kind === 'wifi' ? 'Configurar el enlace en Ajustes → WiFi' : 'Configurar la interfaz en Ajustes → Redes' ])
+				E('a', { 'class': 'c-link', 'href': L.url(r.kind === 'wifi' ? 'admin/network/consola-wifi' : 'admin/network/network') }, [ r.kind === 'wifi' ? 'Configurar el enlace en Ajustes → WiFi' : 'Configurar la interfaz en Ajustes → Redes' ])
 			])
 		]);
 	},

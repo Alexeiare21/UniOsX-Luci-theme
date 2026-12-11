@@ -128,5 +128,43 @@
 				"luci-theme-consola"
 			]
 		}
+	},
+	"admin/consola-radios": {
+		"title": "Radios",
+		"order": 8,
+		"action": {
+			"type": "view",
+			"path": "consola/radios"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola",
+				"luci-theme-consola-wifi"
+			],
+			"uci": {
+				"wireless": {
+					"@wifi-device": true
+				}
+			}
+		}
+	},
+	"admin/network/consola-wifi": {
+		"title": "WiFi",
+		"order": 2,
+		"action": {
+			"type": "view",
+			"path": "consola/wifi"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-consola",
+				"luci-theme-consola-wifi"
+			],
+			"uci": {
+				"wireless": {
+					"@wifi-device": true
+				}
+			}
+		}
 	}
 }

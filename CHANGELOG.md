@@ -13,6 +13,69 @@ _Nada todavía._
 
 ---
 
+## 1.0.35 — 11 dic 2026 · WiFi y Radios
+
+**Resumen**: páginas nuevas de **WiFi** y de **Radios**; las redes del router ya no se quedan apagadas al guardar un cambio de WiFi; y varias mejoras de seguridad al conectarse a otras redes. Reúne las versiones de desarrollo 1.0.31 a 1.0.35. **Conviene actualizar** si tu router recibe Internet por WiFi.
+
+**Nuevo: página WiFi** (Ajustes → WiFi)
+
+- **Dos bloques separados**: arriba, la WiFi de la que recibe el router; abajo, las redes que emite. La página WiFi de LuCI sigue en la pestaña «Avanzado».
+- **Conectar a otra red**: «Buscar redes» muestra las de alrededor y cada una tiene su botón «Conectar», con un asistente que pide la contraseña (y el usuario en las redes de empresa). El router prueba la conexión y, si falla, vuelve solo a como estaba y dice por qué.
+- **Redes ocultas y filtro MAC**: si la otra red no responde, el asistente enseña la dirección MAC que hay que autorizar y explica cómo hacerlo.
+- **Redes que emite el router**: crear, editar, pausar y eliminar, en una o en las dos bandas.
+- **Ver la contraseña**: el botón del ojo enseña la contraseña guardada de cada red.
+- **Filtro MAC**: las direcciones se pueden escribir con dos puntos, guiones, puntos o sin separadores, y se descartan las repetidas.
+
+**Nuevo: página Radios** (icono de la barra lateral)
+
+- **Rendimiento**: cuánto se usa cada banda, con historial de 24 horas.
+- **Radios**: canal, ancho, potencia, equipos conectados y reintentos, con los ajustes de cada radio.
+- **Entorno**: las redes de alrededor sobre el espectro y la ocupación de cada canal.
+
+**Nuevo: cuenta atrás al guardar**
+
+- En WiFi y Radios, el aviso dice cuántos segundos faltan («Listo en 12 s»). No se va hasta que las redes vuelven a emitir de verdad; si alguna no vuelve, lo dice. El tiempo es aproximado y se ajusta con cada cambio.
+
+**Errores corregidos de versiones anteriores**
+
+- **Redes apagadas al guardar**: con el router conectado a otra WiFi, al añadir o cambiar una red propia de esa misma banda, OpenWrt podía dejarla sin emitir aunque apareciera como activa. Por eso un equipo recién autorizado no podía entrar, o una red parecía no ocultarse bien. Ahora el servicio `consola-stats` lo detecta y la enciende en unos 10 segundos, sin cortar Internet ni las demás redes.
+- **Historial de clientes**: la copia que se guarda cada 6 horas fallaba y reiniciaba el servicio. Ahora se guarda y se conserva aunque se vaya la luz.
+
+**Seguridad**
+
+- **Antenas que imitan tu red**: al conectar a una red guardada no se acepta una seguridad peor que la suya, aunque la anuncie una antena con el mismo nombre.
+- **WiFi de empresa**: se comprueba que el servidor sea el auténtico antes de entregar el usuario y la contraseña. Se puede desactivar, con un aviso.
+- **WiFi ajena**: la red a la que se conecta el router entra siempre por la zona de Internet, nunca por la de tus equipos.
+- **Bandas sin contraseña**: si una red tiene una banda abierta y otra protegida, sale un aviso, y al poner contraseña se protegen todas.
+- **Equipos vetados**: la lista se guarda en todas las bandas de la red.
+- **Permisos**: un usuario de LuCI con permisos limitados necesita uno propio para usar estas páginas, y los datos de las radios se filtran para que no puedan ejecutar código en el navegador.
+
+**Detectado y corregido al revisar las páginas nuevas**
+
+Antes de publicar se revisaron el código (10 fallos) y la seguridad (7 fallos, incluidos en el apartado anterior). Entre los del código:
+
+- «Guardado» sale solo cuando el router confirma el cambio; si falla, se deshace.
+- Conectarse a una red nueva ya no borra la que estaba guardada en esa radio.
+- Editar una red de dos bandas cambia solo lo que tocas, sin copiar los ajustes de una banda a la otra.
+- Guardar un ajuste de una radio no cambia su canal.
+- «Activar» una red enciende también su radio si estaba apagada.
+- La casilla «Ocultar el nombre» ya no cuenta las bandas apagadas.
+- En un router sin WiFi, estas páginas no aparecen en el menú.
+
+**Después de actualizar**: recarga la página sin caché (<kbd>Ctrl</kbd>+<kbd>F5</kbd>). Si WiFi o Radios no aparecen en el menú, cierra sesión y vuelve a entrar. El historial de Radios empieza a contar desde ese momento.
+
+**Probado** en una máquina virtual con radios simuladas y, en parte, en un Linksys EA7300 v1.
+
+**Limitación conocida**: con una radio ya conectada a otra WiFi, buscar una red oculta puede tardar demasiado y decir que no existe. Si pasa, vuelve a intentarlo.
+
+**Para actualizar**, desde la consola del router:
+
+```sh
+wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
+```
+
+---
+
 ## 1.0.30 — 10 dic 2026 · Corrección del paquete .apk
 
 **Resumen**: corrige un fallo leve de seguridad del paquete `.apk` y hace que las actualizaciones se completen solas. Si instalaste Consola con el `.apk`, **conviene actualizar**. El tema se ve y funciona igual que en la 1.0.29.

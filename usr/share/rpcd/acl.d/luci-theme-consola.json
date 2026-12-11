@@ -95,5 +95,43 @@
 				]
 			}
 		}
+	},
+	"luci-theme-consola-wifi": {
+		"description": "Grant access to the consola theme WiFi and radios pages. Write access can also change network interfaces, routes and the firewall wan zone",
+		"read": {
+			"uci": [
+				"network",
+				"wireless"
+			],
+			"ubus": {
+				"consola.wifi": [
+					"estado",
+					"progreso"
+				],
+				"iwinfo": [
+					"assoclist",
+					"info",
+					"survey",
+					"freqlist",
+					"txpowerlist"
+				]
+			}
+		},
+		"write": {
+			"uci": [
+				"wireless"
+			],
+			"ubus": {
+				"iwinfo": [
+					"scan"
+				],
+				"consola.wifi": [
+					"sonda",
+					"conectar",
+					"cancelar",
+					"reconectar"
+				]
+			}
+		}
 	}
 }

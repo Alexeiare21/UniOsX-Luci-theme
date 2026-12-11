@@ -63,7 +63,7 @@ var TYPES = [
 
 var QUICK = [
 	[ 'Redes',           IC.net,    'admin/network/network' ],
-	[ 'WiFi',            cui.ICON.wifi, 'admin/network/wireless' ],
+	[ 'WiFi',            cui.ICON.wifi, 'admin/network/consola-wifi' ],
 	[ 'DHCP y DNS',      IC.dhcp,   'admin/network/dhcp' ],
 	[ 'Cortafuegos',     IC.shield, 'admin/network/firewall/consola' ],
 	[ 'Registro',        IC.log,    'admin/status/logs' ],
@@ -891,7 +891,7 @@ return view.extend({
 			var c = self.radioCards[rd.name];
 			seen[rd.name] = true;
 			if (!c) {
-				c = self.radioCards[rd.name] = card('c-dash-radio', '', [ 'Ajustes WiFi', 'admin/network/wireless' ]);
+				c = self.radioCards[rd.name] = card('c-dash-radio', '', [ 'Ajustes WiFi', 'admin/network/consola-wifi' ]);
 				self.trioEl.insertBefore(c.el, self.clientEl.el);
 			}
 			c.head.firstChild.textContent = 'Radio ' + (rd.band !== '2g' ? '5 GHz' : '2,4 GHz');
@@ -1083,7 +1083,7 @@ return view.extend({
 			]),
 			s('', [
 				E('a', { 'class': 'c-link', 'href': L.url('admin/network/network') }, [ 'Editar en Ajustes → Redes' ]),
-				n.ssids.length || st ? E('a', { 'class': 'c-link', 'href': L.url('admin/network/wireless') }, [ 'WiFi de esta red en Ajustes → WiFi' ]) : null
+				n.ssids.length || st ? E('a', { 'class': 'c-link', 'href': L.url('admin/network/consola-wifi') }, [ 'WiFi de esta red en Ajustes → WiFi' ]) : null
 			])
 		]);
 	},
