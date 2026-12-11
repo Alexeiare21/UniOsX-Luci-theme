@@ -1,315 +1,219 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="112" alt="Logotipo de UniOsX">
+<img src="docs/logo.svg" width="112" alt="UniOsX logo">
 
-# UniOsX · tema Consola para LuCI
+# UniOsX · Consola theme for LuCI
 
-**Tema oscuro y claro para LuCI, la interfaz web de OpenWrt, inspirado en el estilo de consola de UniFi OS: una consola de red moderna con ayudas en español para quien no es experto.**
+**A dark and light theme with a live dashboard for LuCI, the OpenWrt web interface. Its look is inspired by UniFi OS.**
 
-Panel en vivo · topología · clientes con historial · VPN · zonas de seguridad · modo oscuro, claro y automático · un solo paquete para cualquier router
+Live dashboard · network map · clients with history · WiFi and radios · VPN · firewall zones · one package for any router
 
-[![Comprobar](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml)
-[![Versión](https://img.shields.io/github/v/release/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=versi%C3%B3n)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
-[![Descargas](https://img.shields.io/github/downloads/Alexeiare21/UniOsX-Luci-theme/total?color=4797ff&label=descargas)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases)
-[![Estrellas](https://img.shields.io/github/stars/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=estrellas)](https://github.com/Alexeiare21/UniOsX-Luci-theme/stargazers)
-[![Licencia](https://img.shields.io/github/license/Alexeiare21/UniOsX-Luci-theme?color=blue&label=licencia)](./LICENSE)
+[![Checks](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml/badge.svg)](https://github.com/Alexeiare21/UniOsX-Luci-theme/actions/workflows/comprobar.yml)
+[![Release](https://img.shields.io/github/v/release/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=release)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Alexeiare21/UniOsX-Luci-theme/total?color=4797ff&label=downloads)](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases)
+[![Stars](https://img.shields.io/github/stars/Alexeiare21/UniOsX-Luci-theme?color=4797ff&label=stars)](https://github.com/Alexeiare21/UniOsX-Luci-theme/stargazers)
+[![License](https://img.shields.io/github/license/Alexeiare21/UniOsX-Luci-theme?color=blue&label=license)](./LICENSE)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-orange)
-![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol-red)
 
-[Capturas](#capturas) · [Instalar](#instalación) · [Configurar](#configuración) · [Tecnologías](#tecnologías) · [Preguntas](#preguntas-frecuentes) · [Compilar](#compilar-desde-el-código) · [Cambios](CHANGELOG.md) · [Descargas](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
+**English** · [Español](README.es.md)
+
+[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [Configure](#configure) · [FAQ](#faq) · [Build](#build-from-source) · [Download](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
 
 <br>
 
-<img src="docs/capturas/panel-oscuro.png" width="100%" alt="Panel del tema Consola en modo oscuro">
+<img src="docs/capturas/panel-oscuro.png" width="100%" alt="Consola dashboard in dark mode: Internet status, router and live traffic">
 
 </div>
 
-### Instalación rápida
+> [!NOTE]
+> **The interface is in Spanish only for now.** The theme's own pages and help texts are not translated yet; LuCI's standard pages follow the language you choose. The changelog is also in Spanish. If you would like to help with an English version, [open an issue](https://github.com/Alexeiare21/UniOsX-Luci-theme/issues).
 
-Por SSH en un router con **OpenWrt 25.12 o posterior**:
+## Quick install
+
+Over SSH, on a router with **OpenWrt 25.12 or later**:
 
 ```sh
 wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk && apk add --allow-untrusted /tmp/consola.apk
 ```
 
-> 🧩 **Basado en [UniWRT Portal](https://github.com/ox1d3x3/uniwrt-luci)** de [ox1d3x3](https://github.com/ox1d3x3) (Apache-2.0).
-> Consola partió de su capa de estilos para los controles de LuCI y de su diseño de panel y mapa de red. Sobre esa base añade
-> vistas nuevas (clientes con historial, puertos, topología, VPN, zonas de seguridad…) y ayudas en español en los formularios.
-> Detalles en [Créditos](#créditos).
+Then reload LuCI in your browser. Not convinced? `apk del luci-theme-consola` takes you back to the default theme.
 
----
+## Features
 
-## Capturas
+### New pages
+- **Dashboard**: CPU, memory, storage and temperature in the top bar; Internet, router and live traffic side by side; your networks, radios and clients below. It is the home page.
+- **Network map**: the router, its access points and every device, with the port or WiFi each one uses. Zoom, drag, collapse branches, and watch traffic move along each link in real time.
+- **Clients**: manufacturer, signal, speed, 24-hour usage and connection history. Give devices a name and a note, or block them on WiFi.
+- **WiFi**: the network your router receives from and the ones it broadcasts, kept apart. A wizard connects to another network and rolls back by itself if it fails.
+- **Radios**: how busy each band is over 24 hours, channel and power settings, and the networks around you drawn on the spectrum.
+- **Firewall zones**: cards and a matrix showing which network can talk to which, with a wizard to create zones for guests, IoT, servers or VPN.
+- **VPN**: WireGuard and OpenVPN servers and clients in one place, with wizards.
+- **Speed profiles**: download and upload limits per network or per device.
+- **Ports, devices and Internet**: what is plugged into each port, and live ping and DNS tests.
+- **Automatic uplink** (off by default): on a router that extends a WiFi network with `relayd`, Internet moves to the WAN cable when you plug it in and back to WiFi when you unplug it.
+
+### Better OpenWrt pages
+- **Interfaces** as cards, with the main network separated from the helper ones.
+- **Traffic rules** with filters, zone flow and **live hit counters** read from nftables.
+- **Rule dialogs** that sum up in one sentence what each rule does.
+
+### Design
+- Icon sidebar and a menu organized by task.
+- Dark, light and automatic modes, with your own accent color.
+- Works on phones, and can be added to the home screen as an app.
+- Everything is served by the router: no web fonts, CDN, analytics or update checks.
+
+## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/capturas/panel-claro.png" alt="Panel en modo claro"></td>
-    <td width="50%"><img src="docs/capturas/topologia.png" alt="Topología de la red"></td>
+    <td width="50%"><img src="docs/capturas/topologia.png" alt="Network map"></td>
+    <td width="50%"><img src="docs/capturas/panel-claro.png" alt="Dashboard in light mode"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Panel en modo claro</b>: el tema sigue al sistema o al modo que elijas</sub></td>
-    <td align="center"><sub><b>Topología</b>: mapa con zoom y tráfico en tiempo real en el sentido de cada conexión</sub></td>
+    <td align="center"><sub><b>Network map</b> with live traffic on each link</sub></td>
+    <td align="center"><sub><b>Light mode</b>, or automatic to follow your system</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/capturas/clientes.png" alt="Lista de clientes"></td>
-    <td width="50%"><img src="docs/capturas/dispositivos.png" alt="Dispositivos de red"></td>
+    <td width="50%"><img src="docs/capturas/clientes.png" alt="Client list"></td>
+    <td width="50%"><img src="docs/capturas/topologia-ajustes.png" alt="Settings of a device"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Clientes</b>: fabricante, señal, consumo de 24 h e historial de cada equipo</sub></td>
-    <td align="center"><sub><b>Dispositivos</b>: el router y los equipos de red que tiene alrededor</sub></td>
+    <td align="center"><sub><b>Clients</b>: manufacturer, signal, usage and history</sub></td>
+    <td align="center"><sub><b>Device settings</b>: name, icon, speed limit and fixed IP</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/capturas/acceso.png" alt="Pantalla de acceso"></td>
-    <td width="50%"><img src="docs/capturas/internet.png" alt="Estado de Internet"></td>
+    <td width="50%"><img src="docs/capturas/zonas.png" alt="Firewall zones"></td>
+    <td width="50%"><img src="docs/capturas/reglas.png" alt="Traffic rules with counters"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Acceso</b>: pantalla de inicio de sesión del tema</sub></td>
-    <td align="center"><sub><b>Internet</b>: conexión, ping y DNS en vivo</sub></td>
+    <td align="center"><sub><b>Firewall zones</b>: which network can reach which</sub></td>
+    <td align="center"><sub><b>Traffic rules</b> with live hit counters</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/capturas/zonas.png" alt="Zonas de seguridad"></td>
-    <td width="50%"><img src="docs/capturas/reglas.png" alt="Reglas de tráfico con contador"></td>
+    <td width="50%"><img src="docs/capturas/vpn.png" alt="VPN overview"></td>
+    <td width="50%"><img src="docs/capturas/perfiles.png" alt="Speed profiles"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Zonas de seguridad</b>: qué red puede hablar con cuál, de un vistazo</sub></td>
-    <td align="center"><sub><b>Reglas de tráfico</b>: filtros, flujos por zona y coincidencias en vivo</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/regla-dialogo.png" alt="Diálogo de regla con resumen"></td>
-    <td width="50%"><img src="docs/capturas/vpn.png" alt="Resumen de VPN"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Editar regla</b>: resumen en una frase, grupos y horarios predefinidos</sub></td>
-    <td align="center"><sub><b>VPN</b>: WireGuard y OpenVPN en un solo sitio, con asistentes</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/interfaces.png" alt="Interfaces en tarjetas"></td>
-    <td width="50%"><img src="docs/capturas/wifi.png" alt="WiFi agrupado por radio"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Interfaces</b> en tarjetas, con el papel de cada red</sub></td>
-    <td align="center"><sub><b>WiFi → Avanzado</b>, por banda: redes que emite, enlace y clientes</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/perfiles.png" alt="Perfiles de velocidad"></td>
-    <td width="50%"><img src="docs/capturas/perfil-aplicar-a.png" alt="Aplicar un perfil a redes y equipos"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Perfiles de velocidad</b>: límites de bajada y subida por red o por equipo</sub></td>
-    <td align="center"><sub><b>Aplicar a</b>: redes enteras o equipos concretos, con búsqueda</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/topologia-ajustes.png" alt="Ajustes de un equipo en la Topología"></td>
-    <td width="50%"><img src="docs/capturas/topologia-acciones.png" alt="Reglas y acciones de un equipo"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Ajustes del equipo</b>: nombre, nota, icono, límite de velocidad e IP fija</sub></td>
-    <td align="center"><sub><b>Reglas y acciones</b>: crear una regla para ese equipo, reconectar, bloquear o eliminar</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/dialogo-botones.png" alt="Botones de guardar fijos en los diálogos"></td>
-    <td width="50%"><img src="docs/capturas/aviso-guardado.png" alt="Aviso de guardado en la barra superior"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Diálogos</b>: Guardar y Descartar siempre a la vista</sub></td>
-    <td align="center"><sub><b>Avisos</b>: «Guardado» como píldora en la barra superior, que se va sola</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/internet-cable.png" alt="Internet por el cable con el WiFi de reserva"></td>
-    <td width="50%"><img src="docs/capturas/puertos.png" alt="Puertos en tarjetas"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Internet automático</b>: pasa del WiFi al cable del puerto WAN y vuelve solo</sub></td>
-    <td align="center"><sub><b>Puertos</b>: velocidad, equipo, VLAN y tráfico de cada puerto</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/capturas/app-movil.png" width="45%" alt="Guía para instalar la consola como app"></td>
-    <td width="50%" align="center"><img src="docs/capturas/clientes-movil.png" width="45%" alt="Clientes en tarjetas en el móvil"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>App en el móvil</b>: en la pantalla de inicio del iPhone, el iPad o Android</sub></td>
-    <td align="center"><sub><b>Clientes en el móvil</b>: una tarjeta por equipo</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/capturas/apariencia.png" alt="Ajustes de apariencia"></td>
-    <td width="50%" align="center"><img src="docs/capturas/movil.png" width="45%" alt="Panel en el móvil"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Apariencia</b>: modo, color de acento, densidad y animaciones</sub></td>
-    <td align="center"><sub><b>En el móvil</b>: misma consola, adaptada a pantalla pequeña</sub></td>
+    <td align="center"><sub><b>VPN</b>: WireGuard and OpenVPN in one place</sub></td>
+    <td align="center"><sub><b>Speed profiles</b> per network or device</sub></td>
   </tr>
 </table>
 
-<sub>Capturas de una máquina virtual de demostración (OpenWrt 25.12.6, x86-64) con radios WiFi simuladas. Los equipos, redes WiFi, direcciones y MAC son inventados: no corresponden a ninguna red real.</sub>
+<details>
+<summary><b>More screenshots</b></summary>
+<br>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/puertos.png" alt="Ports"></td>
+    <td width="50%"><img src="docs/capturas/interfaces.png" alt="Interfaces as cards"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Ports</b>: speed, device, VLAN and traffic</sub></td>
+    <td align="center"><sub><b>Interfaces</b> as cards</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/internet-cable.png" alt="Internet over the WAN cable with WiFi as backup"></td>
+    <td width="50%"><img src="docs/capturas/regla-dialogo.png" alt="Rule dialog"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Automatic uplink</b>: from WiFi to cable and back</sub></td>
+    <td align="center"><sub><b>Rule dialog</b> with a one-sentence summary</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/apariencia.png" alt="Appearance settings"></td>
+    <td width="50%"><img src="docs/capturas/acceso.png" alt="Login page"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Appearance</b>: mode, accent, density and motion</sub></td>
+    <td align="center"><sub><b>Login</b> page</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/capturas/movil.png" width="45%" alt="Dashboard on a phone"></td>
+    <td width="50%" align="center"><img src="docs/capturas/clientes-movil.png" width="45%" alt="Clients on a phone"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Dashboard</b> on a phone</sub></td>
+    <td align="center"><sub><b>Clients</b> on a phone</sub></td>
+  </tr>
+</table>
+</details>
 
-## Funciones
+<sub>Taken on a demo virtual machine (OpenWrt 25.12.6, x86-64) with simulated WiFi radios. Every device, network, address and MAC is made up.</sub>
 
-### Vistas nuevas
-- **Panel**: procesador, memoria, almacenamiento y temperatura en la barra superior; Internet y router junto al tráfico en vivo; redes en el orden de la conexión, una tarjeta por radio y clientes. Es la página de inicio.
-- **Topología**:
-  - mapa de la red con el router, los puntos de acceso y los equipos, y el puerto o WiFi de cada uno;
-  - zoom, arrastre, vista horizontal o vertical, ramas plegables y botones para ver una sola red;
-  - tráfico en tiempo real: las líneas se mueven en el sentido de la conexión, con la velocidad bajo cada equipo;
-  - panel de cada equipo con Resumen, Estadísticas y Ajustes (nombre, nota, icono, límite de velocidad, IP fija, reglas, reconectar, bloquear y eliminar).
-- **Clientes**:
-  - fabricante (tabla OUI local), señal, velocidad, consumo de 24 h y eventos de conexión;
-  - nombres y notas propios;
-  - bloqueo de clientes WiFi que se mantiene aunque el equipo se reconecte.
-- **Dispositivos** y **Puertos**: el router, sus enlaces y qué equipo hay detrás de cada puerto.
-- **Internet**: estado de la conexión con pruebas de ping y DNS.
-- **WiFi**: de qué red recibe el router y qué redes emite, por separado. Buscar y conectarse a otra red con un asistente que vuelve atrás si falla, y crear, editar, pausar u ocultar las propias.
-- **Radios**: uso de cada banda en 24 h, canal y potencia de cada radio, y las redes de alrededor sobre el espectro.
-- **Entrada de Internet automática** (apagada de fábrica): en un router que extiende una red por WiFi con `relayd`, pasa Internet al cable del puerto WAN al conectarlo y vuelve al WiFi al quitarlo. Cómo activarla: [registro de cambios](CHANGELOG.md).
-- **App en el móvil**: se añade a la pantalla de inicio del iPhone, el iPad o Android y se abre con su propio icono.
-- **VPN → Resumen**: servidores y clientes de WireGuard y OpenVPN, con asistentes para crearlos.
-- **Zonas de seguridad**:
-  - tarjetas por zona y matriz de tráfico entre zonas;
-  - asistente **Crear zona** (Invitados, IoT, Servidores, VPN) y **Eliminar zona**.
-- **Apariencia**: modo, acento, densidad, animaciones y frecuencia de actualización.
+## Install
 
-### Páginas de OpenWrt mejoradas
-- **Interfaces** en tarjetas, separando la red principal de las auxiliares (relés, enlaces WiFi cliente, wan6).
-- **WiFi → Avanzado**, agrupado por radio: redes que emite, enlace con la red superior y clientes conectados.
-- **Reglas de tráfico**:
-  - filtros y chips de flujo por zona;
-  - reglas integradas marcadas;
-  - columna de **coincidencias en vivo** leída de nftables.
-- **Ayudas en español** en los diálogos de interfaz, WiFi, WireGuard, OpenVPN, rutas por directiva, reglas, reenvío de puertos, NAT, conjuntos IP y zonas:
-  - subtítulos por campo;
-  - guías «¿Cuál elijo?»;
-  - resumen en una frase de lo que hace cada regla.
-
-### Diseño
-- Barra lateral de iconos y menú reorganizado por tareas (Panel, Topología, Dispositivos, Clientes, Puertos, Ajustes).
-- Modo oscuro, claro y automático, con color de acento configurable.
-- Todo se sirve desde el router: sin fuentes web, CDN, analítica ni comprobaciones de actualización.
-
-## Instalación
-
-| | Paquete `.apk` (recomendado) | Archivo `.tar.gz` | Firmware con el tema |
+| | `.apk` package (recommended) | `.tar.gz` archive | Firmware with the theme |
 |---|---|---|---|
-| **Para** | Cualquier router con OpenWrt 25.12+ | OpenWrt con LuCI en ucode sin `apk` (no probado en todas las versiones) | Instalar OpenWrt desde cero con el tema |
-| **Actualizar** | `apk add` del nuevo `.apk` | Repetir `sh instalar.sh` | Instalar el `.apk` nuevo |
-| **Desinstalar** | `apk del luci-theme-consola` | `sh instalar.sh --desinstalar` | `apk del luci-theme-consola` |
+| **For** | Any router with OpenWrt 25.12+ | OpenWrt with ucode-based LuCI and no `apk` (not tested on every version) | A fresh OpenWrt install with the theme included |
+| **Update** | `apk add` the new `.apk` | Run `sh instalar.sh` again | Install the new `.apk` |
+| **Remove** | `apk del luci-theme-consola` | `sh instalar.sh --desinstalar` | `apk del luci-theme-consola` |
 
-### Paquete `.apk`
+### `.apk` package
 
-```sh
-wget -T 20 -O /tmp/consola.apk https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest/download/luci-theme-consola.apk
-apk add --allow-untrusted /tmp/consola.apk
-```
+Use the [quick install](#quick-install) command. Without a terminal: download the `.apk` from [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest) and upload it in LuCI under **System → Software → Upload Package…**
 
-Sin consola: descarga el `.apk` desde [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
-y súbelo en LuCI → **Sistema → Software → Subir paquete…**
+`--allow-untrusted` is needed because the package is not signed with OpenWrt's key; only official packages are. You can check the file against the `sha256sums.txt` of each release.
 
-`--allow-untrusted` es necesario porque el paquete no está firmado con la clave de OpenWrt (solo lo están los
-oficiales). Puedes comprobar el archivo con `sha256sums.txt` de cada versión.
-
-Dependencias, que `apk` instala solas: `luci-base rpcd rpcd-mod-ucode rpcd-mod-file ucode-mod-fs nftables-json`.
-
-### Archivo `.tar.gz`
+### `.tar.gz` archive
 
 ```sh
 cd /tmp && tar -xzf luci-theme-consola-*.tar.gz && cd luci-theme-consola-*/
-sh instalar.sh                # instalar
-sh instalar.sh --desinstalar  # quitar
+sh instalar.sh                # install
+sh instalar.sh --desinstalar  # remove
 ```
 
-### Firmware con el tema incluido
+### Firmware with the theme included
 
-OpenWrt limpio, sin ninguna configuración (192.168.1.1, sin contraseña, WiFi apagado), que arranca con el tema activo y en español.
+Clean OpenWrt with no configuration (192.168.1.1, no password, WiFi off). It starts with the theme active and **LuCI in Spanish**.
 
-- **Linksys EA7300 v1**: imágenes listas en [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest).
-  Usa `factory.bin` desde el firmware original y `sysupgrade.bin` desde OpenWrt.
-- **Cualquier otro router**: busca su *target* y *perfil* en el [Firmware Selector](https://firmware-selector.openwrt.org) y elige:
-  - **en GitHub**: haz un *fork*, entra en **Actions → Construir firmware → Run workflow** y descarga el resultado
-    (unos 2–5 minutos) en la sección «Artifacts» de esa ejecución;
-  - **en tu PC** (Linux o WSL): `bash empaquetar/construir-firmware.sh 25.12.6 <target> <perfil> ./salida luci-theme-consola-*.apk`
+- **Linksys EA7300 v1**: ready-made images in [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest). Use `factory.bin` from the stock firmware and `sysupgrade.bin` from OpenWrt.
+- **Any other router**: find its target and profile in the [Firmware Selector](https://firmware-selector.openwrt.org), fork this repository and run **Actions → Construir firmware → Run workflow**. The images appear under “Artifacts” in about 2–5 minutes.
 
-> ⚠️ Comprueba que el modelo **y la versión de hardware** coinciden (por ejemplo EA7300 **v1** ≠ v2) y sigue la
-> página del modelo en [openwrt.org/toh](https://openwrt.org/toh/start). Instalar firmware es responsabilidad de quien lo hace.
+> [!WARNING]
+> Check that both the model **and the hardware version** match (an EA7300 **v1** is not a v2), and follow your model's page on [openwrt.org/toh](https://openwrt.org/toh/start). You flash firmware at your own risk.
 
-### Activar el tema
+## Configure
 
-El paquete lo activa al instalarse. Para cambiar de tema: LuCI → **Sistema → Sistema → Idioma y estilo**, o por SSH:
+In the theme: **Ajustes → Sistema → Apariencia** (Settings → System → Appearance). Over SSH, in the `luci.consola` section:
 
-```sh
-uci set luci.main.mediaurlbase='/luci-static/consola' && uci commit luci
-```
-
-## Configuración
-
-Desde **Ajustes → Sistema → Apariencia**, o con `uci` en la sección `luci.consola`:
-
-| Opción | Valores | Por defecto | Qué hace |
+| Option | Values | Default | What it does |
 |---|---|---|---|
-| `mode` | `dark` · `light` · `auto` | `dark` | Modo de color; `auto` sigue al sistema operativo |
-| `accent` | `#RRGGBB` | `#4797ff` | Color de acento |
-| `density` | `normal` · `compact` | `normal` | Espaciado de listas y tarjetas |
-| `motion` | `auto` · `reduced` | `auto` | Animaciones normales o reducidas |
-| `refresh` | `3` · `5` · `10` · `30` | `5` | Segundos entre actualizaciones de las vistas en vivo |
+| `mode` | `dark` · `light` · `auto` | `dark` | Color mode; `auto` follows your system |
+| `accent` | `#RRGGBB` | `#4797ff` | Accent color |
+| `density` | `normal` · `compact` | `normal` | Spacing of lists and cards |
+| `motion` | `auto` · `reduced` | `auto` | Normal or reduced animations |
+| `refresh` | `3` · `5` · `10` · `30` | `5` | Seconds between updates on live pages |
 
 ```sh
-uci set luci.consola.mode='auto'
-uci commit luci
+uci set luci.consola.mode='auto' && uci commit luci
 ```
 
-Los nombres, notas y bloqueos de clientes se guardan en `/etc/config/consola`.
-
-## Tecnologías
-
-| Pieza | Para qué se usa |
-|---|---|
-| **LuCI** (JavaScript del lado del navegador: `view`, `rpc`, `uci`, `poll`, `network`) | Vistas nuevas y mejoras de las páginas de OpenWrt, sin recargar la página |
-| **ucode** | Plantillas del tema (`header`, `footer`, inicio de sesión), plugin rpcd y colector de clientes |
-| **rpcd + ubus** | Plugins `consola.fw` (contadores del cortafuegos) y `consola.wifi` (conexión a otras redes) y acceso controlado con ACL |
-| **UCI** | Configuración: `luci.consola` (apariencia) y `/etc/config/consola` (clientes) |
-| **nftables / fw4** (salida JSON) | Coincidencias en vivo de cada regla de tráfico |
-| **hostapd / iwinfo** | Clientes WiFi, señal y bloqueo |
-| **procd** | Servicio `consola-stats`, que lleva el historial de clientes y de las radios y vuelve a encender las redes que OpenWrt deja apagadas, y `consola-entrada` (apagado de fábrica), que pasa Internet del WiFi al cable del puerto WAN y al revés |
-| **CSS** con variables (*custom properties*) y `color-mix()` | Modo oscuro/claro y color de acento sin duplicar estilos |
-| **Node.js** (`build.js`) | Une `src/*.css` en el `cascade.css` final |
-| **apk-tools 3** e **Image Builder** de OpenWrt | Paquete `.apk` y firmware a medida |
-| **GitHub Actions** | Comprobaciones, publicación de versiones y firmware para cualquier router |
-| Lista **OUI del IEEE** (vía `manuf` de Wireshark) | Fabricante de cada equipo, guardado en el router |
-
-## Compatibilidad
+## Compatibility
 
 | | |
 |---|---|
-| **OpenWrt** | 25.12 y posteriores (`apk`). Versiones anteriores con LuCI en ucode: archivo `.tar.gz`, sin garantía |
-| **Paquete** | `.apk`, independiente de la arquitectura (`noarch`): sirve para MIPS, ARM, x86… |
-| **Requisitos** | `luci-base` con plantillas ucode, `rpcd-mod-ucode`, `nftables-json` (los instala `apk`) |
-| **Espacio** | Unos 2 MB |
-| **Navegadores** | Chrome, Edge, Firefox y Safari actuales, de escritorio y móvil |
-| **Probado en** | Linksys EA7300 v1 (ramips/mt7621) y x86-64 en máquina virtual |
+| **OpenWrt** | 25.12 and later |
+| **Architecture** | Any (`noarch` package): MIPS, ARM, x86… |
+| **Dependencies** | `luci-base rpcd rpcd-mod-ucode rpcd-mod-file ucode-mod-fs nftables-json`, installed automatically |
+| **Space** | About 2 MB |
+| **Browsers** | Current Chrome, Edge, Firefox and Safari, desktop and mobile |
+| **Tested on** | Linksys EA7300 v1 (ramips/mt7621) and an x86-64 virtual machine |
 
-## Preguntas frecuentes
+## FAQ
 
 <details>
-<summary><b>Attended Sysupgrade falla con «Impossible package selection: missing (luci-theme-consola)»</b></summary>
+<summary><b>Does the theme change my network settings?</b></summary>
 <br>
 
-Attended Sysupgrade pide a los servidores de OpenWrt una imagen con todos los paquetes instalados, y esos
-servidores solo conocen los paquetes oficiales. Quita el tema de esa petición y vuelve a instalarlo después:
-
-```sh
-owut upgrade --remove luci-theme-consola
-# tras reiniciar:
-apk add --allow-untrusted /tmp/consola.apk
-```
-
-En la página de LuCI: activa el modo avanzado (`uci set attendedsysupgrade.client.advanced_mode='1' && uci commit attendedsysupgrade`),
-quita `luci-theme-consola` de la lista de paquetes y actualiza conservando la configuración.
-También puedes generar el firmware nuevo con el tema ya dentro desde **Actions → Construir firmware**.
+No. Installing it changes the active LuCI theme and creates an empty `/etc/config/consola`. It also switches LuCI to Spanish, but only if LuCI's language is set to “auto” and the Spanish language pack is installed. Nothing else changes until you save something yourself.
 </details>
 
 <details>
-<summary><b>LuCI se ve sin estilos tras actualizar el firmware</b></summary>
+<summary><b>How do I go back to the default theme?</b></summary>
 <br>
 
-Una actualización de firmware borra los paquetes instalados a mano, pero conserva `/etc/config`, así que LuCI
-sigue apuntando a un tema que ya no está. Vuelve a instalar el `.apk`, o vuelve al tema de serie:
+Choose another one in **System → System → Language and Style**, or over SSH:
 
 ```sh
 uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci
@@ -317,91 +221,80 @@ uci set luci.main.mediaurlbase='/luci-static/bootstrap' && uci commit luci
 </details>
 
 <details>
-<summary><b>El comando de instalación da «Connection timed out»</b></summary>
+<summary><b>Attended Sysupgrade fails with “Impossible package selection: missing (luci-theme-consola)”</b></summary>
 <br>
 
-El router no llega a GitHub. Comprueba que tiene Internet y DNS (`ping -c 3 github.com`) y la hora correcta (`date`).
-Sin descargar nada en el router: baja el `.apk` en el PC desde [Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases/latest)
-y súbelo en **Sistema → Software → Subir paquete…**, o cópialo con `scp` a `/tmp`.
+Attended Sysupgrade asks OpenWrt's servers for an image with all your packages, and they only know the official ones. Leave the theme out and install it again afterwards:
+
+```sh
+owut upgrade --remove luci-theme-consola
+# after the reboot, use the quick install command again
+```
 </details>
 
 <details>
-<summary><b>La página se ve rara tras actualizar el tema</b></summary>
+<summary><b>LuCI has no styles after a firmware upgrade</b></summary>
 <br>
 
-El navegador usa la hoja de estilos anterior. Recarga una vez sin caché: <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>R</kbd>.
+A firmware upgrade removes packages you installed by hand but keeps `/etc/config`, so LuCI points to a theme that is gone. Install the `.apk` again, or go back to the default theme as shown above.
 </details>
 
 <details>
-<summary><b>Una entrada del menú no aparece o no cambia</b></summary>
+<summary><b>The install command says “Connection timed out”</b></summary>
 <br>
 
-LuCI guarda el menú en caché. Bórrala y vuelve a iniciar sesión:
+The router cannot reach GitHub. Check that it has Internet and DNS (`ping -c 3 github.com`) and the right time (`date`). You can also download the `.apk` on your computer and upload it in **System → Software → Upload Package…**
+</details>
+
+<details>
+<summary><b>A page looks odd, or a menu entry is missing, after an update</b></summary>
+<br>
+
+Reload without the cache (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). If a menu entry is still missing, clear LuCI's cache and log in again:
 
 ```sh
 rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 ```
 </details>
 
-<details>
-<summary><b>¿El tema cambia la configuración de mi red?</b></summary>
-<br>
-
-No. Instalarlo solo cambia el tema activo de LuCI (y el idioma a español si LuCI está en «automático» y el paquete de español está instalado) y crea `/etc/config/consola` (vacío). Nada cambia
-hasta que tú lo guardas, con los botones de siempre de LuCI o los de las páginas del tema (Guardar, Conectar…).
-</details>
-
-## Compilar desde el código
+## Build from source
 
 ```
-src/*.css              estilos por capas  →  node build.js  →  www/luci-static/consola/css/cascade.css
-www/luci-static/       vistas (view/consola/*.js), ayudas (consola/*.js), menú, logotipo, tabla OUI
-usr/share/             plantillas ucode, menú de LuCI, ACL, plugin rpcd, colector de clientes
-etc/init.d/            servicios consola-stats y consola-entrada
-empaquetar/            .apk, .tar.gz y firmware (Image Builder oficial)
-herramientas/          comprobaciones automáticas
+src/*.css              layered styles  →  node build.js  →  www/luci-static/consola/css/cascade.css
+www/luci-static/       pages (view/consola/*.js), help texts (consola/*.js), menu, logo, OUI table
+usr/share/             ucode templates, LuCI menu, ACL, rpcd plugins, client collector
+etc/init.d/            consola-stats and consola-entrada services
+empaquetar/            .apk, .tar.gz and firmware (official Image Builder)
+herramientas/          automatic checks
 ```
 
-| Tarea | Comando |
+| Task | Command |
 |---|---|
-| Comprobar antes de subir | `node herramientas/comprobar.js` |
-| Probar en un router propio (copia por SSH) | `sh deploy.sh 192.168.1.1` |
-| Generar `.apk` y `.tar.gz` (Linux/WSL) | `sh empaquetar/empaquetar.sh "$(bash empaquetar/herramienta-apk.sh)" salida` |
-| Generar firmware (Linux/WSL) | `bash empaquetar/construir-firmware.sh 25.12.6 <target> <perfil> salida salida/luci-theme-consola-*-r1.apk` |
+| Run the checks | `node herramientas/comprobar.js` |
+| Try it on your own router (copies over SSH) | `sh deploy.sh 192.168.1.1` |
+| Build `.apk` and `.tar.gz` (Linux/WSL) | `sh empaquetar/empaquetar.sh "$(bash empaquetar/herramienta-apk.sh)" salida` |
+| Build firmware (Linux/WSL) | `bash empaquetar/construir-firmware.sh 25.12.6 <target> <profile> salida salida/luci-theme-consola-*-r1.apk` |
 
-### Publicar una versión
+The [changelog](CHANGELOG.md) lists every version (in Spanish).
 
-1. Sube el número en `usr/share/ucode/luci/template/themes/consola/version`.
-2. Anota los cambios en [CHANGELOG.md](CHANGELOG.md).
-3. `git commit -am "Versión X.Y.Z" && git tag vX.Y.Z && git push && git push --tags`.
-   GitHub Actions publica la versión con los paquetes.
+## Credits
 
-## Cambios
+- **[UniWRT Portal](https://github.com/ox1d3x3/uniwrt-luci)** by [ox1d3x3](https://github.com/ox1d3x3), Apache-2.0. Consola started from its style layer for LuCI controls and its dashboard and network map design, and has modified them since. Also worth a look if you need a theme in English or support for OpenWrt 23.05 and 24.10.
+- **[OpenWrt](https://openwrt.org)** and **[LuCI](https://github.com/openwrt/luci)**, the system and interface this theme runs on.
+- Manufacturer table: the IEEE public list of MAC prefixes, through [Wireshark](https://www.wireshark.org)'s `manuf` file.
 
-Todo el trabajo, versión a versión, está en **[CHANGELOG.md](CHANGELOG.md)**. Las descargas de cada versión, en
-[Releases](https://github.com/Alexeiare21/UniOsX-Luci-theme/releases).
-
-## Créditos
-
-- **[UniWRT Portal](https://github.com/ox1d3x3/uniwrt-luci)** de [ox1d3x3](https://github.com/ox1d3x3), con licencia Apache-2.0.
-  Es el proyecto del que parte Consola: su capa de estilos para los controles de LuCI (`src/widgets.css`), los estilos de
-  sus vistas de panel y mapa de red (`src/views.css`) y nombres de variables de color de `src/base.css`, todo modificado.
-  Si buscas un tema en inglés compatible con OpenWrt 23.05 y 24.10, échale un vistazo.
-- **[OpenWrt](https://openwrt.org)** y **[LuCI](https://github.com/openwrt/luci)**: el sistema y la interfaz sobre los que funciona el tema.
-- Tabla de fabricantes: lista pública de prefijos MAC del IEEE, a través del archivo `manuf` de [Wireshark](https://www.wireshark.org).
-
-Detalles legales en [NOTICE](NOTICE).
+Legal details are in [NOTICE](NOTICE).
 
 ---
 
 <div align="center">
 
-Hecho por [Alexeiare21](https://github.com/Alexeiare21) · Licencia [Apache 2.0](./LICENSE)
+Made by [Alexeiare21](https://github.com/Alexeiare21) · [Apache 2.0](./LICENSE) license
 
-Proyecto independiente, sin relación con OpenWrt ni con ningún fabricante de equipos de red.<br>
-El diseño se inspira en el estilo visual de UniFi OS, pero no usa logotipos, iconos ni código de Ubiquiti.<br>
-Ubiquiti, UniFi y UniFi OS son marcas de Ubiquiti Inc.; este proyecto no está afiliado, patrocinado ni respaldado por Ubiquiti.
+An independent project, not affiliated with OpenWrt or any network equipment maker.<br>
+The design is inspired by the look of UniFi OS, but uses no Ubiquiti logos, icons or code.<br>
+Ubiquiti, UniFi and UniFi OS are trademarks of Ubiquiti Inc.; this project is not affiliated with, sponsored or endorsed by Ubiquiti.
 
-Si te resulta útil, una ⭐ ayuda a que otros lo encuentren.
+If you find it useful, a ⭐ helps others find it.
 
 </div>
