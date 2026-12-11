@@ -1,0 +1,44 @@
+name: Bug · Error
+description: Something does not work as it should · Algo no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Spanish. **Do not post passwords, WiFi keys, public IP addresses or configuration backups.**
+
+        Escribe en español o en inglés. **No pongas contraseñas, claves WiFi, direcciones IP públicas ni copias de la configuración.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? · ¿Qué pasa?
+      description: What you did, what you expected and what you saw. Screenshots help. · Qué hiciste, qué esperabas y qué viste. Las capturas ayudan.
+    validations:
+      required: true
+  - type: input
+    id: router
+    attributes:
+      label: Router model · Modelo del router
+      placeholder: Linksys EA7300 v1
+    validations:
+      required: true
+  - type: input
+    id: openwrt
+    attributes:
+      label: OpenWrt version · Versión de OpenWrt
+      placeholder: 25.12.6
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme version · Versión del tema
+      description: "Over SSH · Por SSH: apk list -I | grep consola"
+      placeholder: 1.0.35
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser · Navegador
+      placeholder: Safari, iPhone
